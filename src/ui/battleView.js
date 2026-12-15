@@ -13,6 +13,7 @@ import { drawSingleTile, renderFormedGeneralFrames } from '../render/tileRendere
 import { renderUnitsAndEnemies } from '../render/unitRenderer.js';
 import { FXManager } from '../render/fxRenderer.js';
 import { hydrateCanvasPortraits } from './helpers.js';
+import { icon } from './icons.js';
 import { audio } from '../audio/audio.js';
 
 export function mountBattleView(container, app, { engineSnapshot = null, battleConfig = null }) {
@@ -120,7 +121,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
         </div>
         <div class="top-right">
           <button class="hud-icon-btn" id="btn-speed">×1</button>
-          <button class="hud-icon-btn" id="btn-pause">⏸</button>
+          <button class="hud-icon-btn" id="btn-pause">${icon('pause')}</button>
         </div>
       </div>
 
@@ -302,10 +303,10 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
       } else {
         hoeBtn.style.display = '';
         if (engine.hoes > 0) {
-          hoeBtn.textContent = t(lang, 'battle.hoeBtn', { count: engine.hoes });
+          hoeBtn.innerHTML = `${icon('hoe')} ${t(lang, 'battle.hoeBtn', { count: engine.hoes })}`;
           hoeBtn.disabled = engine.phase === 'ended' || engine.phase === 'kit';
         } else {
-          hoeBtn.textContent = t(lang, 'battle.hoeBuyBtn', { cost: CONSTANTS.HOE_BUY_COST });
+          hoeBtn.innerHTML = `${icon('hoe')} ${t(lang, 'battle.hoeBuyBtn', { cost: CONSTANTS.HOE_BUY_COST })}`;
           hoeBtn.disabled = engine.food < CONSTANTS.HOE_BUY_COST || engine.phase === 'ended' || engine.phase === 'kit';
         }
         hoeBtn.classList.toggle('active', uiState.placingHoe);
@@ -1112,10 +1113,10 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
       const dropsHtml = summary.droppedWeapons.map(w => `<span class="drop-chip quality-${w.quality}">${t(lang, `weapons.${w.templateId}`)}</span>`).join('');
       const fragHtml = summary.fragments?.amount > 0
         ? `<div class="settle-line">✦ ${t(lang, `weapons.${summary.fragments.famedId}`)} +${summary.fragments.amount}</div>`
-        : (summary.fragments?.ironGain > 0 ? `<div class="settle-line">⚒ ${t(lang, 'menu.iron')} +${summary.fragments.ironGain}</div>` : '');
+        : (summary.fragments?.ironGain > 0 ? `<div class="settle-line">${icon('iron')} ${t(lang, 'menu.iron')} +${summary.fragments.ironGain}</div>` : '');
       const unlocksHtml = summary.unlockedGroups.map(gid => `<span class="drop-chip">${t(lang, `generals.${gid}.name`)}</span>`).join('');
-      const skinHtml = summary.unlockedSkin ? `<div class="settle-line">🎨 ${t(lang, `skins.${summary.unlockedSkin}`)}</div>` : '';
-      const achHtml = summary.achievements.map(aid => `<span class="drop-chip">🏆 ${t(lang, `achievementsList.${aid}.name`)}</span>`).join('');
+      const skinHtml = summary.unlockedSkin ? `<div class="settle-line">${icon('palette')} ${t(lang, `skins.${summary.unlockedSkin}`)}</div>` : '';
+      const achHtml = summary.achievements.map(aid => `<span class="drop-chip">${icon('trophy')} ${t(lang, `achievementsList.${aid}.name`)}</span>`).join('');
 
       const famedPickHtml = (summary.firstClearFamedOptions && !selectedFamed) ? `
         <div class="first-famed-box">

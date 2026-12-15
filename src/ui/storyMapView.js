@@ -3,6 +3,7 @@ import { STORY_VOLUMES, STORY_CHAPTERS } from '../data/storyChapters.js';
 import { t } from '../data/i18n.js';
 import { isStoryChapterUnlocked, getStoryLineStars } from '../engine/save.js';
 import { audio } from '../audio/audio.js';
+import { icon, svgLockGlyph } from './icons.js';
 
 const SVG_W = 1000;
 const SVG_H = 750;
@@ -235,7 +236,8 @@ export function renderStoryMapView(container, app, params = {}) {
           ${isCurrent ? `<circle cx="${n.x}" cy="${n.y}" r="${11 * inv}" fill="none" stroke="${flagCol}" stroke-width="${2.2 * inv}" class="geo-pulse-ring" />` : ''}
           <circle cx="${n.x}" cy="${n.y}" r="${4.8 * inv}" fill="${unlocked ? flagCol : '#7A746C'}" stroke="#EFE4CC" stroke-width="${1.6 * inv}" />
           <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${5 * inv}" fill="${unlocked ? (prog.cleared ? '#F6EFE0' : flagCol) : '#D5CFC3'}" stroke="#2B2622" stroke-width="${1.4 * inv}" />
-          <text x="${lbl.x}" y="${lbl.y - (starsStr ? 3 * inv : -1 * inv)}" text-anchor="middle" dominant-baseline="middle" font-size="${11 * inv}" font-weight="700" fill="${unlocked ? (prog.cleared ? '#1A1714' : '#F7EFE0') : '#55504A'}">${unlocked ? nameStr : `🔒 ${nameStr}`}</text>
+          ${!unlocked ? svgLockGlyph(bx + 11 * inv, lbl.y - (starsStr ? 3 * inv : 0), 10 * inv) : ''}
+          <text x="${unlocked ? lbl.x : lbl.x + 5 * inv}" y="${lbl.y - (starsStr ? 3 * inv : -1 * inv)}" text-anchor="middle" dominant-baseline="middle" font-size="${11 * inv}" font-weight="700" fill="${unlocked ? (prog.cleared ? '#1A1714' : '#F7EFE0') : '#55504A'}">${nameStr}</text>
           ${starsStr ? `<text x="${lbl.x}" y="${lbl.y + 8 * inv}" text-anchor="middle" dominant-baseline="middle" font-size="${9 * inv}" fill="#C9A227">${starsStr}</text>` : ''}
         </g>
       `;
@@ -282,8 +284,8 @@ export function renderStoryMapView(container, app, params = {}) {
           ${!prog.firstClearClaimed && reward ? `<span class="story-reward-tag">${t(lang, 'story.firstClearReward', { iron: reward.iron, frag: reward.fragments })}${reward.famedPick ? t(lang, 'story.famedPickBonus') : ''}</span>` : ''}
         </div>
         ${unlocked
-          ? `<button class="btn-primary btn-full" id="btn-story-sortie">⚔ ${t(lang, 'campaign.startSortie')}</button>`
-          : `<div class="sheet-locked-msg">🔒 ${t(lang, 'story.lockedHint')}</div>`}
+          ? `<button class="btn-primary btn-full" id="btn-story-sortie">${icon('swords')} ${t(lang, 'campaign.startSortie')}</button>`
+          : `<div class="sheet-locked-msg">${icon('lock')} ${t(lang, 'story.lockedHint')}</div>`}
       </div>
     `;
     sheetSlot.querySelector('#close-story-sheet')?.addEventListener('click', () => {

@@ -112,8 +112,8 @@ export class FXManager {
       const bName = t(lang, `bosses.${payload.bossId}.name`);
       const bTitle = t(lang, `bosses.${payload.bossId}.title`);
       const sub = lang === 'ja'
-        ? (isMid ? '⚠ 中ボス襲来' : '⚠ 大ボス襲来')
-        : (isMid ? '⚠ 小BOSS来袭' : '⚠ 大BOSS来袭');
+        ? (isMid ? '【中ボス襲来】' : '【大ボス襲来】')
+        : (isMid ? '【小BOSS来袭】' : '【大BOSS来袭】');
       const dur = isMid ? 1.2 : (vfx === 'low' ? 1.2 : 1.5);
       if (engine.metaSave.settings.shake && vfx !== 'low') {
         this.shakeTime = 0.22;

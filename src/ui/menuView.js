@@ -1,6 +1,7 @@
 import { t } from '../data/i18n.js';
 import { isEndlessUnlocked, loadBattleSave, clearBattleSave } from '../engine/save.js';
 import { audio } from '../audio/audio.js';
+import { icon } from './icons.js';
 
 export function renderMenuView(container, app) {
   const save = app.save;
@@ -40,7 +41,7 @@ export function renderMenuView(container, app) {
 
       <div class="menu-top-bar">
         <button class="res-pill" id="btn-top-iron">
-          <span class="res-icon">⚒</span>
+          <span class="res-icon">${icon('iron')}</span>
           <span>${t(lang, 'menu.iron')}</span>
           <strong>${save.iron}</strong>
         </button>
@@ -79,17 +80,17 @@ export function renderMenuView(container, app) {
 
       <div class="menu-side-row">
         <button class="talisman-btn" id="btn-achievements">
-          <span class="talisman-icon">📜</span>
+          <span class="talisman-icon">${icon('scroll')}</span>
           <span class="talisman-label">${t(lang, 'menu.achievements')}</span>
           <span class="talisman-sub">${save.achievements.length}/23</span>
         </button>
         <button class="talisman-btn" id="btn-training">
-          <span class="talisman-icon">🎯</span>
+          <span class="talisman-icon">${icon('target')}</span>
           <span class="talisman-label">${t(lang, 'menu.training')}</span>
           <span class="talisman-sub">演武</span>
         </button>
         <button class="talisman-btn ${endlessOpen ? '' : 'locked'}" id="btn-endless">
-          <span class="talisman-icon">${endlessOpen ? '☯' : '🔒'}</span>
+          <span class="talisman-icon">${endlessOpen ? icon('taiji') : icon('lock')}</span>
           <span class="talisman-label">${t(lang, 'menu.endless')}</span>
           <span class="talisman-sub">${endlessOpen ? '∞' : '0/6'}</span>
         </button>

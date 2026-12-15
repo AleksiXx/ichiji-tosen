@@ -2472,3 +2472,39 @@ ruby rt { font-size: 9.5px; color: var(--ink-light); font-weight: normal; letter
   height: 100%;
   display: block;
 }
+
+/* Sumi-e custom SVG icons */
+.ink-svg-icon {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.17em;
+  flex-shrink: 0;
+}
+.talisman-icon .ink-svg-icon {
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+  color: #3A2C22;
+}
+.nav-icon .ink-svg-icon {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+.res-icon .ink-svg-icon {
+  width: 15px;
+  height: 15px;
+  vertical-align: -0.2em;
+  color: #4A3828;
+}
+.hud-icon-btn .ink-svg-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+.hoe-btn .ink-svg-icon {
+  width: 14px;
+  height: 14px;
+  vertical-align: -0.18em;
+}

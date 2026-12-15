@@ -13,6 +13,7 @@ import {
 } from '../engine/save.js';
 import { audio } from '../audio/audio.js';
 import { hydrateCanvasPortraits } from './helpers.js';
+import { icon } from './icons.js';
 
 const WEAPON_ARCHETYPES = {
   // Guandao / Crescent Glaive
@@ -224,7 +225,7 @@ export function renderArmoryView(container, app, params = {}) {
                   <span class="wclass-pill wclass-${wCls}">${t(lang, `weaponClass.${wCls}Weapon`)}</span>
                   <span class="stat-chip">${t(lang, 'battle.statsAtk')} +${Math.round(enhAtk * 100)}%${isExclusiveActive && ws.exclusiveActive && tpl.exclusive?.atkPct ? ` <strong class="exclusive-plus">+${Math.round(tpl.exclusive.atkPct * 100)}%</strong>` : ''}</span>
                   ${selected.affix ? `<span class="stat-chip affix">${t(lang, `armory.affix.${selected.affix}`)}</span>` : ''}
-                  ${selected.equippedTo ? `<span class="stat-chip equipped">⚔ ${t(lang, `generals.${selected.equippedTo}.name`)}</span>` : ''}
+                  ${selected.equippedTo ? `<span class="stat-chip equipped">${icon('swords')} ${t(lang, `generals.${selected.equippedTo}.name`)}</span>` : ''}
                 </div>
               </div>
             </div>
@@ -290,7 +291,7 @@ export function renderArmoryView(container, app, params = {}) {
             `).join('')}
           </div>
           <div class="armory-res-pills">
-            <span class="res-pill iron">⚒ ${save.iron}</span>
+            <span class="res-pill iron">${icon('iron')} ${save.iron}</span>
             <span class="res-pill cap">${save.weapons.length}/${CONSTANTS.BACKPACK_CAP}</span>
           </div>
         </div>
@@ -353,7 +354,7 @@ export function renderArmoryView(container, app, params = {}) {
       bodyHtml = `
         <div class="frag-banner">
           <span>✦ ${t(lang, 'armory.targetHint')}</span>
-          <span class="res-pill iron">⚒ ${save.iron}</span>
+          <span class="res-pill iron">${icon('iron')} ${save.iron}</span>
         </div>
         ${famedShowcaseHtml}
         <div class="frag-grid">

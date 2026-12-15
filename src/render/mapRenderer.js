@@ -169,12 +169,31 @@ export function renderMapAndGrid(ctx, engine, layout, uiState) {
           ctx.moveTo(x + cellSize * 0.5, y + cellSize - 4); ctx.lineTo(x + cellSize - 4, y + cellSize * 0.5);
           ctx.stroke();
 
-          // Centered lock watermark
-          ctx.fillStyle = 'rgba(239, 228, 204, 0.45)';
-          ctx.font = `${Math.max(11, Math.round(cellSize * 0.28))}px sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('🔒', x + cellSize * 0.5, y + cellSize * 0.5);
+          // Centered vector padlock watermark
+          const lx = x + cellSize * 0.5;
+          const ly = y + cellSize * 0.5;
+          const ls = Math.max(10, cellSize * 0.24);
+          ctx.strokeStyle = 'rgba(239, 228, 204, 0.50)';
+          ctx.fillStyle = 'rgba(239, 228, 204, 0.22)';
+          ctx.lineWidth = Math.max(1.2, ls * 0.14);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          // Shackle arch
+          ctx.beginPath();
+          ctx.arc(lx, ly - ls * 0.14, ls * 0.28, Math.PI, 0);
+          ctx.stroke();
+          // Lock body
+          const bw = ls * 0.78;
+          const bh = ls * 0.58;
+          ctx.beginPath();
+          ctx.roundRect(lx - bw * 0.5, ly - ls * 0.1, bw, bh, 2);
+          ctx.fill();
+          ctx.stroke();
+          // Keyhole dot
+          ctx.fillStyle = 'rgba(239, 228, 204, 0.65)';
+          ctx.beginPath();
+          ctx.arc(lx, ly + ls * 0.16, Math.max(1.2, ls * 0.08), 0, Math.PI * 2);
+          ctx.fill();
           ctx.restore();
 
           // Hoe target highlight
@@ -189,11 +208,28 @@ export function renderMapAndGrid(ctx, engine, layout, uiState) {
             ctx.beginPath();
             ctx.arc(x + cellSize * 0.5, y + cellSize * 0.48, cellSize * 0.22, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = `rgba(255, 232, 140, ${0.95 * hp})`;
-            ctx.font = `bold ${Math.round(cellSize * 0.32)}px sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('⛏', x + cellSize * 0.5, y + cellSize * 0.48);
+            // Vector hoe icon
+            const hx = x + cellSize * 0.5;
+            const hy = y + cellSize * 0.48;
+            const hs = Math.max(10, cellSize * 0.26);
+            ctx.strokeStyle = `rgba(255, 232, 140, ${0.95 * hp})`;
+            ctx.fillStyle = `rgba(255, 232, 140, ${0.9 * hp})`;
+            ctx.lineWidth = Math.max(1.6, hs * 0.16);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            // Handle
+            ctx.beginPath();
+            ctx.moveTo(hx - hs * 0.45, hy + hs * 0.45);
+            ctx.lineTo(hx + hs * 0.35, hy - hs * 0.35);
+            ctx.stroke();
+            // Hoe blade
+            ctx.beginPath();
+            ctx.moveTo(hx + hs * 0.05, hy - hs * 0.5);
+            ctx.lineTo(hx + hs * 0.55, hy);
+            ctx.lineTo(hx + hs * 0.36, hy + hs * 0.12);
+            ctx.lineTo(hx - hs * 0.05, hy - hs * 0.3);
+            ctx.closePath();
+            ctx.fill();
             ctx.restore();
           }
         }

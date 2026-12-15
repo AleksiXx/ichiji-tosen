@@ -1,5 +1,6 @@
 import { ACHIEVEMENTS } from '../data/kits.js';
 import { t } from '../data/i18n.js';
+import { icon } from './icons.js';
 
 export function renderAchievementsView(container, app) {
   const save = app.save;
@@ -24,7 +25,7 @@ export function renderAchievementsView(container, app) {
                 <div class="muted">${t(lang, `achievementsList.${a.id}.desc`)}</div>
               </div>
               <div class="ach-reward">
-                <span>⚒ +${a.iron}</span>
+                <span>${icon('iron')} +${a.iron}</span>
                 ${done ? `<span class="claimed-pill">${t(lang, 'achievements.claimed')}</span>` : ''}
               </div>
             </div>

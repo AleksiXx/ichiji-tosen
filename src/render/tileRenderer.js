@@ -211,12 +211,55 @@ export function drawSingleTile(ctx, tile, x, y, size, opts = {}) {
       ctx.fill();
       ctx.restore();
     } else {
-      ctx.fillStyle = '#4A433C';
-      ctx.font = `bold ${Math.max(8, Math.round(ts * 0.2))}px sans-serif`;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      const sym = tile.troopType === 'blade' ? '⚔' : (tile.troopType === 'bow' ? '🏹' : '✹');
-      ctx.fillText(sym, tx + 3, ty + 2);
+      const bx = tx + 3;
+      const by = ty + 3;
+      const sz = Math.max(7, Math.round(ts * 0.19));
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (tile.troopType === 'blade') {
+        // Ink katana / dao blade
+        ctx.strokeStyle = '#5A4A3E';
+        ctx.lineWidth = Math.max(1.3, sz * 0.17);
+        ctx.beginPath();
+        ctx.moveTo(bx + sz * 0.1, by + sz * 0.9);
+        ctx.lineTo(bx + sz * 0.9, by + sz * 0.1);
+        ctx.stroke();
+        ctx.strokeStyle = '#B3262A';
+        ctx.lineWidth = Math.max(1.2, sz * 0.16);
+        ctx.beginPath();
+        ctx.moveTo(bx + sz * 0.2, by + sz * 0.55);
+        ctx.lineTo(bx + sz * 0.45, by + sz * 0.8);
+        ctx.stroke();
+      } else if (tile.troopType === 'bow') {
+        // Ink bow arc + arrow
+        ctx.strokeStyle = '#5A3A24';
+        ctx.lineWidth = Math.max(1.3, sz * 0.16);
+        ctx.beginPath();
+        ctx.arc(bx + sz * 0.25, by + sz * 0.5, sz * 0.48, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.stroke();
+        ctx.strokeStyle = '#3A322C';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(bx + sz * 0.36, by + sz * 0.04);
+        ctx.lineTo(bx + sz * 0.36, by + sz * 0.96);
+        ctx.moveTo(bx + sz * 0.1, by + sz * 0.5);
+        ctx.lineTo(bx + sz * 0.95, by + sz * 0.5);
+        ctx.stroke();
+      } else {
+        // Dark ink cannonball + spark
+        ctx.fillStyle = '#2B2622';
+        ctx.beginPath();
+        ctx.arc(bx + sz * 0.42, by + sz * 0.62, sz * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#B3262A';
+        ctx.lineWidth = Math.max(1.2, sz * 0.15);
+        ctx.beginPath();
+        ctx.moveTo(bx + sz * 0.62, by + sz * 0.38);
+        ctx.lineTo(bx + sz * 0.88, by + sz * 0.12);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
   }
 

@@ -12,6 +12,7 @@ import { renderCodexView } from './codexView.js';
 import { renderAchievementsView } from './achievementsView.js';
 import { renderSettingsView } from './settingsView.js';
 import { mountBattleView } from './battleView.js';
+import { icon } from './icons.js';
 
 class AppController {
   constructor() {
@@ -40,11 +41,11 @@ class AppController {
     if (isBattle) return;
 
     const items = [
-      { id: 'formation', icon: '⚑', label: t(lang, 'nav.formation') },
-      { id: 'armory', icon: '⚔', label: t(lang, 'nav.armory') },
-      { id: 'campaign', icon: '🗺', label: t(lang, 'nav.campaign') },
-      { id: 'codex', icon: '📖', label: t(lang, 'nav.codex') },
-      { id: 'settings', icon: '⚙', label: t(lang, 'nav.settings') },
+      { id: 'formation', icon: icon('flag'), label: t(lang, 'nav.formation') },
+      { id: 'armory', icon: icon('swords'), label: t(lang, 'nav.armory') },
+      { id: 'campaign', icon: icon('map'), label: t(lang, 'nav.campaign') },
+      { id: 'codex', icon: icon('book'), label: t(lang, 'nav.codex') },
+      { id: 'settings', icon: icon('gear'), label: t(lang, 'nav.settings') },
     ];
 
     this.navEl.innerHTML = items.map(it => `

@@ -6,6 +6,7 @@ import { getMapArtUrl } from '../render/assets.js';
 import { isMapUnlocked, isDifficultyUnlocked, isEndlessUnlocked } from '../engine/save.js';
 import { hydrateCanvasPortraits } from './helpers.js';
 import { audio } from '../audio/audio.js';
+import { icon } from './icons.js';
 
 export function renderCampaignView(container, app, params = {}) {
   const save = app.save;
@@ -59,7 +60,7 @@ export function renderCampaignView(container, app, params = {}) {
         style="left:${pos.x.toFixed(2)}%; top:${pos.y.toFixed(2)}%"
         data-map-id="${m.id}">
         <div class="node-medallion">
-          <span class="node-num">${unlocked ? numKanji : (m.hidden ? '？' : '🔒')}</span>
+          <span class="node-num">${unlocked ? numKanji : (m.hidden ? '？' : icon('lock'))}</span>
         </div>
         <div class="node-plaque">
           <span class="node-title">${unlocked ? t(lang, `maps.${m.id}.name`) : (m.hidden ? '???' : t(lang, `maps.${m.id}.name`))}</span>
@@ -107,7 +108,7 @@ export function renderCampaignView(container, app, params = {}) {
     bodyHtml = `
       <div class="mode-list-panel">
         <div class="card-ink mode-intro">
-          <h3>☯ ${t(lang, 'campaign.endlessTitle')}</h3>
+          <h3>${icon('taiji')} ${t(lang, 'campaign.endlessTitle')}</h3>
           <p class="muted">${endlessOpen ? t(lang, 'campaign.trainingDesc') : t(lang, 'menu.endlessLocked')}</p>
         </div>
         <div class="stage-card-list">
@@ -131,7 +132,7 @@ export function renderCampaignView(container, app, params = {}) {
     bodyHtml = `
       <div class="mode-list-panel">
         <div class="card-ink mode-intro">
-          <h3>🎯 ${t(lang, 'campaign.trainingTitle')}</h3>
+          <h3>${icon('target')} ${t(lang, 'campaign.trainingTitle')}</h3>
           <p class="muted">${t(lang, 'campaign.trainingDesc')}</p>
           <div class="training-wave-row">
             <label>${t(lang, 'battle.trainingWavePick')}:
@@ -265,7 +266,7 @@ function _openStageModal(slot, mapId, app) {
               <p>${t(lang, `maps.${mapId}.feature`)}</p>
             </div>
             <div class="stage-section card-inset">
-              <strong>🛡 ${t(lang, 'campaign.mapProtect')}：${t(lang, `maps.${mapId}.protectName`)}</strong>
+              <strong>${icon('shield')} ${t(lang, 'campaign.mapProtect')}：${t(lang, `maps.${mapId}.protectName`)}</strong>
               <p>${t(lang, `maps.${mapId}.protectDesc`)}</p>
             </div>
             <div class="stage-section card-inset boss-preview-row">
@@ -282,7 +283,7 @@ function _openStageModal(slot, mapId, app) {
               <strong>${t(lang, 'campaign.selectDiff')}</strong>
               <div class="diff-row">${diffBtns}</div>
             </div>
-            <button class="btn-primary btn-full btn-sortie-go" id="btn-launch-stage">⚔ ${t(lang, 'campaign.startSortie')}</button>
+            <button class="btn-primary btn-full btn-sortie-go" id="btn-launch-stage">${icon('swords')} ${t(lang, 'campaign.startSortie')}</button>
           </div>
           <div class="scroll-rod"></div>
         </div>
