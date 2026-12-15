@@ -28,6 +28,7 @@
       skBanner: '战国',
     },
     mode: {
+      story: '故事模式',
       campaign: '战役',
       endless: '无尽模式',
       training: '练兵场',
@@ -497,6 +498,7 @@
       skBanner: '戦国',
     },
     mode: {
+      story: '物語',
       campaign: '戦役',
       endless: 'エンドレス',
       training: '練兵場',
@@ -5519,7 +5521,8 @@ function renderMenuView(container, app) {
 
   let resumeHtml = '';
   if (battleSnap) {
-    const mapName = t(lang, `maps.${battleSnap.mapId}.name`);
+    const ch = battleSnap.mode === 'story' && battleSnap.chapterId ? STORY_CHAPTER_MAP[battleSnap.chapterId] : null;
+    const mapName = ch ? (ch.title[lang] || ch.title.zh) : t(lang, `maps.${battleSnap.mapId}.name`);
     const modeName = t(lang, `mode.${battleSnap.mode || 'campaign'}`);
     const desc = t(lang, 'menu.resumeDesc', {
       map: mapName,

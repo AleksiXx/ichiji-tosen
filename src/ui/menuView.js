@@ -1,4 +1,5 @@
 import { t } from '../data/i18n.js';
+import { STORY_CHAPTER_MAP } from '../data/storyChapters.js';
 import { isEndlessUnlocked, loadBattleSave, clearBattleSave } from '../engine/save.js';
 import { audio } from '../audio/audio.js';
 import { icon } from './icons.js';
@@ -12,7 +13,8 @@ export function renderMenuView(container, app) {
 
   let resumeHtml = '';
   if (battleSnap) {
-    const mapName = t(lang, `maps.${battleSnap.mapId}.name`);
+    const ch = battleSnap.mode === 'story' && battleSnap.chapterId ? STORY_CHAPTER_MAP[battleSnap.chapterId] : null;
+    const mapName = ch ? (ch.title[lang] || ch.title.zh) : t(lang, `maps.${battleSnap.mapId}.name`);
     const modeName = t(lang, `mode.${battleSnap.mode || 'campaign'}`);
     const desc = t(lang, 'menu.resumeDesc', {
       map: mapName,

@@ -25,6 +25,7 @@ export const I18N = {
       skBanner: '战国',
     },
     mode: {
+      story: '故事模式',
       campaign: '战役',
       endless: '无尽模式',
       training: '练兵场',
@@ -494,6 +495,7 @@ export const I18N = {
       skBanner: '戦国',
     },
     mode: {
+      story: '物語',
       campaign: '戦役',
       endless: 'エンドレス',
       training: '練兵場',
