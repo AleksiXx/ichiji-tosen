@@ -13351,48 +13351,62 @@ function renderMapAndGrid(ctx, engine, layout, uiState) {
           ctx.moveTo(x1 - arm, y1); ctx.lineTo(x1, y1); ctx.lineTo(x1, y1 - arm);
           ctx.stroke();
         } else {
-          // Untilled locked wasteland: desaturated dark ink-earth wash + hatch + lock watermark
+          // Untilled authentic farmland plot (grassy olive-earth, furrows, weeds & pebbles)
           ctx.save();
-          ctx.fillStyle = 'rgba(44, 40, 35, 0.56)';
+          ctx.fillStyle = 'rgba(104, 116, 70, 0.66)';
           ctx.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
 
-          ctx.strokeStyle = 'rgba(26, 23, 20, 0.45)';
-          ctx.lineWidth = 1.2;
+          // Earthen bund / ridge frame
+          ctx.strokeStyle = '#4B5630';
+          ctx.lineWidth = 2;
           ctx.strokeRect(x + 1.5, y + 1.5, cellSize - 3, cellSize - 3);
-
-          // Subtle diagonal hatch lines
-          ctx.strokeStyle = 'rgba(239, 228, 204, 0.10)';
+          ctx.strokeStyle = 'rgba(190, 200, 146, 0.40)';
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(x + 4, y + cellSize - 4); ctx.lineTo(x + cellSize - 4, y + 4);
-          ctx.moveTo(x + 4, y + cellSize * 0.5); ctx.lineTo(x + cellSize * 0.5, y + 4);
-          ctx.moveTo(x + cellSize * 0.5, y + cellSize - 4); ctx.lineTo(x + cellSize - 4, y + cellSize * 0.5);
+          ctx.moveTo(x + 3, y + cellSize - 3);
+          ctx.lineTo(x + 3, y + 3);
+          ctx.lineTo(x + cellSize - 3, y + 3);
           ctx.stroke();
 
-          // Centered vector padlock watermark
-          const lx = x + cellSize * 0.5;
-          const ly = y + cellSize * 0.5;
-          const ls = Math.max(10, cellSize * 0.24);
-          ctx.strokeStyle = 'rgba(239, 228, 204, 0.50)';
-          ctx.fillStyle = 'rgba(239, 228, 204, 0.22)';
-          ctx.lineWidth = Math.max(1.2, ls * 0.14);
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          // Shackle arch
+          // Horizontal soil furrows (垄沟)
+          for (let f = 1; f <= 3; f++) {
+            const fy = y + (cellSize * f) / 4;
+            ctx.strokeStyle = 'rgba(84, 68, 42, 0.48)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(x + 5, fy);
+            ctx.lineTo(x + cellSize - 5, fy);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(176, 168, 120, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x + 5, fy + 1.8);
+            ctx.lineTo(x + cellSize - 5, fy + 1.8);
+            ctx.stroke();
+          }
+
+          // Wild rice stalks & weed tufts waiting to be cleared
+          ctx.strokeStyle = '#4C6B34';
+          ctx.lineWidth = 1.5;
+          const gx1 = x + cellSize * 0.28, gy1 = y + cellSize * 0.76;
           ctx.beginPath();
-          ctx.arc(lx, ly - ls * 0.14, ls * 0.28, Math.PI, 0);
+          ctx.moveTo(gx1, gy1); ctx.lineTo(gx1 - 3, gy1 - 8);
+          ctx.moveTo(gx1 + 2, gy1); ctx.lineTo(gx1 + 3, gy1 - 10);
+          ctx.moveTo(gx1 + 4, gy1); ctx.lineTo(gx1 + 8, gy1 - 7);
           ctx.stroke();
-          // Lock body
-          const bw = ls * 0.78;
-          const bh = ls * 0.58;
+
+          ctx.strokeStyle = '#6E8542';
+          const gx2 = x + cellSize * 0.72, gy2 = y + cellSize * 0.34;
           ctx.beginPath();
-          ctx.roundRect(lx - bw * 0.5, ly - ls * 0.1, bw, bh, 2);
-          ctx.fill();
+          ctx.moveTo(gx2, gy2); ctx.lineTo(gx2 - 2, gy2 - 6);
+          ctx.moveTo(gx2 + 2, gy2); ctx.lineTo(gx2 + 3, gy2 - 7);
           ctx.stroke();
-          // Keyhole dot
-          ctx.fillStyle = 'rgba(239, 228, 204, 0.65)';
+
+          // Small field pebbles
+          ctx.fillStyle = '#9E8F78';
           ctx.beginPath();
-          ctx.arc(lx, ly + ls * 0.16, Math.max(1.2, ls * 0.08), 0, Math.PI * 2);
+          ctx.ellipse(x + cellSize * 0.70, y + cellSize * 0.74, 3.2, 2, 0.2, 0, Math.PI * 2);
+          ctx.ellipse(x + cellSize * 0.30, y + cellSize * 0.30, 2.2, 1.5, -0.3, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
 
