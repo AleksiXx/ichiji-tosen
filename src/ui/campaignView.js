@@ -1,5 +1,5 @@
 import { MAPS } from '../data/maps.js';
-import { GEO_CAMPAIGN, projectLatLng } from '../data/geoData.js';
+import { GEO_MAPS, projectLatLngPct, resolveNodeLayout } from '../data/geoData.js';
 import { renderStoryMapView } from './storyMapView.js';
 import { t } from '../data/i18n.js';
 import { getMapArtUrl } from '../render/assets.js';
@@ -23,50 +23,65 @@ export function renderCampaignView(container, app, params = {}) {
     }
   }
 
-  const getPos = (id) => {
-    const m = MAPS.find(x => x.id === id);
-    if (m && m.lat != null && m.lng != null) {
-      const pt = projectLatLng(m.lat, m.lng, GEO_CAMPAIGN);
-      let x = (pt.x / GEO_CAMPAIGN.width) * 100;
-      let y = (pt.y / GEO_CAMPAIGN.height) * 100;
-      // Stagger dense Chubu Japan nodes on world-scale map so medallions don't overlap
-      if (id === '04_okehazama') { x += 4.5; y += 5.5; }
-      else if (id === '05_nagashino') { x += 8.5; y -= 2.5; }
-      else if (id === '06_sekigahara') { x -= 4.0; y -= 5.0; }
-      return { x, y };
-    }
-    return m?.worldPos || { x: 50, y: 50 };
-  };
-  const p1 = getPos('01_kokin');
-  const p2 = getPos('02_kanto');
-  const p3 = getPos('03_sekiheki');
-  const p4 = getPos('04_okehazama');
-  const p5 = getPos('05_nagashino');
-  const p6 = getPos('06_sekigahara');
-  const p7 = getPos('07_ranse');
+  const renderSplitSubmap = (meta, stageList, titleText, badgeCls) => {
+    const pts = stageList.map(m => {
+      const lat = m.lat != null ? m.lat : 35.01;
+      const lng = m.lng != null ? m.lng : 135.75;
+      const pt = projectLatLngPct(lat, lng, meta);
+      return { m, px: pt.x, py: pt.y };
+    });
+    const layout = resolveNodeLayout(pts, 350, 242, 96, 82);
 
-  const renderMapNode = (m, idx) => {
-    const unlocked = isMapUnlocked(save, m.id);
-    const prog = save.mapProgress[m.id] || { cleared: false, bestStars: 0, bestDiff: null };
-    const isCurrent = m.id === currentMapId;
-    const pos = getPos(m.id);
-    const starsHtml = [1, 2, 3].map(s => `<span class="${s <= prog.bestStars ? 'star-on' : 'star-off'}">★</span>`).join('');
-    const diffBadge = prog.bestDiff ? `<span class="diff-seal">${t(lang, `diff.short.${prog.bestDiff}`)}</span>` : '';
-    const factionCls = m.faction === 'sg' ? 'node-sg' : (m.faction === 'sk' ? 'node-sk' : 'node-mix');
-    const numKanji = ['壱', '弐', '参', '肆', '伍', '陸', '秘'][idx] || '戦';
+    let svgHtml = '';
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      const cleared = Boolean(save.mapProgress[a.m.id]?.cleared);
+      const mx = (a.px + b.px) / 2;
+      const my = (a.py + b.py) / 2 - 4;
+      svgHtml += `<path d="M ${a.px.toFixed(2)} ${a.py.toFixed(2)} Q ${mx.toFixed(2)} ${my.toFixed(2)} ${b.px.toFixed(2)} ${b.py.toFixed(2)}" fill="none" stroke="${cleared ? '#2B2622' : 'rgba(43,38,34,0.45)'}" stroke-width="${cleared ? '0.85' : '0.65'}" ${cleared ? '' : 'stroke-dasharray="1.8,1.3"'} stroke-linecap="round" />`;
+    }
+    for (let i = 0; i < layout.length; i++) {
+      const l = layout[i];
+      if (l.displaced) {
+        svgHtml += `<line x1="${l.px.toFixed(2)}" y1="${l.py.toFixed(2)}" x2="${l.bx.toFixed(2)}" y2="${l.by.toFixed(2)}" stroke="#2B2622" stroke-width="0.5" />`;
+      }
+      svgHtml += `<circle cx="${l.px.toFixed(2)}" cy="${l.py.toFixed(2)}" r="1.4" fill="#2B2622" stroke="#EFE4CC" stroke-width="0.45" />`;
+    }
+
+    const nodesHtml = layout.map((l, i) => {
+      const m = pts[i].m;
+      const unlocked = isMapUnlocked(save, m.id);
+      const prog = save.mapProgress[m.id] || { cleared: false, bestStars: 0, bestDiff: null };
+      const isCurrent = m.id === currentMapId;
+      const numKanji = ['壱', '弐', '参', '肆', '伍', '陸', '秘'][m.index] || '戦';
+      const factionCls = m.faction === 'sg' ? 'shu' : (m.faction === 'sk' ? 'oda' : 'mix');
+      const starsHtml = prog.bestStars > 0
+        ? `<div class="geo-node-stars">${[1, 2, 3].map(s => `<span class="${s <= prog.bestStars ? 'star-on' : 'star-off'}">★</span>`).join('')}</div>`
+        : '';
+
+      return `
+        <button class="geo-node-wrap ${factionCls} ${unlocked ? 'unlocked' : 'locked'} ${prog.cleared ? 'cleared' : ''} ${isCurrent ? 'is-current' : ''}"
+          style="left:${l.bx.toFixed(2)}%; top:${l.by.toFixed(2)}%"
+          data-map-id="${m.id}">
+          <span class="geo-node-medallion">
+            ${unlocked ? `<span class="geo-node-seq">${numKanji}</span>` : (m.hidden ? '<span class="geo-node-seq">？</span>' : icon('lock'))}
+          </span>
+          <span class="geo-node-plaque">
+            <span class="geo-node-name">${unlocked ? t(lang, `maps.${m.id}.name`) : (m.hidden ? '???' : t(lang, `maps.${m.id}.name`))}</span>
+            ${starsHtml}
+          </span>
+        </button>
+      `;
+    }).join('');
 
     return `
-      <button class="map-node ${factionCls} ${unlocked ? 'unlocked' : 'locked'} ${isCurrent ? 'current-pulse' : ''}"
-        style="left:${pos.x.toFixed(2)}%; top:${pos.y.toFixed(2)}%"
-        data-map-id="${m.id}">
-        <div class="node-medallion">
-          <span class="node-num">${unlocked ? numKanji : (m.hidden ? '？' : icon('lock'))}</span>
-        </div>
-        <div class="node-plaque">
-          <span class="node-title">${unlocked ? t(lang, `maps.${m.id}.name`) : (m.hidden ? '???' : t(lang, `maps.${m.id}.name`))}</span>
-          <div class="node-stars">${starsHtml}${diffBadge}</div>
-        </div>
-      </button>
+      <div class="campaign-submap scroll-unfold">
+        <img class="geo-basemap-img" src="${meta.img}" alt="" draggable="false" />
+        <svg class="geo-overlay-svg" viewBox="0 0 100 100" preserveAspectRatio="none">${svgHtml}</svg>
+        <div class="geo-nodes-layer">${nodesHtml}</div>
+        <div class="submap-cartouche ${badgeCls}">${titleText}</div>
+      </div>
     `;
   };
 
@@ -74,33 +89,12 @@ export function renderCampaignView(container, app, params = {}) {
   if (modeTab === 'story') {
     bodyHtml = `<div id="story-map-host" class="story-map-host"></div>`;
   } else if (modeTab === 'campaign') {
+    const cnStages = MAPS.slice(0, 3);
+    const jpStages = MAPS.slice(3);
     bodyHtml = `
-      <div class="campaign-scroll-frame scroll-unfold">
-        <div class="scroll-rod-top"></div>
-        <div class="world-scroll">
-          <svg class="campaign-geo-bg" viewBox="0 0 ${GEO_CAMPAIGN.width} ${GEO_CAMPAIGN.height}" preserveAspectRatio="none">
-            <rect width="${GEO_CAMPAIGN.width}" height="${GEO_CAMPAIGN.height}" fill="#C8D3D5" />
-            ${GEO_CAMPAIGN.landPaths.map(d => `<path d="${d}" fill="#EFE4CC" stroke="#2B2622" stroke-width="1.8" stroke-linejoin="round" />`).join('')}
-            ${GEO_CAMPAIGN.lakePaths.map(d => `<path d="${d}" fill="#A7BFC4" stroke="#4A656E" stroke-width="1" />`).join('')}
-            ${GEO_CAMPAIGN.riverPaths.map(d => `<path d="${d}" fill="none" stroke="#5B7D8C" stroke-width="1.5" opacity="0.82" />`).join('')}
-          </svg>
-          <div class="region-cartouche region-sg">
-            <span>${t(lang, 'campaign.sgLine')}</span>
-          </div>
-          <div class="region-cartouche region-sk">
-            <span>${t(lang, 'campaign.skLine')}</span>
-          </div>
-          <svg class="world-routes" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d="M ${p1.x} ${p1.y} Q ${(p1.x + p2.x) / 2} ${p1.y - 5} ${p2.x} ${p2.y}" class="${save.mapProgress['01_kokin']?.cleared ? 'ink-path' : 'ink-dash'}" />
-            <path d="M ${p2.x} ${p2.y} Q ${p2.x + 5} ${(p2.y + p3.y) / 2} ${p3.x} ${p3.y}" class="${save.mapProgress['02_kanto']?.cleared ? 'ink-path' : 'ink-dash'}" />
-            <path d="M ${p3.x} ${p3.y} Q ${p3.x - 12} ${(p3.y + p4.y) / 2} ${p4.x} ${p4.y}" class="${save.mapProgress['03_sekiheki']?.cleared ? 'ink-path' : 'ink-dash'}" />
-            <path d="M ${p4.x} ${p4.y} Q ${(p4.x + p5.x) / 2} ${p4.y - 4} ${p5.x} ${p5.y}" class="${save.mapProgress['04_okehazama']?.cleared ? 'ink-path' : 'ink-dash'}" />
-            <path d="M ${p5.x} ${p5.y} Q ${(p5.x + p6.x) / 2} ${p5.y + 8} ${p6.x} ${p6.y}" class="${save.mapProgress['05_nagashino']?.cleared ? 'ink-path' : 'ink-dash'}" />
-            <path d="M ${p6.x} ${p6.y} Q ${p6.x - 10} ${(p6.y + p7.y) / 2} ${p7.x} ${p7.y}" class="${save.mapProgress['06_sekigahara']?.cleared ? 'ink-path' : 'ink-dash'}" />
-          </svg>
-          ${MAPS.map((m, i) => renderMapNode(m, i)).join('')}
-        </div>
-        <div class="scroll-rod-bottom"></div>
+      <div class="campaign-split-wrap">
+        ${renderSplitSubmap(GEO_MAPS.campaign_cn, cnStages, t(lang, 'campaign.sgLine'), 'sg')}
+        ${renderSplitSubmap(GEO_MAPS.campaign_jp, jpStages, t(lang, 'campaign.skLine'), 'sk')}
       </div>
     `;
   } else if (modeTab === 'endless') {

@@ -2361,62 +2361,267 @@ ruby rt { font-size: 9.5px; color: var(--ink-light); font-weight: normal; letter
   color: #EFE4CC;
   border-color: #C9A227;
 }
-.story-svg-viewport {
+.geo-map-frame {
   position: relative;
   width: 100%;
-  height: 54vh;
-  min-height: 360px;
-  max-height: 490px;
+  aspect-ratio: 750 / 900;
   border: 2px solid #2B2622;
   border-radius: 12px;
   overflow: hidden;
-  background: #C8D3D5;
-  box-shadow: inset 0 0 24px rgba(26, 23, 20, 0.16);
-  touch-action: none;
+  background: #DFD3B8;
+  box-shadow: 0 4px 14px rgba(26, 23, 20, 0.2), inset 0 0 18px rgba(26, 23, 20, 0.14);
+  user-select: none;
+  touch-action: pan-y;
 }
-.story-geo-svg {
+.geo-basemap-img {
   width: 100%;
   height: 100%;
+  object-fit: fill;
   display: block;
-  cursor: grab;
+  pointer-events: none;
 }
-.story-geo-svg:active {
-  cursor: grabbing;
-}
-.story-geo-node {
-  cursor: pointer;
-}
-.geo-pulse-ring {
-  animation: geoPulse 1.8s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-@keyframes geoPulse {
-  0%, 100% { opacity: 0.9; transform: scale(1); }
-  50% { opacity: 0.3; transform: scale(1.45); }
-}
-.map-zoom-controls {
+.geo-overlay-svg {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.geo-nodes-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 46px medallion + >=14px label plaque */
+.geo-node-wrap {
+  position: absolute;
+  transform: translate(-50%, -23px);
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 4px;
-  z-index: 5;
-}
-.zoom-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  border: 1.5px solid #2B2622;
-  background: rgba(246, 239, 224, 0.92);
-  color: #1A1714;
-  font-size: 16px;
-  font-weight: 700;
+  background: none;
+  border: none;
+  padding: 0;
   cursor: pointer;
+  pointer-events: auto;
+  z-index: 3;
+}
+.geo-node-medallion {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 2.5px solid #2B2622;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.34), inset 0 0 0 2px rgba(246, 239, 224, 0.38);
+  background: #F6EFE0;
+  color: #1A1714;
+  transition: transform 0.15s ease;
+}
+.geo-node-wrap:active .geo-node-medallion {
+  transform: scale(0.94);
+}
+.geo-node-wrap.shu.unlocked .geo-node-medallion {
+  background: #2B6A5A;
+  color: #F7EFE0;
+  border-color: #1B3B32;
+}
+.geo-node-wrap.oda.unlocked .geo-node-medallion {
+  background: #A8282A;
+  color: #F7EFE0;
+  border-color: #4A1415;
+}
+.geo-node-wrap.mix.unlocked .geo-node-medallion {
+  background: #7A4B2A;
+  color: #F7EFE0;
+  border-color: #2B2622;
+}
+.geo-node-wrap.cleared .geo-node-medallion {
+  background: #F6EFE0;
+  color: #1A1714;
+  border-color: #2B2622;
+}
+.geo-node-wrap.locked .geo-node-medallion {
+  background: #CFC7B8;
+  color: #5A534B;
+  border-color: #6E665D;
+}
+.geo-node-wrap.is-current .geo-node-medallion::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 2.5px solid currentColor;
+  animation: geoPulse 1.7s ease-in-out infinite;
+  pointer-events: none;
+}
+.geo-node-wrap.shu.is-current .geo-node-medallion::after { border-color: #2B6A5A; }
+.geo-node-wrap.oda.is-current .geo-node-medallion::after { border-color: #C42B2D; }
+.geo-node-seq {
+  font-family: var(--font-brush, var(--font-ui));
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+}
+.geo-node-medallion .ink-svg-icon {
+  width: 20px;
+  height: 20px;
+}
+.geo-node-plaque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(246, 239, 224, 0.94);
+  border: 1.5px solid #2B2622;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+}
+.geo-node-wrap.locked .geo-node-plaque {
+  background: rgba(220, 213, 200, 0.92);
+  border-color: #6E665D;
+}
+.geo-node-name {
+  font-family: var(--font-brush, var(--font-ui));
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1A1714;
+}
+.geo-node-wrap.locked .geo-node-name {
+  color: #4D463F;
+}
+.geo-node-stars {
+  font-size: 11px;
+  line-height: 1.1;
+  margin-top: 1px;
+}
+.geo-node-stars .star-on { color: #C9A227; }
+.geo-node-stars .star-off { color: #BDB4A4; }
+
+/* Overview: 4 Volume Region Plaques */
+.vol-region-plaque {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 118px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 2px solid #2B2622;
+  background: rgba(246, 239, 224, 0.95);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 4;
+}
+.vol-region-plaque.shu.unlocked { border-color: #2B6A5A; }
+.vol-region-plaque.oda.unlocked { border-color: #A8282A; }
+.vol-region-plaque.is-current {
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.72), 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+.vol-region-plaque.locked {
+  background: rgba(216, 210, 198, 0.92);
+  border-color: #6E665D;
+  color: #4F4840;
+}
+.vrp-title {
+  font-family: var(--font-brush, var(--font-ui));
+  font-size: 14px;
+  font-weight: 800;
+  color: #1A1714;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.vrp-meta {
+  font-size: 12px;
+  font-weight: 700;
+  color: #8A6216;
+}
+
+.swipe-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 48px;
+  border: 1.5px solid rgba(43, 38, 34, 0.75);
+  background: rgba(246, 239, 224, 0.84);
+  color: #1A1714;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.swipe-nav-btn.prev { left: 0; border-left: none; border-radius: 0 8px 8px 0; }
+.swipe-nav-btn.next { right: 0; border-right: none; border-radius: 8px 0 0 8px; }
+.vol-caption-badge {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(246, 239, 224, 0.92);
+  border: 1.5px solid #2B2622;
+  font-family: var(--font-brush, var(--font-ui));
+  font-size: 14px;
+  font-weight: 700;
+  color: #1A1714;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Campaign Split Submaps (China top + Central Japan bottom) */
+.campaign-split-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 0 6px;
+}
+.campaign-submap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 750 / 520;
+  border: 2px solid #2B2622;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #DFD3B8;
+  box-shadow: 0 4px 12px rgba(26, 23, 20, 0.18);
+}
+.submap-cartouche {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1.5px solid #2B2622;
+  background: rgba(246, 239, 224, 0.92);
+  font-family: var(--font-brush, var(--font-ui));
+  font-size: 14px;
+  font-weight: 800;
+  color: #1A1714;
+  pointer-events: none;
+  z-index: 5;
+}
+.submap-cartouche.sg { border-left: 4px solid #2B6A5A; }
+.submap-cartouche.sk { border-left: 4px solid #A8282A; }
+
+@keyframes geoPulse {
+  0%, 100% { opacity: 0.92; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(1.24); }
 }
 .story-bottom-sheet {
   position: relative;

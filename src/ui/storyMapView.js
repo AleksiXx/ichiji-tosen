@@ -1,12 +1,9 @@
-import { GEO_SHU, GEO_ODA, projectLatLng } from '../data/geoData.js';
+import { GEO_MAPS, projectLatLngPct, resolveNodeLayout } from '../data/geoData.js';
 import { STORY_VOLUMES, STORY_CHAPTERS } from '../data/storyChapters.js';
 import { t } from '../data/i18n.js';
 import { isStoryChapterUnlocked, getStoryLineStars } from '../engine/save.js';
 import { audio } from '../audio/audio.js';
-import { icon, svgLockGlyph } from './icons.js';
-
-const SVG_W = 1000;
-const SVG_H = 750;
+import { icon } from './icons.js';
 
 function shortChapterName(ch, lang) {
   const full = ch.title[lang] || ch.title.zh;
@@ -14,88 +11,10 @@ function shortChapterName(ch, lang) {
   return (parts[1] || full).trim();
 }
 
-/**
- * Compute camera { tx, ty, scale } in SVG coordinates (transform: translate(tx, ty) scale(scale))
- * so that the given points fit comfortably inside the SVG viewport [0..1000, 0..750].
- */
-function computeFitCamera(points, minScale = 1.0, maxScale = 4.2) {
-  if (!points.length) return { tx: 0, ty: 0, scale: 1 };
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  for (const p of points) {
-    if (p.x < minX) minX = p.x;
-    if (p.y < minY) minY = p.y;
-    if (p.x > maxX) maxX = p.x;
-    if (p.y > maxY) maxY = p.y;
-  }
-  const spanX = Math.max(80, maxX - minX);
-  const spanY = Math.max(80, maxY - minY);
-  const padX = spanX * 0.45 + 100;
-  const padY = spanY * 0.45 + 80;
-  // On 375px portrait with preserveAspectRatio="xMidYMid slice", visible SVG width is ~620px
-  const visibleW = 620;
-  const scale = Math.max(minScale, Math.min(maxScale, Math.min(visibleW / (spanX + padX), SVG_H / (spanY + padY))));
-  const cx = (minX + maxX) / 2;
-  const cy = (minY + maxY) / 2;
-  const tx = SVG_W / 2 - cx * scale;
-  const ty = SVG_H / 2 - cy * scale;
-  return { tx, ty, scale };
-}
-
-/**
- * Iterative repulsion solver in SVG-scaled screen space so chapter flag badges never overlap,
- * returning displaced badge center { bx, by } in SVG coordinates for each node.
- */
-function resolveLabelPositions(nodes, scale) {
-  const boxW = 92 / scale;
-  const boxH = 34 / scale;
-  const minDx = boxW * 1.05;
-  const minDy = boxH * 1.08;
-
-  const items = nodes.map((n, i) => ({
-    x: n.x,
-    y: n.y - 22 / scale,
-    ax: n.x,
-    ay: n.y,
-    idx: i,
-  }));
-
-  for (let iter = 0; iter < 36; iter++) {
-    for (let i = 0; i < items.length; i++) {
-      for (let j = i + 1; j < items.length; j++) {
-        const a = items[i];
-        const b = items[j];
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const ox = minDx - Math.abs(dx);
-        const oy = minDy - Math.abs(dy);
-        if (ox > 0 && oy > 0) {
-          if (ox < oy) {
-            const push = (ox * 0.52) * (dx >= 0 ? 1 : -1);
-            a.x -= push;
-            b.x += push;
-          } else {
-            const push = (oy * 0.52) * (dy >= 0 ? 1 : -1);
-            a.y -= push;
-            b.y += push;
-          }
-        }
-      }
-      // Gentle pull toward anchor so leader lines stay short
-      items[i].x += (items[i].ax - items[i].x) * 0.06;
-      items[i].y += ((items[i].ay - 22 / scale) - items[i].y) * 0.06;
-      // Keep inside SVG bounds
-      items[i].x = Math.max(48 / scale, Math.min(SVG_W - 48 / scale, items[i].x));
-      items[i].y = Math.max(28 / scale, Math.min(SVG_H - 28 / scale, items[i].y));
-    }
-  }
-  return items;
-}
-
 export function renderStoryMapView(container, app, params = {}) {
   const save = app.save;
   const lang = save.language;
   const storyLine = params.storyLine || 'shu';
-  const region = storyLine === 'shu' ? GEO_SHU : GEO_ODA;
   const lineChapters = STORY_CHAPTERS.filter(c => c.line === storyLine);
   const vols = STORY_VOLUMES.filter(v => v.line === storyLine);
 
@@ -109,25 +28,10 @@ export function renderStoryMapView(container, app, params = {}) {
     if (save.storyProgress?.[ch.id]?.cleared) currentCh = ch;
   }
 
-  const activeVol = params.storyVol !== undefined ? params.storyVol : currentCh.volume;
-
-  // Project all chapter coordinates
-  const projectedNodes = lineChapters.map(ch => {
-    const pt = projectLatLng(ch.lat, ch.lng, region);
-    return { ch, x: pt.x, y: pt.y };
-  });
-
-  const getCamForVol = (vol) => {
-    if (vol === 'all') return computeFitCamera(projectedNodes, 0.68, 1.0);
-    const pts = projectedNodes.filter(n => n.ch.volume === vol);
-    return computeFitCamera(pts, 0.85, storyLine === 'oda' ? 3.5 : 3.0);
-  };
-
-  let cam = getCamForVol(activeVol);
-  let selectedChId = null;
-
+  let activeVol = params.storyVol !== undefined ? params.storyVol : currentCh.volume;
   const shuStars = getStoryLineStars(save, 'shu');
   const odaStars = getStoryLineStars(save, 'oda');
+  const flagCls = storyLine === 'shu' ? 'shu' : 'oda';
 
   container.innerHTML = `
     <div class="story-map-shell">
@@ -151,117 +55,29 @@ export function renderStoryMapView(container, app, params = {}) {
         `).join('')}
       </div>
 
-      <div class="story-svg-viewport scroll-unfold" id="story-map-vp">
-        <svg class="story-geo-svg" id="story-geo-svg" viewBox="0 0 ${SVG_W} ${SVG_H}" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <radialGradient id="ink-vig" cx="50%" cy="50%" r="70%">
-              <stop offset="65%" stop-color="rgba(239,228,204,0)" />
-              <stop offset="100%" stop-color="rgba(43,38,34,0.22)" />
-            </radialGradient>
-          </defs>
-          <rect width="${SVG_W}" height="${SVG_H}" fill="#C8D3D5" />
-          <g id="story-cam-group" class="story-cam-group">
-            <g class="geo-land-layer">
-              ${region.landPaths.map(d => `<path d="${d}" fill="#EFE4CC" stroke="#2B2622" stroke-width="1.6" stroke-linejoin="round" />`).join('')}
-            </g>
-            <g class="geo-lake-layer">
-              ${region.lakePaths.map(d => `<path d="${d}" fill="#A7BFC4" stroke="#4A656E" stroke-width="1" />`).join('')}
-            </g>
-            <g class="geo-river-layer">
-              ${region.riverPaths.map(d => `<path d="${d}" fill="none" stroke="#5B7D8C" stroke-width="1.4" stroke-linecap="round" opacity="0.82" />`).join('')}
-            </g>
-            <g id="story-routes-layer"></g>
-            <g id="story-nodes-layer"></g>
-          </g>
-          <rect width="${SVG_W}" height="${SVG_H}" fill="url(#ink-vig)" pointer-events="none" />
-        </svg>
-
-        <div class="map-zoom-controls">
-          <button class="zoom-btn" id="btn-zoom-in" title="+">+</button>
-          <button class="zoom-btn" id="btn-zoom-out" title="-">−</button>
-          <button class="zoom-btn" id="btn-zoom-reset" title="Reset">⟲</button>
-        </div>
+      <div class="geo-map-frame scroll-unfold" id="story-map-frame">
+        <img class="geo-basemap-img" id="story-basemap-img" alt="" draggable="false" />
+        <svg class="geo-overlay-svg" id="story-overlay-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+        <div class="geo-nodes-layer" id="story-nodes-layer"></div>
+        <button class="swipe-nav-btn prev" id="btn-vol-prev" aria-label="Previous volume">‹</button>
+        <button class="swipe-nav-btn next" id="btn-vol-next" aria-label="Next volume">›</button>
+        <div class="vol-caption-badge" id="vol-caption-badge"></div>
       </div>
 
       <div id="story-detail-sheet-slot"></div>
     </div>
   `;
 
-  const svgEl = container.querySelector('#story-geo-svg');
-  const camGroup = container.querySelector('#story-cam-group');
-  const routesLayer = container.querySelector('#story-routes-layer');
-  const nodesLayer = container.querySelector('#story-nodes-layer');
+  const frameEl = container.querySelector('#story-map-frame');
+  const imgEl = container.querySelector('#story-basemap-img');
+  const svgEl = container.querySelector('#story-overlay-svg');
+  const nodesEl = container.querySelector('#story-nodes-layer');
+  const prevBtn = container.querySelector('#btn-vol-prev');
+  const nextBtn = container.querySelector('#btn-vol-next');
+  const captionEl = container.querySelector('#vol-caption-badge');
   const sheetSlot = container.querySelector('#story-detail-sheet-slot');
 
-  const renderNodesAndRoutes = () => {
-    const s = cam.scale;
-    const inv = 1 / s;
-
-    // 1. Routes between consecutive chapters
-    let routeSvg = '';
-    for (let i = 0; i < projectedNodes.length - 1; i++) {
-      const a = projectedNodes[i];
-      const b = projectedNodes[i + 1];
-      const cleared = Boolean(save.storyProgress?.[a.ch.id]?.cleared);
-      const mx = (a.x + b.x) / 2;
-      const my = (a.y + b.y) / 2 - 12 * inv;
-      const d = `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`;
-      routeSvg += `<path d="${d}" fill="none" stroke="${cleared ? '#2B2622' : 'rgba(43,38,34,0.38)'}" stroke-width="${(cleared ? 2.4 : 1.6) * inv}" ${cleared ? '' : `stroke-dasharray="${5 * inv},${4 * inv}"`} stroke-linecap="round" />`;
-    }
-    routesLayer.innerHTML = routeSvg;
-
-    // 2. Collision-free label badges
-    const labels = resolveLabelPositions(projectedNodes, s);
-    const flagCol = storyLine === 'shu' ? '#2F6F5E' : '#B3262A';
-
-    let nodesSvg = '';
-    for (let i = 0; i < projectedNodes.length; i++) {
-      const n = projectedNodes[i];
-      const lbl = labels[i];
-      const ch = n.ch;
-      const unlocked = isStoryChapterUnlocked(save, ch.id);
-      const prog = save.storyProgress?.[ch.id] || { cleared: false, stars: 0, ifCleared: false };
-      const isCurrent = ch.id === currentCh.id;
-      const nameStr = shortChapterName(ch, lang);
-      const starsStr = prog.cleared ? '★'.repeat(prog.stars || 0) : '';
-
-      const bw = 82 * inv;
-      const bh = 28 * inv;
-      const bx = lbl.x - bw / 2;
-      const by = lbl.y - bh / 2;
-
-      nodesSvg += `
-        <g class="story-geo-node ${unlocked ? 'unlocked' : 'locked'} ${isCurrent ? 'is-current' : ''}" data-ch-id="${ch.id}">
-          <line x1="${n.x}" y1="${n.y}" x2="${lbl.x}" y2="${lbl.y}" stroke="${unlocked ? '#2B2622' : '#7A746C'}" stroke-width="${1.2 * inv}" opacity="0.75" />
-          ${isCurrent ? `<circle cx="${n.x}" cy="${n.y}" r="${11 * inv}" fill="none" stroke="${flagCol}" stroke-width="${2.2 * inv}" class="geo-pulse-ring" />` : ''}
-          <circle cx="${n.x}" cy="${n.y}" r="${4.8 * inv}" fill="${unlocked ? flagCol : '#7A746C'}" stroke="#EFE4CC" stroke-width="${1.6 * inv}" />
-          <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${5 * inv}" fill="${unlocked ? (prog.cleared ? '#F6EFE0' : flagCol) : '#D5CFC3'}" stroke="#2B2622" stroke-width="${1.4 * inv}" />
-          ${!unlocked ? svgLockGlyph(bx + 11 * inv, lbl.y - (starsStr ? 3 * inv : 0), 10 * inv) : ''}
-          <text x="${unlocked ? lbl.x : lbl.x + 5 * inv}" y="${lbl.y - (starsStr ? 3 * inv : -1 * inv)}" text-anchor="middle" dominant-baseline="middle" font-size="${11 * inv}" font-weight="700" fill="${unlocked ? (prog.cleared ? '#1A1714' : '#F7EFE0') : '#55504A'}">${nameStr}</text>
-          ${starsStr ? `<text x="${lbl.x}" y="${lbl.y + 8 * inv}" text-anchor="middle" dominant-baseline="middle" font-size="${9 * inv}" fill="#C9A227">${starsStr}</text>` : ''}
-        </g>
-      `;
-    }
-    nodesLayer.innerHTML = nodesSvg;
-
-    nodesLayer.querySelectorAll('[data-ch-id]').forEach(el => {
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (didDrag) return;
-        audio.playSfx('click');
-        openDetailSheet(el.dataset.chId);
-      });
-    });
-  };
-
-  const applyCamera = (animate = true) => {
-    camGroup.style.transition = animate ? 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
-    camGroup.setAttribute('transform', `translate(${cam.tx.toFixed(1)}, ${cam.ty.toFixed(1)}) scale(${cam.scale.toFixed(3)})`);
-    renderNodesAndRoutes();
-  };
-
   const openDetailSheet = (chId) => {
-    selectedChId = chId;
     const ch = lineChapters.find(c => c.id === chId);
     if (!ch) return;
     const unlocked = isStoryChapterUnlocked(save, ch.id);
@@ -289,13 +105,153 @@ export function renderStoryMapView(container, app, params = {}) {
       </div>
     `;
     sheetSlot.querySelector('#close-story-sheet')?.addEventListener('click', () => {
-      selectedChId = null;
       sheetSlot.innerHTML = '';
     });
     sheetSlot.querySelector('#btn-story-sortie')?.addEventListener('click', () => {
       audio.playSfx('sortie');
       app.startBattle({ mapId: ch.mapId, mode: 'story', chapterId: ch.id, difficulty: 'normal' });
     });
+    requestAnimationFrame(() => {
+      sheetSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  };
+
+  const renderVol = () => {
+    sheetSlot.innerHTML = '';
+    container.querySelectorAll('[data-vol]').forEach(b => {
+      const bv = b.dataset.vol === 'all' ? 'all' : parseInt(b.dataset.vol, 10);
+      b.classList.toggle('active', bv === activeVol);
+    });
+
+    const mapKey = activeVol === 'all' ? `${storyLine}_all` : `${storyLine}_v${activeVol}`;
+    const mapMeta = GEO_MAPS[mapKey];
+    imgEl.src = mapMeta.img;
+
+    const frameW = Math.max(320, frameEl.clientWidth || 351);
+    const frameH = Math.round(frameW * (mapMeta.height / mapMeta.width));
+
+    if (activeVol === 'all') {
+      // Overview: ONLY 4 volume region plaques
+      captionEl.textContent = storyLine === 'shu'
+        ? (lang === 'ja' ? '蜀漢全図 · 四巻' : '蜀汉全图 · 点击分卷')
+        : (lang === 'ja' ? '織田全図 · 四巻' : '织田全图 · 点击分卷');
+      prevBtn.style.display = 'none';
+      nextBtn.style.display = '';
+
+      const volPts = vols.map(v => {
+        const chs = lineChapters.filter(c => c.volume === v.volume);
+        const avgLat = chs.reduce((s, c) => s + c.lat, 0) / chs.length;
+        const avgLng = chs.reduce((s, c) => s + c.lng, 0) / chs.length;
+        const pt = projectLatLngPct(avgLat, avgLng, mapMeta);
+        return { v, chs, px: pt.x, py: pt.y };
+      });
+
+      const layout = resolveNodeLayout(volPts, frameW, frameH, 134, 62);
+      let svgHtml = '';
+      // Connect volume centroids in order
+      for (let i = 0; i < volPts.length - 1; i++) {
+        const a = volPts[i];
+        const b = volPts[i + 1];
+        const unlockedNext = isStoryChapterUnlocked(save, volPts[i + 1].chs[0].id);
+        svgHtml += `<path d="M ${a.px.toFixed(2)} ${a.py.toFixed(2)} L ${b.px.toFixed(2)} ${b.py.toFixed(2)}" fill="none" stroke="${unlockedNext ? '#2B2622' : 'rgba(43,38,34,0.4)'}" stroke-width="0.65" ${unlockedNext ? '' : 'stroke-dasharray="1.6,1.2"'} />`;
+      }
+      for (let i = 0; i < layout.length; i++) {
+        const l = layout[i];
+        if (l.displaced) {
+          svgHtml += `<line x1="${l.px.toFixed(2)}" y1="${l.py.toFixed(2)}" x2="${l.bx.toFixed(2)}" y2="${l.by.toFixed(2)}" stroke="#2B2622" stroke-width="0.45" />`;
+        }
+        svgHtml += `<circle cx="${l.px.toFixed(2)}" cy="${l.py.toFixed(2)}" r="1.2" fill="#2B2622" stroke="#EFE4CC" stroke-width="0.4" />`;
+      }
+      svgEl.innerHTML = svgHtml;
+
+      nodesEl.innerHTML = layout.map((l, i) => {
+        const { v, chs } = volPts[i];
+        const vUnlocked = isStoryChapterUnlocked(save, chs[0].id);
+        const vStars = chs.reduce((s, c) => s + (save.storyProgress?.[c.id]?.stars || 0), 0);
+        const isCurrentVol = v.volume === currentCh.volume;
+        const vTitle = v.title[lang] || v.title.zh;
+        return `
+          <button class="vol-region-plaque ${flagCls} ${vUnlocked ? 'unlocked' : 'locked'} ${isCurrentVol ? 'is-current' : ''}"
+            style="left:${l.bx.toFixed(2)}%; top:${l.by.toFixed(2)}%"
+            data-open-vol="${v.volume}">
+            <div class="vrp-title">${vUnlocked ? '' : icon('lock')} ${vTitle}</div>
+            <div class="vrp-meta">★ ${vStars}/${chs.length * 3}</div>
+          </button>
+        `;
+      }).join('');
+
+      nodesEl.querySelectorAll('[data-open-vol]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          audio.playSfx('click');
+          activeVol = parseInt(btn.dataset.openVol, 10);
+          renderVol();
+        });
+      });
+    } else {
+      // Volume fixed camera: ONLY this volume's 4 chapters + 3 connecting routes
+      const volObj = vols.find(v => v.volume === activeVol);
+      captionEl.textContent = volObj ? (volObj.title[lang] || volObj.title.zh) : '';
+      prevBtn.style.display = '';
+      nextBtn.style.display = activeVol < 4 ? '' : 'none';
+
+      const chs = lineChapters.filter(c => c.volume === activeVol);
+      const pts = chs.map(ch => {
+        const pt = projectLatLngPct(ch.lat, ch.lng, mapMeta);
+        return { ch, px: pt.x, py: pt.y };
+      });
+      const layout = resolveNodeLayout(pts, frameW, frameH, 98, 86);
+
+      let svgHtml = '';
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        const cleared = Boolean(save.storyProgress?.[a.ch.id]?.cleared);
+        const mx = (a.px + b.px) / 2;
+        const my = (a.py + b.py) / 2 - 4;
+        svgHtml += `<path d="M ${a.px.toFixed(2)} ${a.py.toFixed(2)} Q ${mx.toFixed(2)} ${my.toFixed(2)} ${b.px.toFixed(2)} ${b.py.toFixed(2)}" fill="none" stroke="${cleared ? '#2B2622' : 'rgba(43,38,34,0.48)'}" stroke-width="${cleared ? '0.8' : '0.6'}" ${cleared ? '' : 'stroke-dasharray="1.8,1.4"'} stroke-linecap="round" />`;
+      }
+      for (let i = 0; i < layout.length; i++) {
+        const l = layout[i];
+        if (l.displaced) {
+          svgHtml += `<line x1="${l.px.toFixed(2)}" y1="${l.py.toFixed(2)}" x2="${l.bx.toFixed(2)}" y2="${l.by.toFixed(2)}" stroke="#2B2622" stroke-width="0.5" />`;
+        }
+        svgHtml += `<circle cx="${l.px.toFixed(2)}" cy="${l.py.toFixed(2)}" r="1.35" fill="${storyLine === 'shu' ? '#2B6A5A' : '#A8282A'}" stroke="#EFE4CC" stroke-width="0.45" />`;
+      }
+      svgEl.innerHTML = svgHtml;
+
+      nodesEl.innerHTML = layout.map((l, i) => {
+        const ch = pts[i].ch;
+        const chNum = lineChapters.findIndex(c => c.id === ch.id) + 1;
+        const unlocked = isStoryChapterUnlocked(save, ch.id);
+        const prog = save.storyProgress?.[ch.id] || { cleared: false, stars: 0 };
+        const isCurrent = ch.id === currentCh.id;
+        const nameStr = shortChapterName(ch, lang);
+        const starsHtml = prog.cleared
+          ? `<div class="geo-node-stars">${[1, 2, 3].map(s => `<span class="${s <= (prog.stars || 0) ? 'star-on' : 'star-off'}">★</span>`).join('')}</div>`
+          : '';
+
+        return `
+          <button class="geo-node-wrap ${flagCls} ${unlocked ? 'unlocked' : 'locked'} ${prog.cleared ? 'cleared' : ''} ${isCurrent ? 'is-current' : ''}"
+            style="left:${l.bx.toFixed(2)}%; top:${l.by.toFixed(2)}%"
+            data-ch-id="${ch.id}">
+            <span class="geo-node-medallion">
+              ${unlocked ? `<span class="geo-node-seq">${chNum}</span>` : icon('lock')}
+            </span>
+            <span class="geo-node-plaque">
+              <span class="geo-node-name">${nameStr}</span>
+              ${starsHtml}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      nodesEl.querySelectorAll('[data-ch-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          audio.playSfx('click');
+          openDetailSheet(btn.dataset.chId);
+        });
+      });
+    }
   };
 
   // Line switchers
@@ -306,69 +262,48 @@ export function renderStoryMapView(container, app, params = {}) {
     });
   });
 
-  // Volume pills
+  // Volume pill bar
   container.querySelectorAll('[data-vol]').forEach(btn => {
     btn.addEventListener('click', () => {
       audio.playSfx('click');
-      container.querySelectorAll('[data-vol]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
       const v = btn.dataset.vol;
-      cam = getCamForVol(v === 'all' ? 'all' : parseInt(v, 10));
-      applyCamera(true);
+      activeVol = v === 'all' ? 'all' : parseInt(v, 10);
+      renderVol();
     });
   });
 
-  // Zoom buttons
-  const zoomBy = (factor) => {
-    const nextScale = Math.max(0.9, Math.min(5.0, cam.scale * factor));
-    const ratio = nextScale / cam.scale;
-    cam.tx = SVG_W / 2 - (SVG_W / 2 - cam.tx) * ratio;
-    cam.ty = SVG_H / 2 - (SVG_H / 2 - cam.ty) * ratio;
-    cam.scale = nextScale;
-    applyCamera(true);
+  const stepVol = (delta) => {
+    const order = ['all', 1, 2, 3, 4];
+    const idx = order.indexOf(activeVol);
+    const nextIdx = Math.max(0, Math.min(order.length - 1, idx + delta));
+    if (nextIdx !== idx) {
+      audio.playSfx('click');
+      activeVol = order[nextIdx];
+      renderVol();
+    }
   };
-  container.querySelector('#btn-zoom-in')?.addEventListener('click', () => zoomBy(1.35));
-  container.querySelector('#btn-zoom-out')?.addEventListener('click', () => zoomBy(0.74));
-  container.querySelector('#btn-zoom-reset')?.addEventListener('click', () => {
-    cam = getCamForVol('all');
-    container.querySelectorAll('[data-vol]').forEach(b => b.classList.toggle('active', b.dataset.vol === 'all'));
-    applyCamera(true);
-  });
 
-  // Pointer drag-to-pan + wheel zoom
-  let dragging = false;
-  let didDrag = false;
-  let startX = 0, startY = 0, startTx = 0, startTy = 0;
+  prevBtn.addEventListener('click', (e) => { e.stopPropagation(); stepVol(-1); });
+  nextBtn.addEventListener('click', (e) => { e.stopPropagation(); stepVol(1); });
 
-  svgEl.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    didDrag = false;
-    startX = e.clientX;
-    startY = e.clientY;
-    startTx = cam.tx;
-    startTy = cam.ty;
+  // Horizontal swipe to switch volumes
+  let swStartX = 0, swStartY = 0, swTracking = false;
+  frameEl.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    swTracking = true;
+    swStartX = e.clientX;
+    swStartY = e.clientY;
   });
-  window.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    if (Math.hypot(dx, dy) > 5) didDrag = true;
-    if (!didDrag) return;
-    const rect = svgEl.getBoundingClientRect();
-    const scaleX = SVG_W / Math.max(1, rect.width);
-    const scaleY = SVG_H / Math.max(1, rect.height);
-    cam.tx = startTx + dx * scaleX;
-    cam.ty = startTy + dy * scaleY;
-    applyCamera(false);
+  frameEl.addEventListener('pointerup', (e) => {
+    if (!swTracking) return;
+    swTracking = false;
+    const dx = e.clientX - swStartX;
+    const dy = e.clientY - swStartY;
+    if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      stepVol(dx < 0 ? 1 : -1);
+    }
   });
-  window.addEventListener('pointerup', () => {
-    dragging = false;
-    setTimeout(() => { didDrag = false; }, 20);
-  });
-  svgEl.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    zoomBy(e.deltaY < 0 ? 1.15 : 0.87);
-  }, { passive: false });
+  frameEl.addEventListener('pointercancel', () => { swTracking = false; });
 
-  applyCamera(false);
+  renderVol();
 }
