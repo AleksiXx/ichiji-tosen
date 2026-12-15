@@ -167,8 +167,23 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
   const ctx = canvas.getContext('2d');
   const stageWrap = container.querySelector('#stage-wrap');
   const dragGhost = container.querySelector('#drag-ghost');
-  const dragGhostCtx = dragGhost.querySelector('canvas').getContext('2d');
+  const dragGhostCv = dragGhost.querySelector('canvas');
   const recBtn = container.querySelector('#btn-recruit');
+
+  const drawHiDpiTile = (cv, cssSize, tile, opts) => {
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    const pw = Math.round(cssSize * dpr);
+    if (cv.width !== pw || cv.height !== pw) {
+      cv.width = pw;
+      cv.height = pw;
+      cv.style.width = `${cssSize}px`;
+      cv.style.height = `${cssSize}px`;
+    }
+    const c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, cssSize, cssSize);
+    drawSingleTile(c, tile, 0, 0, cssSize, opts);
+  };
 
   const setRecruitSellMode = (active, sellVal = 0) => {
     if (active) {
@@ -335,9 +350,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
       if (engine.storyState?.tempTile) {
         tempWrap.classList.remove('hidden');
         const tCv = container.querySelector('#temp-tile-cv');
-        const tCtx = tCv.getContext('2d');
-        tCtx.clearRect(0, 0, 38, 38);
-        drawSingleTile(tCtx, engine.storyState.tempTile, 0, 0, 38, { pad: 2, skinId: save.activeSkin });
+        drawHiDpiTile(tCv, 38, engine.storyState.tempTile, { pad: 2, skinId: save.activeSkin });
       } else {
         tempWrap.classList.add('hidden');
       }
@@ -360,15 +373,13 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
     if (engine.hasGeneralOnBoard('zhugeliang') && engine.nextPreviewChar) {
       previewWrap.classList.remove('hidden');
       const pCv = container.querySelector('#preview-tile-cv');
-      const pCtx = pCv.getContext('2d');
-      pCtx.clearRect(0, 0, 34, 34);
-      drawSingleTile(pCtx, {
+      drawHiDpiTile(pCv, 34, {
         char: engine.nextPreviewChar.char,
         kind: engine.nextPreviewChar.kind,
         troopType: engine.nextPreviewChar.troopType,
         level: 1,
         hasLevel: engine.nextPreviewChar.kind === 'troop',
-      }, 0, 0, 34, { pad: 2, skinId: save.activeSkin });
+      }, { pad: 2, skinId: save.activeSkin });
     } else {
       previewWrap.classList.add('hidden');
     }
@@ -448,8 +459,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
               if (!destroyed) lastHudSig = '';
             }).catch(() => {});
           }
-          const bCtx = cv.getContext('2d');
-          drawSingleTile(bCtx, tile, 0, 0, 46, {
+          drawHiDpiTile(cv, 46, tile, {
             pad: 2,
             skinId: save.activeSkin,
             bondGlow: engine.bondHintChars.has(tile.char),
@@ -586,8 +596,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
     if (!ds.active && Math.hypot(ds.clientX - ds.startX, ds.clientY - ds.startY) > 7) {
       ds.active = true;
       uiState.dragMergeTargets = computeDragMergeTargets(ds.source, ds.tile);
-      dragGhostCtx.clearRect(0, 0, 56, 56);
-      drawSingleTile(dragGhostCtx, ds.tile, 0, 0, 56, { pad: 2, skinId: save.activeSkin });
+      drawHiDpiTile(dragGhostCv, 56, ds.tile, { pad: 2, skinId: save.activeSkin });
       dragGhost.classList.remove('hidden');
 
       const lv = ds.tile.hasLevel ? ds.tile.level : 1;
