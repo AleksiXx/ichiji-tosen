@@ -20,11 +20,15 @@ export const CONSTANTS = {
 
   // Food & Economy
   INITIAL_FOOD_BASE: 50,
-  INITIAL_FOOD_PER_MAP: 35,
+  INITIAL_FOOD_PER_MAP: 20,
   ENDLESS_INITIAL_FOOD: 50,
-  WAVE_END_FOOD_BASE: 20,
+  WAVE_END_FOOD_BASE: 22,
   WAVE_END_FOOD_PER_WAVE: 10,
-  KILL_FOOD_WAVE_SCALE: 0.25,
+  KILL_FOOD_WAVE_SCALE: 0.12,
+  HIDEYOSHI_WAVE_FOOD: 3,
+  PREP_REROLL_COST: 12,
+  KIT_REROLL_COST: 15,
+  KIT_REROLL_MAX: 2,
   RECRUIT_BASE_COST: 10,
   RECRUIT_COST_INC: 2,
   RECRUIT_MIN_COST: 2,
@@ -47,15 +51,16 @@ export const CONSTANTS = {
   LATE_TROOP_RATE: 0.55,
   MAIN_GLYPH_WEIGHT: 1,
   JUNIOR_GLYPH_WEIGHT: 2,
-  PITY_HALF_MULT: 3,
-  PITY_THREE_CHAR_LAST_MULT: 6,
+  PITY_HALF_MULT: 8,
+  PITY_THREE_CHAR_LAST_MULT: 12,
 
   // Combat & Growth
   ATTACK_PER_LEVEL: 2.1,
   GENERAL_ATK_PER_LEVEL: 1.65,
   GENERAL_POWER_BASE_MULT: 4.0,
   GENERAL_BASE_ATK_SPEED: 0.80,
-  GENERAL_ATK_SPEED_PER_LV: 0.15,
+  GENERAL_ATK_SPEED_PER_LV: 0.075,
+  MAX_SINGLE_ATK_SPEED_BONUS: 0.60,
   BASE_CRIT_CHANCE: 0.05,
   CRIT_MULT: 2.0,
   MIN_ATTACK_SPEED_MOD: -0.80,
@@ -117,21 +122,21 @@ export const CONSTANTS = {
 
   // Enemies (Section 3.8)
   ENEMIES: {
-    zoku: { id: 'zoku', hp: 140, speed: 0.50, food: 2, exp: 1, block: 0, dodge: 0, leakDmg: 1 },
-    shield: { id: 'shield', hp: 220, speed: 0.40, food: 3, exp: 1, block: 7, dodge: 0, leakDmg: 1 },
+    zoku: { id: 'zoku', hp: 140, speed: 0.50, food: 1, exp: 1, block: 0, dodge: 0, leakDmg: 1 },
+    shield: { id: 'shield', hp: 220, speed: 0.40, food: 2, exp: 1, block: 7, dodge: 0, leakDmg: 1 },
     cav: { id: 'cav', hp: 115, speed: 0.98, food: 2, exp: 1, block: 0, dodge: 0, leakDmg: 1 },
-    ninja: { id: 'ninja', hp: 105, speed: 0.70, food: 3, exp: 1, block: 0, dodge: 0.25, leakDmg: 1 },
-    crossbow: { id: 'crossbow', hp: 126, speed: 0.45, food: 3, exp: 2, block: 0, dodge: 0, leakDmg: 1, stunOnPass: 1.0 },
-    elite: { id: 'elite', hp: 1400, speed: 0.40, food: 15, exp: 5, block: 0, dodge: 0, leakDmg: 1, immuneKnockback: true },
+    ninja: { id: 'ninja', hp: 105, speed: 0.70, food: 2, exp: 1, block: 0, dodge: 0.25, leakDmg: 1 },
+    crossbow: { id: 'crossbow', hp: 126, speed: 0.45, food: 2, exp: 2, block: 0, dodge: 0, leakDmg: 1, stunOnPass: 1.0 },
+    elite: { id: 'elite', hp: 1400, speed: 0.40, food: 8, exp: 5, block: 0, dodge: 0, leakDmg: 1, immuneKnockback: true },
   },
 
   // Story Mode Scaling (tuned for 20/30-wave restricted-pool playability)
-  STORY_WAVE_HP_GROWTH: 1.10,
-  STORY_CHAPTER_HP_INC: 0.04,
+  STORY_WAVE_HP_GROWTH: 1.07,
+  STORY_CHAPTER_HP_INC: 0.035,
   STORY_MIDBOSS_MULT: 8,
-  STORY_BOSS_MULT: 24,
-  STORY_FINAL_BOSS_MULT: 32,
-  STORY_PITY_HALF_MULT: 4,
+  STORY_BOSS_MULT: 20,
+  STORY_FINAL_BOSS_MULT: 28,
+  STORY_PITY_HALF_MULT: 6,
   STORY_PITY_NO_NAME_STREAK: 8,
 
   // Difficulty

@@ -1043,7 +1043,7 @@ export function renderUnitsAndEnemies(ctx, engine, layout) {
   for (const e of sortedEnemies) {
     const px = offsetX + e.x * cellSize;
     const py = offsetY + e.y * cellSize;
-    _drawEnemy(ctx, e, px, py, cellSize, engine.map.enemyColor, time, engine.map.faction);
+    _drawEnemy(ctx, e, px, py, cellSize, engine.map.enemyColor, time, engine.map.faction, engine.metaSave?.language || 'zh');
   }
 
   // 2. Formed Generals standing above their tile frame
@@ -1388,7 +1388,7 @@ function _drawBossSprite(ctx, bossId, isMidBoss, scale, bodyCol, hitFlash, bossF
   }
 }
 
-function _drawEnemy(ctx, e, px, py, cellSize, campColor, time, mapFaction = 'sg') {
+function _drawEnemy(ctx, e, px, py, cellSize, campColor, time, mapFaction = 'sg', lang = 'zh') {
   ctx.save();
   if (e.stealthTimer > 0) ctx.globalAlpha = 0.35;
   const isBoss = e.type === 'boss';
@@ -1637,14 +1637,41 @@ function _drawEnemy(ctx, e, px, py, cellSize, campColor, time, mapFaction = 'sg'
 
   // HP bar & Shield & Block count
   if (!e.defected) {
-    const bw = (isBoss ? 48 : 30);
-    const bh = 4;
+    const bw = (isBoss ? 56 : (isMidBoss ? 46 : 30));
+    const bh = (isBoss || isMidBoss) ? 5.5 : 4;
     const by = -21 * scale;
-    ctx.fillStyle = 'rgba(26, 23, 20, 0.75)';
-    ctx.fillRect(-bw / 2, by, bw, bh);
+    if (isBoss || isMidBoss) {
+      const bTitle = e.storyBoss?.title?.[lang] || e.storyBoss?.title?.zh || t(lang, `bosses.${e.bossId}.title`);
+      const bName = e.storyBoss?.name?.[lang] || e.storyBoss?.name?.zh || t(lang, `bosses.${e.bossId}.name`);
+      const label = (bTitle && !bTitle.startsWith('bosses.')) ? `${bTitle}·${bName}` : bName;
+      const phaseKanji = ['壱', '弐', '参', '肆'][(e.bossForm ? e.bossForm - 1 : (e.storyPhaseIdx || 0))] || '壱';
+      ctx.font = 'bold 8.5px "LXGW WenKai", sans-serif';
+      const tw = ctx.measureText(label).width;
+      const pillW = Math.min(92, tw + 22);
+      ctx.fillStyle = 'rgba(26, 23, 20, 0.86)';
+      ctx.fillRect(-pillW / 2, by - 13, pillW, 11);
+      ctx.strokeStyle = isBoss ? '#C9A227' : '#8A7E72';
+      ctx.lineWidth = 0.9;
+      ctx.strokeRect(-pillW / 2, by - 13, pillW, 11);
+      // Phase seal on left
+      ctx.fillStyle = '#B3262A';
+      ctx.fillRect(-pillW / 2 + 1, by - 12, 11, 9);
+      ctx.fillStyle = '#F7EFE0';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(phaseKanji, -pillW / 2 + 6.5, by - 7.5);
+      ctx.fillText(label, 5, by - 7.5);
+    }
+    ctx.fillStyle = 'rgba(26, 23, 20, 0.82)';
+    ctx.fillRect(-bw / 2 - 1, by - 1, bw + 2, bh + 2);
     const hpPct = Math.max(0, e.hp / e.maxHp);
-    ctx.fillStyle = '#C23B2F';
+    ctx.fillStyle = (isBoss || isMidBoss) ? '#B3262A' : '#C23B2F';
     ctx.fillRect(-bw / 2, by, bw * hpPct, bh);
+    if (isBoss || isMidBoss) {
+      ctx.strokeStyle = '#C9A227';
+      ctx.lineWidth = 0.9;
+      ctx.strokeRect(-bw / 2 - 1, by - 1, bw + 2, bh + 2);
+    }
 
     if (e.shield > 0 && e.maxShield > 0) {
       const shPct = Math.max(0, e.shield / e.maxShield);

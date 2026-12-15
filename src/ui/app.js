@@ -129,10 +129,6 @@ class AppController {
 
 window.addEventListener('DOMContentLoaded', () => {
   initAssets();
-  const unlockAudio = () => audio.unlock();
-  window.addEventListener('pointerdown', unlockAudio, { passive: true });
-  window.addEventListener('keydown', unlockAudio, { passive: true });
-
   // Prevent mobile Safari/WebView pinch-zoom and double-tap zoom without swallowing rapid button clicks
   const preventZoom = (e) => e.preventDefault();
   document.addEventListener('gesturestart', preventZoom, { passive: false });
@@ -142,6 +138,31 @@ window.addEventListener('DOMContentLoaded', () => {
 
   const app = new AppController();
   window.__ICHIJI_APP__ = app;
+
+  const syncAudioHint = (blocked) => {
+    const existing = document.getElementById('audio-unlock-hint');
+    if (!blocked || !audio.bgmEnabled) {
+      existing?.remove();
+      return;
+    }
+    if (existing) return;
+    const shell = document.getElementById('phone-shell') || document.body;
+    const pill = document.createElement('button');
+    pill.id = 'audio-unlock-hint';
+    pill.className = 'audio-unlock-hint';
+    pill.type = 'button';
+    const lang = app.save?.language || 'zh';
+    pill.innerHTML = `${icon('bell')} <span>${lang === 'ja' ? 'タップで音楽ON' : '轻触屏幕开启音乐'}</span>`;
+    pill.addEventListener('click', () => audio.unlock());
+    shell.appendChild(pill);
+  };
+  audio.onAutoplayChange = syncAudioHint;
+
+  const unlockAudio = () => audio.unlock();
+  window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+  window.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+  window.addEventListener('click', unlockAudio, { capture: true, passive: true });
+  window.addEventListener('keydown', unlockAudio, { capture: true, passive: true });
 
   // Home button click on title header if desired
   document.getElementById('app-home-btn')?.addEventListener('click', () => {

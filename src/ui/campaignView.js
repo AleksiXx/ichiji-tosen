@@ -188,7 +188,7 @@ export function renderCampaignView(container, app, params = {}) {
     const host = container.querySelector('#story-map-host');
     if (host) renderStoryMapView(host, app, { storyLine });
   } else if (modeTab === 'campaign') {
-    container.querySelectorAll('.map-node').forEach(btn => {
+    container.querySelectorAll('[data-map-id]').forEach(btn => {
       btn.addEventListener('click', () => {
         const mapId = btn.dataset.mapId;
         if (!isMapUnlocked(save, mapId)) {

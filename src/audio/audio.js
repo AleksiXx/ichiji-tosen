@@ -60,15 +60,36 @@ const MELODY_PATTERNS = {
   ],
 };
 
-const TRACK_MAP = {
+export const TRACK_MAP = {
   menu: './assets/audio/menu.mp3',
   map: './assets/audio/menu.mp3',
   codex: './assets/audio/menu.mp3',
-  sg: './assets/audio/battle.mp3',
-  sk: './assets/audio/battle.mp3',
-  mix: './assets/audio/battle.mp3',
-  boss: './assets/audio/boss.mp3',
+  shu_stage1: './assets/audio/bgm/shu_stage1.mp3',
+  shu_stage2: './assets/audio/bgm/shu_stage2.mp3',
+  shu_boss: './assets/audio/bgm/shu_boss.mp3',
+  oda_stage1: './assets/audio/bgm/oda_stage1.mp3',
+  oda_stage2: './assets/audio/bgm/oda_stage2.mp3',
+  oda_boss: './assets/audio/bgm/oda_boss.mp3',
+  campaign_stage1: './assets/audio/bgm/campaign_stage1.mp3',
+  campaign_stage2: './assets/audio/bgm/campaign_stage2.mp3',
+  campaign_boss: './assets/audio/bgm/campaign_boss.mp3',
+  sg: './assets/audio/bgm/campaign_stage1.mp3',
+  sk: './assets/audio/bgm/campaign_stage1.mp3',
+  mix: './assets/audio/bgm/campaign_stage1.mp3',
+  boss: './assets/audio/bgm/campaign_boss.mp3',
 };
+
+export function resolveBattleBgmTheme(engine, { bossActive = false } = {}) {
+  if (!engine) return 'campaign_stage1';
+  const group = engine.mode === 'story'
+    ? (engine.chapter?.line === 'oda' ? 'oda' : 'shu')
+    : 'campaign';
+  const hasGrandBoss = bossActive || (Array.isArray(engine.enemies) && engine.enemies.some(e => e.isBoss && !e.isMidBoss && e.hp > 0));
+  if (hasGrandBoss) return `${group}_boss`;
+  const halfWave = (engine.maxWaves && engine.maxWaves < 999) ? Math.floor(engine.maxWaves / 2) : 10;
+  if ((engine.wave || 1) > halfWave) return `${group}_stage2`;
+  return `${group}_stage1`;
+}
 
 class AudioManager {
   constructor() {
@@ -86,6 +107,8 @@ class AudioManager {
     this.currentTrackUrl = null;
     this.trackAvailability = {}; // url -> true | false
     this.bgmVolScale = 0.42;
+    this.autoplayBlocked = false;
+    this.onAutoplayChange = null;
   }
 
   _ensureCtx() {
@@ -115,8 +138,13 @@ class AudioManager {
 
   unlock() {
     this._ensureCtx();
-    if (this.audioEl && this.bgmEnabled && this.audioEl.paused && this.currentTrackUrl && this.trackAvailability[this.currentTrackUrl] === true) {
-      this.audioEl.play().catch(() => {});
+    if (this.audioEl && this.bgmEnabled && this.audioEl.paused && this.currentTrackUrl && this.trackAvailability[this.currentTrackUrl] !== false) {
+      this.audioEl.volume = this.bgmVolScale;
+      this.audioEl.play().then(() => {
+        this.autoplayBlocked = false;
+        this._stopFallbackTimer();
+        this.onAutoplayChange?.(false);
+      }).catch(() => {});
     }
   }
 
@@ -254,11 +282,16 @@ class AudioManager {
   _startFallbackSynth(theme) {
     this._stopFallbackTimer();
     if (!theme) return;
+    const synthKey = theme.endsWith('_boss') ? 'boss'
+      : theme.startsWith('shu_') ? 'sg'
+      : theme.startsWith('oda_') ? 'sk'
+      : theme.startsWith('campaign_') ? 'mix'
+      : theme;
     const bpmMap = { menu: 82, map: 88, sg: 118, sk: 124, mix: 128, boss: 140, codex: 74 };
-    const bpm = bpmMap[theme] || 96;
+    const bpm = bpmMap[synthKey] || 96;
     const intervalMs = Math.round((60 / bpm) * 500); // 8th notes
-    const scale = (theme === 'sk' || theme === 'boss' || theme === 'mix') ? INSEN_D : PENTA_D_MINOR;
-    const pattern = MELODY_PATTERNS[theme] || MELODY_PATTERNS.sg;
+    const scale = (synthKey === 'sk' || synthKey === 'boss' || synthKey === 'mix') ? INSEN_D : PENTA_D_MINOR;
+    const pattern = MELODY_PATTERNS[synthKey] || MELODY_PATTERNS.sg;
 
     this.bgmTimer = setInterval(() => {
       if (!this.bgmEnabled || !this.ctx || this.ctx.state !== 'running') return;
@@ -344,22 +377,38 @@ class AudioManager {
       this.audioEl.oncanplaythrough = () => {
         this.trackAvailability[url] = true;
         this._stopFallbackTimer();
-        if (this.bgmEnabled && this.currentTrackUrl === url) {
+        if (this.bgmEnabled && this.currentTrackUrl === url && this.audioEl.paused) {
           this.audioEl.volume = this.bgmVolScale;
-          this.audioEl.play().catch(() => {});
+          this.audioEl.play().then(() => {
+            this.autoplayBlocked = false;
+            this.onAutoplayChange?.(false);
+          }).catch(err => {
+            if (err?.name === 'NotAllowedError') {
+              this.autoplayBlocked = true;
+              this.onAutoplayChange?.(true);
+            }
+          });
         }
       };
       this.audioEl.onerror = () => {
         this.trackAvailability[url] = false;
+        this.autoplayBlocked = false;
+        this.onAutoplayChange?.(false);
         if (this.currentTheme) this._startFallbackSynth(this.currentTheme);
       };
     }
 
     this.audioEl.volume = this.bgmEnabled ? this.bgmVolScale : 0;
     if (this.bgmEnabled) {
-      this.audioEl.play().catch(() => {
-        // Autoplay blocked or missing file before first tap: run synth until user unlocks or MP3 errors
-        if (this.trackAvailability[url] !== true && !this.bgmTimer) {
+      this.audioEl.play().then(() => {
+        this.autoplayBlocked = false;
+        this._stopFallbackTimer();
+        this.onAutoplayChange?.(false);
+      }).catch(err => {
+        if (err?.name === 'NotAllowedError') {
+          this.autoplayBlocked = true;
+          this.onAutoplayChange?.(true);
+        } else if (this.trackAvailability[url] === false && !this.bgmTimer) {
           this._startFallbackSynth(theme);
         }
       });

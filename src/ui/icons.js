@@ -77,6 +77,29 @@ const ICON_PATHS = {
     <circle cx="8.5" cy="10" r="1" fill="currentColor"/>
     <circle cx="12" cy="8" r="1" fill="currentColor"/>
     <circle cx="15.5" cy="10.5" r="1" fill="currentColor"/>`,
+
+  // Kit icons (锦囊)
+  kit_fire: `<path d="M12.5 3.5c1.5 3 4.5 5 4.5 9a5 5 0 0 1-10 0c0-2.5 1.5-4.5 2.5-5.5 0 1.5 1 2.2 1.8 2.2.2-2.2.6-4.2 1.2-5.7Z" fill="currentColor" fill-opacity="0.18"/>
+    <path d="M10.5 15.5a2 2 0 0 0 3.2-1.8c0-1-.8-1.8-1.5-2.5-.5.8-1.7 1.8-1.7 4.3Z"/>`,
+  kit_discount: `<circle cx="12" cy="12" r="7.5" fill="currentColor" fill-opacity="0.12"/>
+    <rect x="9.5" y="9.5" width="5" height="5" stroke-width="1.6"/>
+    <path d="M12 2.5v2m0 15v2"/>`,
+  kit_pick: `<rect x="5" y="4" width="14" height="16" rx="2" fill="currentColor" fill-opacity="0.1"/>
+    <path d="M8.5 9.5h7M12 7v10M9 15.5h6"/>`,
+  kit_food: `<path d="M6 10h12l-1.2 8.5H7.2Z" fill="currentColor" fill-opacity="0.16"/>
+    <path d="M8.5 10c0-2.5 1.6-4.5 3.5-4.5s3.5 2 3.5 4.5M9 14h6"/>`,
+  kit_drum: `<ellipse cx="12" cy="8" rx="6.5" ry="2.8" fill="currentColor" fill-opacity="0.16"/>
+    <path d="M5.5 8v7.5c0 1.6 2.9 2.8 6.5 2.8s6.5-1.2 6.5-2.8V8"/>
+    <path d="m7 4 3.5 3m6.5-3-3.5 3"/>`,
+  kit_wall: `<path d="M4 19h16V9h-3v2.5h-3V9h-4v2.5H7V9H4Z" fill="currentColor" fill-opacity="0.16"/>
+    <path d="M4 14.5h16M9 14.5V19m6-4.5V19"/>`,
+  kit_seek: `<circle cx="10.5" cy="10.5" r="6" fill="currentColor" fill-opacity="0.1"/>
+    <path d="m15 15 4.5 4.5M8.5 10.5h4M10.5 8.5v4"/>`,
+  kit_whetstone: `<path d="M4 17 15 6l5 5L9 22Z" fill="currentColor" fill-opacity="0.16"/>
+    <path d="m13 8 5 5M6.5 14.5l5 5"/>`,
+  kit_ambush: `<path d="M4 19c2-5 4.5-8 8-8s6 3 8 8" fill="currentColor" fill-opacity="0.14"/>
+    <path d="M12 4v7m-4-3 4 3 4-3"/>`,
+  kit_gale: `<path d="M4 9h11a2.5 2.5 0 1 0-2.2-3.6M3 13.5h15a2.5 2.5 0 1 1-2.2 3.6M5 17.5h7"/>`,
 };
 
 export function icon(name, extraClass = '') {

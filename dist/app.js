@@ -83,6 +83,12 @@
       tutorialOk: '领命出阵',
       kitTitle: '锦囊妙计（三选一）',
       kitPickTitle: '选择一字放入备用栏',
+      kitReroll: '刷新一次 ({cost}糧 · 剩{left})',
+      prepReroll: '整备换字 {cost}糧',
+      prepSwap: '整备换兵 {cost}糧',
+      rarityCommon: '凡',
+      rarityRare: '良',
+      rarityEpic: '绝',
       victory: '大勝',
       defeat: '敗',
       victorySub: '敌军溃退，天下归心',
@@ -291,7 +297,7 @@
       yukimura: { name: '真田幸村', bio: '日本第一兵披挂赤备，敌人越近主公战意越炽。', passive: '敌人已走路程越远伤害越高（最多 +60%）', ultName: '赤備突撃', ultDesc: '对最强敌人造成 12 倍攻击伤害（名器：同时打击最强的两个）' },
       masamune: { name: '伊达政宗', bio: '奥州独眼龙持双枪纵横，龙雷链击如疾风骤雨。', passive: '连攻同一目标每次 +10%（最多 +80%）且不换目标', ultName: '龍雷', ultDesc: '闪电连锁跳 6 次，首跳 5 倍后每跳 ×0.9（名器：连锁 9 次）' },
       tadakatsu: { name: '本多忠胜', bio: '东国无双身经百战未尝负伤，名枪蜻蛉切所向披靡。', passive: '所占格子免疫落雷、定字与妖雾', ultName: '蜻蛉切', ultDesc: '整行或整列 6 倍伤害并斩杀 15% 以下非 Boss（名器：斩杀线 25%）' },
-      hideyoshi: { name: '丰臣秀吉', bio: '墨俣一夜筑城立奇功，巧取军粮稳固后方。', passive: '每波结束额外获得 5 军粮', ultName: '一夜城', ultDesc: '每条路最前敌人前筑墙挡敌 4 秒（名器：6 秒且撞墙每秒受 1 倍伤害）' },
+      hideyoshi: { name: '丰臣秀吉', bio: '墨俣一夜筑城立奇功，巧取军粮稳固后方。', passive: '每波结束额外获得 3 军粮', ultName: '一夜城', ultDesc: '每条路最前敌人前筑墙挡敌 4 秒（名器：6 秒且撞墙每秒受 1 倍伤害）' },
       ieyasu: { name: '德川家康', bio: '隐忍待时而成大器，葵纹铁壁守护本阵。', passive: '主公掉过血后全军攻击 +10%', ultName: '鐵壁', ultDesc: '主公获得护盾挡下本波下 1 次漏敌（名器：挡 2 次）' },
       yoshihiro: { name: '岛津义弘', bio: '鬼石曼子善用钓野伏，聚敌歼灭震慑敌胆。', passive: '击杀时吓退 1.2 格内敌人 0.5 格并减速 40%', ultName: '釣野伏', ultDesc: '聚拢 2.5 格内同路敌人后齐射造成 6 倍伤害（名器：伤害 ×2）' },
       liufeng: { name: '刘封', bio: '刘备义子随军征战，勤恳筹粮补给前线。', passive: '每次击杀额外 +1 军粮', ultName: '弱·桃園誓', ultDesc: '5 级解锁弱化版终结技' },
@@ -324,23 +330,23 @@
       kazumasu: { name: '泷川一益', bio: '织田四天王之一，善使火绳狙击。', passive: '对残血敌人伤害 +30%', ultName: '狙撃', ultDesc: '火绳细线重创一名敌将' },
     },
     bonds: {
-      taoyuan: { name: '桃园结义', effect: '全军攻击 +20%', story: '桃花盛开的园中，三人焚香结拜：不求同年同月同日生，但愿同年同月同日死。' },
+      taoyuan: { name: '桃园结义', effect: '全军攻击 +28%，攻速 +15%', story: '桃花盛开的园中，三人焚香结拜：不求同年同月同日生，但愿同年同月同日死。' },
       five_tigers: { name: '五虎上将', effect: '五虎成员终结技冷却 −2 秒', story: '刘备称汉中王，拜关张赵马黄为五虎大将，威震天下。' },
       fish_water: { name: '君臣鱼水', effect: '募兵费用 −2', story: '三顾茅庐后，刘备说：孤之有孔明，犹鱼之有水也。' },
       changban: { name: '长坂雄风', effect: '赵云对眩晕敌人 +50%', story: '长坂坡上，赵云怀抱阿斗杀出重围，张飞据水断桥，一喝退兵。' },
       kurouji: { name: '苦肉计', effect: '周瑜业火伤害 +50%', story: '黄盖甘受杖责诈降曹营，为赤壁火攻铺下引线。' },
       wolong_zhonghu: { name: '卧龙冢虎', effect: '两人终结技冷却 −3 秒', story: '五丈原上星落，司马懿视其营垒叹曰：天下奇才也。' },
-      tiger_sons: { name: '虎父无犬子', effect: '两人攻速 +20%', story: '关平与张苞继承父辈武勇，并肩征战，不负家声。' },
-      kawanakajima: { name: '川中岛', effect: '两人攻速 +30%', story: '雾中谦信单骑闯入本阵，信玄以军配团扇挡下三刀。' },
+      tiger_sons: { name: '虎父无犬子', effect: '两人攻速 +28%', story: '关平与张苞继承父辈武勇，并肩征战，不负家声。' },
+      kawanakajima: { name: '川中岛', effect: '两人攻速 +40%', story: '雾中谦信单骑闯入本阵，信玄以军配团扇挡下三刀。' },
       east_west: { name: '东西名将', effect: '两人终结技伤害 +30%', story: '东有本多忠胜，西有真田幸村，两人皆被誉为天下无双。' },
       entrust: { name: '托孤之义', effect: '主公剩 1 血时两人冷却减半', story: '传说幸村临终前把子女托付给伊达家，政宗之臣暗中收留。' },
-      demon_tiger: { name: '魔王与猛虎', effect: '信长伤害 +40%，信玄攻速 −15%', story: '信玄来信自称天台座主，信长回书署名第六天魔王。' },
-      three_unifiers: { name: '三英杰', effect: '全军攻击 +20%', story: '信长舂米，秀吉和面，家康坐享天下饼。' },
+      demon_tiger: { name: '魔王与猛虎', effect: '信长伤害 +50%，信玄攻速 −15%', story: '信玄来信自称天台座主，信长回书署名第六天魔王。' },
+      three_unifiers: { name: '三英杰', effect: '全军攻击 +28%，攻速 +15%', story: '信长舂米，秀吉和面，家康坐享天下饼。' },
       sacrifice_rear: { name: '舍身断后', effect: '主公首次受致命伤时保留 1 血', story: '关原退却，丰久率死士断后，以命换得义弘生还萨摩。' },
       sanada_brothers: { name: '真田兄弟', effect: '主公血量 +1（每局一次）', story: '犬伏之别，兄信之归东军，弟幸村投西军，只为保全真田家。' },
-      young_lords: { name: '少主出阵', effect: '低级武将攻击 +25%', story: '少主们第一次披甲上阵，旗下老将们暗暗点头。' },
+      young_lords: { name: '少主出阵', effect: '低级武将攻击 +32%', story: '少主们第一次披甲上阵，旗下老将们暗暗点头。' },
       zhong_banner: { name: '忠字旗', effect: '主公血量 +1（每局一次）', story: '三面忠字大旗同时竖起，阵中将士齐声呐喊。' },
-      xin_banner: { name: '信字旗', effect: '全军攻速 +15%', story: '人无信不立，三面信字旗下，军令如山。' },
+      xin_banner: { name: '信字旗', effect: '全军攻速 +22%', story: '人无信不立，三面信字旗下，军令如山。' },
       wushen: { name: '武神', effect: '关羽、谦信对 Boss 伤害 +25%', story: '武圣与军神隔着千年相视一笑，刀光同指敌酋。' },
       bingfa: { name: '兵法', effect: '信玄终结技后 5 秒风林火山全开', story: '八阵图与风林火山相互印证，两位兵法家论道至天明。' },
       danqi: { name: '单骑突阵', effect: '一人放终结技，另一人 0.5 秒后追击 50% 威力', story: '白龙与赤备并辔而驰，敌阵如纸。' },
@@ -364,6 +370,13 @@
       '15_jp_retreat': { name: '密林退路', shape: '杉林山道', feature: '掩护本阵沿林间山道突围撤退', enemyName: '追兵', eliteName: '追击精锐', protectName: '殿后军列', protectDesc: '死战断后，护送织田军撤离险境。' },
     },
     bosses: {
+      chengyuanzhi_c: { name: '程远志', title: '黄巾先锋', skill: '号令贼众：召唤 2 名黄巾兵突击', quote: '苍天已死，休想拦我先锋！' },
+      chunyuqiong: { name: '淳于琼', title: '乌巢守将', skill: '醉酒披甲：自带 6 层格挡并强化防御', quote: '乌巢粮草在此，谁敢近前！' },
+      zhangyun: { name: '张允', title: '水军副将', skill: '连舟列阵：自带 25% 护盾并召唤援兵', quote: '荆州水师在此，岂容江东渡江！' },
+      matsui_munenobu: { name: '松井宗信', title: '今川先锋', skill: '重甲突进：自带 5 层格挡并疾行前冲', quote: '让尾张乡巴佬见识东海精锐！' },
+      naito_masatoyo: { name: '内藤昌丰', title: '武田四名臣', skill: '赤备突击：高速突进并击晕近身守将', quote: '甲斐精锐，随我踏平马防栅！' },
+      shimazu_guard: { name: '岛津丰久·影', title: '萨摩死士', skill: '舍身一击：8 层格挡并震慑前方守将', quote: '退后者斩，唯进无退！' },
+      huaxiong_c: { name: '华雄', title: '西凉猛将', skill: '威压斩：10 层格挡并震晕最近武将', quote: '关东鼠辈，谁敢与我一战！' },
       zhangbao_boss: { name: '张宝', title: '地公将军', skill: '每 6 秒召唤 2 名黄巾兵，并用妖雾遮蔽 1 个字块 4 秒' },
       zhanghe: { name: '张郃', title: '河北名将', skill: '自带 8 层格挡，每 7 秒疾行突进 1.5 秒（速度 ×1.8）' },
       caimao: { name: '蔡瑁', title: '荆州水师', skill: '自带 35% 护盾，护盾存续期间免疫减速' },
@@ -561,6 +574,12 @@
       tutorialOk: '出陣する',
       kitTitle: '錦嚢の計（1つ選択）',
       kitPickTitle: '控え枠に加える漢字を選択',
+      kitReroll: '引き直す ({cost}糧 · 残{left})',
+      prepReroll: '整備・字入替 {cost}糧',
+      prepSwap: '整備・兵種変更 {cost}糧',
+      rarityCommon: '並',
+      rarityRare: '良',
+      rarityEpic: '絶',
       victory: '大勝',
       defeat: '敗北',
       victorySub: '敵軍を撃破し、勝利を収めた',
@@ -769,7 +788,7 @@
       yukimura: { name: '真田幸村', kana: 'さなだ ゆきむら', bio: '日本一の兵。赤備えの槍は敵が迫るほど鋭さを増す。', passive: '敵の進行度に応じ最大 +60% ダメージ', ultName: '赤備え突撃', ultDesc: '最強の敵に12倍攻撃（名器:上位2体）' },
       masamune: { name: '伊達政宗', kana: 'だて まさむね', bio: '奥州の独眼竜。二丁拳銃と龍雷の連鎖が敵を貫く。', passive: '同目標への連続攻撃で最大 +80%', ultName: '龍雷', ultDesc: '6連鎖の雷撃（名器:9連鎖）' },
       tadakatsu: { name: '本多忠勝', kana: 'ほんだ ただかつ', bio: '生涯無傷の東国無双。名槍蜻蛉切が戦場を断つ。', passive: '落雷・妖霧・足止め無効', ultName: '蜻蛉切', ultDesc: '縦または横一列に6倍攻撃＋HP15%以下即死（名器:25%）' },
-      hideyoshi: { name: '豊臣秀吉', kana: 'とよとみ ひでよし', bio: '一夜城の奇策で名高い天下人。兵糧補給にも長ける。', passive: 'ウェーブ終了時に兵糧 +5', ultName: '一夜城', ultDesc: '全ルートに4秒間城壁を設置（名器:6秒＋接触ダメージ）' },
+      hideyoshi: { name: '豊臣秀吉', kana: 'とよとみ ひでよし', bio: '一夜城の奇策で名高い天下人。兵糧補給にも長ける。', passive: 'ウェーブ終了時に兵糧 +3', ultName: '一夜城', ultDesc: '全ルートに4秒間城壁を設置（名器:6秒＋接触ダメージ）' },
       ieyasu: { name: '徳川家康', kana: 'とくがわ いえやす', bio: '忍耐の末に天下を統一。葵の鉄壁で本陣を守る。', passive: '本陣被弾後、全軍攻撃 +10%', ultName: '鉄壁', ultDesc: '本陣の突破を1回防ぐ盾を付与（名器:2回）' },
       yoshihiro: { name: '島津義弘', kana: 'しまづ よしひろ', bio: '鬼石曼子と恐れられた猛将。釣り野伏せで敵を殲滅。', passive: '撃破時周囲を0.5マス後退・減速40%', ultName: '釣り野伏せ', ultDesc: '敵を引き寄せて6倍の一斉射撃（名器:ダメージ2倍）' },
       liufeng: { name: '劉封', kana: 'りゅうほう', bio: '劉備の養子。兵糧の調達に長ける。', passive: '撃破毎に兵糧 +1', ultName: '弱·桃園の誓い', ultDesc: 'Lv5で弱化版奥義を解放' },
@@ -802,23 +821,23 @@
       kazumasu: { name: '滝川一益', kana: 'たきがわ かずます', bio: '織田四天王の一人。火縄銃の狙撃手。', passive: 'HP50%未満の敵にダメージ +30%', ultName: '狙撃', ultDesc: '火縄の狙撃で敵将を大破' },
     },
     bonds: {
-      taoyuan: { name: '桃園の誓い', effect: '全軍攻撃 +20%', story: '満開の桃園で三人は香を焚き、義兄弟の契りを結んだ。' },
+      taoyuan: { name: '桃園の誓い', effect: '全軍攻撃 +28%、攻撃速度 +15%', story: '満開の桃園で三人は香を焚き、義兄弟の契りを結んだ。' },
       five_tigers: { name: '五虎大将軍', effect: '五虎武将の奥義CT −2秒', story: '劉備が漢中王となり、関羽・張飛・趙雲・馬超・黄忠を五虎大将軍に任じた。' },
       fish_water: { name: '水魚の交わり', effect: '募兵コスト −2', story: '三顧の礼の後、劉備は「孤に孔明あるは、なお魚に水あるがごとし」と語った。' },
       changban: { name: '長坂の雄風', effect: '趙雲の気絶敵への与ダメ +50%', story: '長坂の戦いで趙雲が阿斗を抱いて敵陣を突破し、張飛が橋を断って追手を退けた。' },
       kurouji: { name: '苦肉の計', effect: '周瑜の業火ダメージ +50%', story: '黄蓋は杖刑を受けて曹操へ偽降し、赤壁の火計を成功へ導いた。' },
       wolong_zhonghu: { name: '臥龍と塚虎', effect: '両者の奥義CT −3秒', story: '五丈原に星落ちた後、司馬懿は蜀軍の陣跡を見て「天下の奇才なり」と嘆じた。' },
-      tiger_sons: { name: '虎父に犬子なし', effect: '両者の攻撃速度 +20%', story: '関平と張苞は父の武勇を受け継ぎ、肩を並べて戦った。' },
-      kawanakajima: { name: '川中島', effect: '両者の攻撃速度 +30%', story: '霧の中、謙信が単騎で本陣へ斬り込み、信玄は軍配で三太刀を受け止めた。' },
+      tiger_sons: { name: '虎父に犬子なし', effect: '両者の攻撃速度 +28%', story: '関平と張苞は父の武勇を受け継ぎ、肩を並べて戦った。' },
+      kawanakajima: { name: '川中島', effect: '両者の攻撃速度 +40%', story: '霧の中、謙信が単騎で本陣へ斬り込み、信玄は軍配で三太刀を受け止めた。' },
       east_west: { name: '東西の名将', effect: '両者の奥義ダメージ +30%', story: '東の本多忠勝、西の真田幸村。双璧と讃えられた天下無双の槍使い。' },
       entrust: { name: '託孤の義', effect: '本陣HP1の時、両者のCT半減', story: '幸村は最期に子女を伊達家へ託し、政宗の重臣が密かに保護したという。' },
-      demon_tiger: { name: '魔王と猛虎', effect: '信長攻撃+40%、信玄の攻撃速度−15%', story: '信玄の書状に天台座主と記されたのに対し、信長は第六天魔王と返書した。' },
-      three_unifiers: { name: '三英傑', effect: '全軍攻撃 +20%', story: '信長が搗き、秀吉が捏ねし天下餅、座りしままに食うは家康。' },
+      demon_tiger: { name: '魔王と猛虎', effect: '信長攻撃+50%、信玄の攻撃速度−15%', story: '信玄の書状に天台座主と記されたのに対し、信長は第六天魔王と返書した。' },
+      three_unifiers: { name: '三英傑', effect: '全軍攻撃 +28%、攻撃速度 +15%', story: '信長が搗き、秀吉が捏ねし天下餅、座りしままに食うは家康。' },
       sacrifice_rear: { name: '捨て奸', effect: '本陣の致命傷を1度だけHP1で耐える', story: '関ヶ原の退き口で豊久が殿軍を務め、義弘を薩摩へ生還させた。' },
       sanada_brothers: { name: '真田兄弟', effect: '本陣HP +1（1戦1回）', story: '犬伏の別れ。兄信之は東軍、弟幸村は西軍につき、家名存続を誓った。' },
-      young_lords: { name: '若武者出陣', effect: '副将の攻撃 +25%', story: '初陣に臨む若武者たちの背を、老将たちは静かに見守った。' },
+      young_lords: { name: '若武者出陣', effect: '副将の攻撃 +32%', story: '初陣に臨む若武者たちの背を、老将たちは静かに見守った。' },
       zhong_banner: { name: '忠の旗印', effect: '本陣HP +1（1戦1回）', story: '三本の忠字旗が翻るとき、将兵の士気は天を衝く。' },
-      xin_banner: { name: '信の旗印', effect: '全軍攻撃速度 +15%', story: '信なくば立たず。三本の信字旗のもと、軍令は巌のごとし。' },
+      xin_banner: { name: '信の旗印', effect: '全軍攻撃速度 +22%', story: '信なくば立たず。三本の信字旗のもと、軍令は巌のごとし。' },
       wushen: { name: '武神', effect: '関羽・謙信のボスへのダメージ +25%', story: '武聖と軍神は千年の時を超え、刃を同じくして敵首を指す。' },
       bingfa: { name: '兵法極致', effect: '信玄奥義後5秒間、風林火山全発動', story: '八陣図と風林火山が響き合い、二人の兵法家が夜明けまで語り合う。' },
       danqi: { name: '単騎突陣', effect: '一方が奥義発動時、0.5秒後に他方が50%威力で追撃', story: '白龍と赤備えが並び駆ければ、敵陣も紙のごとし。' },
@@ -842,6 +861,13 @@
       '15_jp_retreat': { name: '杉林退路', shape: '山林退路', feature: '森の山道を進む撤退軍列を敵の追撃から守る', enemyName: '追撃兵', eliteName: '追撃精鋭', protectName: '殿軍本隊', protectDesc: '杉林の山道で追手を食い止め、本隊を逃がす。' },
     },
     bosses: {
+      chengyuanzhi_c: { name: '程遠志', title: '黄巾先鋒', skill: '賊徒号令：黄巾兵2体を召喚', quote: '蒼天すでに死す、道を空けよ！' },
+      chunyuqiong: { name: '淳于瓊', title: '烏巣守将', skill: '堅守の構え：初期ガード6回・自己強化', quote: '烏巣の兵糧は一歩も渡さん！' },
+      zhangyun: { name: '張允', title: '水軍副将', skill: '連環水陣：25%シールド＋援軍召喚', quote: '荊州水軍の陣、突破できるものか！' },
+      matsui_munenobu: { name: '松井宗信', title: '今川先鋒', skill: '先陣突撃：ガード5回＋高速突進', quote: '東海一の弓取りが先陣、受けてみよ！' },
+      naito_masatoyo: { name: '内藤昌豊', title: '武田四名臣', skill: '赤備え突貫：高速突進で前衛を怯ませる', quote: '甲斐の精鋭、馬防柵ごと踏み潰す！' },
+      shimazu_guard: { name: '島津豊久・影', title: '薩摩の死士', skill: '捨て身の一撃：ガード8回＋前衛気絶', quote: '一歩も退かぬ、ただ進むのみ！' },
+      huaxiong_c: { name: '華雄', title: '西涼の猛将', skill: '剛剣威圧：ガード10回＋最寄り武将を気絶', quote: '関東の鼠輩ども、誰が我と戦うか！' },
       zhangbao_boss: { name: '張宝', title: '地公将軍', skill: '6秒毎に黄巾兵2体召喚、1マスを4秒間妖霧で覆う' },
       zhanghe: { name: '張郃', title: '河北の名将', skill: '初期ガード8回。7秒毎に1.5秒間高速突進(速度×1.8)' },
       caimao: { name: '蔡瑁', title: '荊州水軍', skill: '35%のシールドを持ち、シールドがある間は減速無効' },
@@ -1337,11 +1363,15 @@ for (const g of ALL_GENERALS) {
 
   // Food & Economy
   INITIAL_FOOD_BASE: 50,
-  INITIAL_FOOD_PER_MAP: 35,
+  INITIAL_FOOD_PER_MAP: 20,
   ENDLESS_INITIAL_FOOD: 50,
-  WAVE_END_FOOD_BASE: 20,
+  WAVE_END_FOOD_BASE: 22,
   WAVE_END_FOOD_PER_WAVE: 10,
-  KILL_FOOD_WAVE_SCALE: 0.25,
+  KILL_FOOD_WAVE_SCALE: 0.12,
+  HIDEYOSHI_WAVE_FOOD: 3,
+  PREP_REROLL_COST: 12,
+  KIT_REROLL_COST: 15,
+  KIT_REROLL_MAX: 2,
   RECRUIT_BASE_COST: 10,
   RECRUIT_COST_INC: 2,
   RECRUIT_MIN_COST: 2,
@@ -1364,15 +1394,16 @@ for (const g of ALL_GENERALS) {
   LATE_TROOP_RATE: 0.55,
   MAIN_GLYPH_WEIGHT: 1,
   JUNIOR_GLYPH_WEIGHT: 2,
-  PITY_HALF_MULT: 3,
-  PITY_THREE_CHAR_LAST_MULT: 6,
+  PITY_HALF_MULT: 8,
+  PITY_THREE_CHAR_LAST_MULT: 12,
 
   // Combat & Growth
   ATTACK_PER_LEVEL: 2.1,
   GENERAL_ATK_PER_LEVEL: 1.65,
   GENERAL_POWER_BASE_MULT: 4.0,
   GENERAL_BASE_ATK_SPEED: 0.80,
-  GENERAL_ATK_SPEED_PER_LV: 0.15,
+  GENERAL_ATK_SPEED_PER_LV: 0.075,
+  MAX_SINGLE_ATK_SPEED_BONUS: 0.60,
   BASE_CRIT_CHANCE: 0.05,
   CRIT_MULT: 2.0,
   MIN_ATTACK_SPEED_MOD: -0.80,
@@ -1434,21 +1465,21 @@ for (const g of ALL_GENERALS) {
 
   // Enemies (Section 3.8)
   ENEMIES: {
-    zoku: { id: 'zoku', hp: 140, speed: 0.50, food: 2, exp: 1, block: 0, dodge: 0, leakDmg: 1 },
-    shield: { id: 'shield', hp: 220, speed: 0.40, food: 3, exp: 1, block: 7, dodge: 0, leakDmg: 1 },
+    zoku: { id: 'zoku', hp: 140, speed: 0.50, food: 1, exp: 1, block: 0, dodge: 0, leakDmg: 1 },
+    shield: { id: 'shield', hp: 220, speed: 0.40, food: 2, exp: 1, block: 7, dodge: 0, leakDmg: 1 },
     cav: { id: 'cav', hp: 115, speed: 0.98, food: 2, exp: 1, block: 0, dodge: 0, leakDmg: 1 },
-    ninja: { id: 'ninja', hp: 105, speed: 0.70, food: 3, exp: 1, block: 0, dodge: 0.25, leakDmg: 1 },
-    crossbow: { id: 'crossbow', hp: 126, speed: 0.45, food: 3, exp: 2, block: 0, dodge: 0, leakDmg: 1, stunOnPass: 1.0 },
-    elite: { id: 'elite', hp: 1400, speed: 0.40, food: 15, exp: 5, block: 0, dodge: 0, leakDmg: 1, immuneKnockback: true },
+    ninja: { id: 'ninja', hp: 105, speed: 0.70, food: 2, exp: 1, block: 0, dodge: 0.25, leakDmg: 1 },
+    crossbow: { id: 'crossbow', hp: 126, speed: 0.45, food: 2, exp: 2, block: 0, dodge: 0, leakDmg: 1, stunOnPass: 1.0 },
+    elite: { id: 'elite', hp: 1400, speed: 0.40, food: 8, exp: 5, block: 0, dodge: 0, leakDmg: 1, immuneKnockback: true },
   },
 
   // Story Mode Scaling (tuned for 20/30-wave restricted-pool playability)
-  STORY_WAVE_HP_GROWTH: 1.10,
-  STORY_CHAPTER_HP_INC: 0.04,
+  STORY_WAVE_HP_GROWTH: 1.07,
+  STORY_CHAPTER_HP_INC: 0.035,
   STORY_MIDBOSS_MULT: 8,
-  STORY_BOSS_MULT: 24,
-  STORY_FINAL_BOSS_MULT: 32,
-  STORY_PITY_HALF_MULT: 4,
+  STORY_BOSS_MULT: 20,
+  STORY_FINAL_BOSS_MULT: 28,
+  STORY_PITY_HALF_MULT: 6,
   STORY_PITY_NO_NAME_STREAK: 8,
 
   // Difficulty
@@ -1550,6 +1581,7 @@ for (const g of ALL_GENERALS) {
     allowedEnemies: ['zoku'],
     unlockGroups: ['zhaoyun', 'huangzhong'],
     famedIds: ['famed_liubei', 'famed_guanyu', 'famed_zhangfei'],
+    wave5BossId: 'chengyuanzhi_c',
     midBossId: 'zhangbao_boss',
     bossId: 'zhangjiao',
     gimmick: 'fog',
@@ -1583,6 +1615,7 @@ for (const g of ALL_GENERALS) {
     allowedEnemies: ['zoku', 'shield'],
     unlockGroups: ['machao', 'zhugeliang'],
     famedIds: ['famed_zhaoyun', 'famed_huangzhong', 'famed_machao'],
+    wave5BossId: 'chunyuqiong',
     midBossId: 'zhanghe',
     bossId: 'yuanshao',
     gimmick: 'wuchao',
@@ -1620,6 +1653,7 @@ for (const g of ALL_GENERALS) {
     allowedEnemies: ['zoku', 'shield', 'cav'],
     unlockGroups: ['zhouyu', 'simayi'],
     famedIds: ['famed_zhugeliang', 'famed_zhouyu', 'famed_simayi'],
+    wave5BossId: 'zhangyun',
     midBossId: 'caimao',
     bossId: 'caocao',
     gimmick: 'wind',
@@ -1653,6 +1687,7 @@ for (const g of ALL_GENERALS) {
     allowedEnemies: ['zoku', 'shield', 'cav', 'ninja'],
     unlockGroups: ['hideyoshi', 'ieyasu'],
     famedIds: ['famed_nobunaga', 'famed_hideyoshi', 'famed_ieyasu'],
+    wave5BossId: 'matsui_munenobu',
     midBossId: 'asahina',
     bossId: 'yoshimoto',
     gimmick: 'rain',
@@ -1686,6 +1721,7 @@ for (const g of ALL_GENERALS) {
     allowedEnemies: ['zoku', 'shield', 'cav', 'ninja'],
     unlockGroups: ['yukimura', 'tadakatsu'],
     famedIds: ['famed_shingen', 'famed_kenshin', 'famed_tadakatsu'],
+    wave5BossId: 'naito_masatoyo',
     midBossId: 'baba',
     bossId: 'katsuyori',
     gimmick: 'fence',
@@ -1722,6 +1758,7 @@ for (const g of ALL_GENERALS) {
     allowedEnemies: ['zoku', 'shield', 'cav', 'ninja'],
     unlockGroups: ['masamune', 'yoshihiro'],
     famedIds: ['famed_yukimura', 'famed_masamune', 'famed_yoshihiro'],
+    wave5BossId: 'shimazu_guard',
     midBossId: 'otani',
     bossId: 'mitsunari',
     gimmick: 'mist',
@@ -1756,6 +1793,7 @@ for (const g of ALL_GENERALS) {
     allowedEnemies: ['zoku', 'shield', 'cav', 'ninja'],
     unlockGroups: [],
     famedIds: [],
+    wave5BossId: 'huaxiong_c',
     midBossId: 'gaoshun',
     bossId: 'lubu',
     gimmick: 'ranse',
@@ -1920,6 +1958,7 @@ for (const g of ALL_GENERALS) {
     allowedEnemies: ['zoku', 'shield', 'cav', 'crossbow'],
     unlockGroups: [],
     famedIds: [],
+    wave5BossId: 'matsui_munenobu',
     midBossId: 'asahina',
     bossId: 'yoshimoto',
     gimmick: 'siege',
@@ -1952,6 +1991,7 @@ for (const g of ALL_GENERALS) {
     allowedEnemies: ['zoku', 'shield', 'cav', 'crossbow'],
     unlockGroups: [],
     famedIds: [],
+    wave5BossId: 'shimazu_guard',
     midBossId: 'otani',
     bossId: 'mitsunari',
     gimmick: null,
@@ -1985,6 +2025,7 @@ for (const g of ALL_GENERALS) {
     allowedEnemies: ['zoku', 'shield', 'cav', 'crossbow'],
     unlockGroups: [],
     famedIds: [],
+    wave5BossId: 'naito_masatoyo',
     midBossId: 'baba',
     bossId: 'katsuyori',
     gimmick: null,
@@ -2017,6 +2058,7 @@ for (const g of ALL_GENERALS) {
     allowedEnemies: ['zoku', 'shield', 'cav', 'crossbow'],
     unlockGroups: [],
     famedIds: [],
+    wave5BossId: 'naito_masatoyo',
     midBossId: 'baba',
     bossId: 'katsuyori',
     gimmick: 'escort',
@@ -2038,7 +2080,14 @@ for (const g of ALL_GENERALS) {
     worldPos: { x: 50, y: 50 },
   },
 ];const ALL_MAPS = [...MAPS, ...STORY_MAPS];const MAP_DATA = Object.fromEntries(ALL_MAPS.map(m => [m.id, m]));const MID_BOSSES = {
-  zhangbao_boss: { id: 'zhangbao_boss', mapId: '01_kokin', hp: 32000, speed: 0.56, color: '#D9B13A' },
+  chengyuanzhi_c: { id: 'chengyuanzhi_c', mapId: '01_kokin', isWave5: true, hp: 1200, speed: 0.45, color: '#D9B13A', defeatAnim: 'fall', skill: 'frenzy' },
+  chunyuqiong: { id: 'chunyuqiong', mapId: '02_kanto', isWave5: true, hp: 3600, speed: 0.44, color: '#3B5A9A', initBlock: 5, defeatAnim: 'fall', skill: 'shield_self' },
+  zhangyun: { id: 'zhangyun', mapId: '03_sekiheki', isWave5: true, hp: 4800, speed: 0.46, color: '#2B4F8C', shieldRatio: 0.22, defeatAnim: 'retreat', skill: 'summon' },
+  matsui_munenobu: { id: 'matsui_munenobu', mapId: '04_okehazama', isWave5: true, hp: 4000, speed: 0.46, color: '#6A7F3A', initBlock: 4, defeatAnim: 'fall', skill: 'dash_forward' },
+  naito_masatoyo: { id: 'naito_masatoyo', mapId: '05_nagashino', isWave5: true, hp: 6200, speed: 0.52, color: '#B02A2A', defeatAnim: 'fall', skill: 'dash_forward' },
+  shimazu_guard: { id: 'shimazu_guard', mapId: '06_sekigahara', isWave5: true, hp: 5400, speed: 0.45, color: '#5A3A7A', initBlock: 6, defeatAnim: 'retreat', skill: 'stun_nearest' },
+  huaxiong_c: { id: 'huaxiong_c', mapId: '07_ranse', isWave5: true, hp: 7500, speed: 0.50, color: '#8A1F1F', initBlock: 8, defeatAnim: 'fall', skill: 'stun_nearest' },
+  zhangbao_boss: { id: 'zhangbao_boss', mapId: '01_kokin', hp: 24000, speed: 0.56, color: '#D9B13A' },
   zhanghe: { id: 'zhanghe', mapId: '02_kanto', hp: 44000, speed: 0.62, color: '#3B5A9A', initBlock: 18 },
   caimao: { id: 'caimao', mapId: '03_sekiheki', hp: 52000, speed: 0.57, color: '#2B4F8C', shieldRatio: 0.45 },
   asahina: { id: 'asahina', mapId: '04_okehazama', hp: 40000, speed: 0.56, color: '#6A7F3A' },
@@ -2066,16 +2115,16 @@ for (const g of ALL_GENERALS) {
 
 // === src/data/kits.js ===
 // All 10 Stratagem Kits (Section 2.10) & 23 Achievements (Section 7.6)const KITS = [
-  { id: 'fire', color: 'red' },
-  { id: 'discount', color: 'blue' },
-  { id: 'pick', color: 'green' },
-  { id: 'food', color: 'blue' },
-  { id: 'drum', color: 'red' },
-  { id: 'wall', color: 'green' },
-  { id: 'seek', color: 'green' },
-  { id: 'whetstone', color: 'red' },
-  { id: 'ambush', color: 'blue' },
-  { id: 'gale', color: 'green' },
+  { id: 'fire', color: 'red', rarity: 'rare', icon: 'kit_fire' },
+  { id: 'discount', color: 'blue', rarity: 'epic', icon: 'kit_discount' },
+  { id: 'pick', color: 'green', rarity: 'epic', icon: 'kit_pick' },
+  { id: 'food', color: 'blue', rarity: 'common', icon: 'kit_food' },
+  { id: 'drum', color: 'red', rarity: 'rare', icon: 'kit_drum' },
+  { id: 'wall', color: 'green', rarity: 'epic', icon: 'kit_wall' },
+  { id: 'seek', color: 'green', rarity: 'rare', icon: 'kit_seek' },
+  { id: 'whetstone', color: 'red', rarity: 'common', icon: 'kit_whetstone' },
+  { id: 'ambush', color: 'blue', rarity: 'rare', icon: 'kit_ambush' },
+  { id: 'gale', color: 'green', rarity: 'epic', icon: 'kit_gale' },
 ];const ACHIEVEMENTS = [
   { id: 'first_general', iron: 3 },
   { id: 'first_bond', iron: 3 },
@@ -3380,17 +3429,34 @@ const MELODY_PATTERNS = {
     5, 7, 8, 10,  11, 10, 8, 7,  6, 5, 3, 5,   7, -1, -1, -1,
     8, 7, 5, 3,   2, 3, 5, -1,   3, 2, 0, -1,  0, -1, -1, -1,
   ],
-};
-
-const TRACK_MAP = {
+};const TRACK_MAP = {
   menu: './assets/audio/menu.mp3',
   map: './assets/audio/menu.mp3',
   codex: './assets/audio/menu.mp3',
-  sg: './assets/audio/battle.mp3',
-  sk: './assets/audio/battle.mp3',
-  mix: './assets/audio/battle.mp3',
-  boss: './assets/audio/boss.mp3',
-};
+  shu_stage1: './assets/audio/bgm/shu_stage1.mp3',
+  shu_stage2: './assets/audio/bgm/shu_stage2.mp3',
+  shu_boss: './assets/audio/bgm/shu_boss.mp3',
+  oda_stage1: './assets/audio/bgm/oda_stage1.mp3',
+  oda_stage2: './assets/audio/bgm/oda_stage2.mp3',
+  oda_boss: './assets/audio/bgm/oda_boss.mp3',
+  campaign_stage1: './assets/audio/bgm/campaign_stage1.mp3',
+  campaign_stage2: './assets/audio/bgm/campaign_stage2.mp3',
+  campaign_boss: './assets/audio/bgm/campaign_boss.mp3',
+  sg: './assets/audio/bgm/campaign_stage1.mp3',
+  sk: './assets/audio/bgm/campaign_stage1.mp3',
+  mix: './assets/audio/bgm/campaign_stage1.mp3',
+  boss: './assets/audio/bgm/campaign_boss.mp3',
+};function resolveBattleBgmTheme(engine, { bossActive = false } = {}) {
+  if (!engine) return 'campaign_stage1';
+  const group = engine.mode === 'story'
+    ? (engine.chapter?.line === 'oda' ? 'oda' : 'shu')
+    : 'campaign';
+  const hasGrandBoss = bossActive || (Array.isArray(engine.enemies) && engine.enemies.some(e => e.isBoss && !e.isMidBoss && e.hp > 0));
+  if (hasGrandBoss) return `${group}_boss`;
+  const halfWave = (engine.maxWaves && engine.maxWaves < 999) ? Math.floor(engine.maxWaves / 2) : 10;
+  if ((engine.wave || 1) > halfWave) return `${group}_stage2`;
+  return `${group}_stage1`;
+}
 
 class AudioManager {
   constructor() {
@@ -3408,6 +3474,8 @@ class AudioManager {
     this.currentTrackUrl = null;
     this.trackAvailability = {}; // url -> true | false
     this.bgmVolScale = 0.42;
+    this.autoplayBlocked = false;
+    this.onAutoplayChange = null;
   }
 
   _ensureCtx() {
@@ -3437,8 +3505,13 @@ class AudioManager {
 
   unlock() {
     this._ensureCtx();
-    if (this.audioEl && this.bgmEnabled && this.audioEl.paused && this.currentTrackUrl && this.trackAvailability[this.currentTrackUrl] === true) {
-      this.audioEl.play().catch(() => {});
+    if (this.audioEl && this.bgmEnabled && this.audioEl.paused && this.currentTrackUrl && this.trackAvailability[this.currentTrackUrl] !== false) {
+      this.audioEl.volume = this.bgmVolScale;
+      this.audioEl.play().then(() => {
+        this.autoplayBlocked = false;
+        this._stopFallbackTimer();
+        this.onAutoplayChange?.(false);
+      }).catch(() => {});
     }
   }
 
@@ -3576,11 +3649,16 @@ class AudioManager {
   _startFallbackSynth(theme) {
     this._stopFallbackTimer();
     if (!theme) return;
+    const synthKey = theme.endsWith('_boss') ? 'boss'
+      : theme.startsWith('shu_') ? 'sg'
+      : theme.startsWith('oda_') ? 'sk'
+      : theme.startsWith('campaign_') ? 'mix'
+      : theme;
     const bpmMap = { menu: 82, map: 88, sg: 118, sk: 124, mix: 128, boss: 140, codex: 74 };
-    const bpm = bpmMap[theme] || 96;
+    const bpm = bpmMap[synthKey] || 96;
     const intervalMs = Math.round((60 / bpm) * 500); // 8th notes
-    const scale = (theme === 'sk' || theme === 'boss' || theme === 'mix') ? INSEN_D : PENTA_D_MINOR;
-    const pattern = MELODY_PATTERNS[theme] || MELODY_PATTERNS.sg;
+    const scale = (synthKey === 'sk' || synthKey === 'boss' || synthKey === 'mix') ? INSEN_D : PENTA_D_MINOR;
+    const pattern = MELODY_PATTERNS[synthKey] || MELODY_PATTERNS.sg;
 
     this.bgmTimer = setInterval(() => {
       if (!this.bgmEnabled || !this.ctx || this.ctx.state !== 'running') return;
@@ -3666,22 +3744,38 @@ class AudioManager {
       this.audioEl.oncanplaythrough = () => {
         this.trackAvailability[url] = true;
         this._stopFallbackTimer();
-        if (this.bgmEnabled && this.currentTrackUrl === url) {
+        if (this.bgmEnabled && this.currentTrackUrl === url && this.audioEl.paused) {
           this.audioEl.volume = this.bgmVolScale;
-          this.audioEl.play().catch(() => {});
+          this.audioEl.play().then(() => {
+            this.autoplayBlocked = false;
+            this.onAutoplayChange?.(false);
+          }).catch(err => {
+            if (err?.name === 'NotAllowedError') {
+              this.autoplayBlocked = true;
+              this.onAutoplayChange?.(true);
+            }
+          });
         }
       };
       this.audioEl.onerror = () => {
         this.trackAvailability[url] = false;
+        this.autoplayBlocked = false;
+        this.onAutoplayChange?.(false);
         if (this.currentTheme) this._startFallbackSynth(this.currentTheme);
       };
     }
 
     this.audioEl.volume = this.bgmEnabled ? this.bgmVolScale : 0;
     if (this.bgmEnabled) {
-      this.audioEl.play().catch(() => {
-        // Autoplay blocked or missing file before first tap: run synth until user unlocks or MP3 errors
-        if (this.trackAvailability[url] !== true && !this.bgmTimer) {
+      this.audioEl.play().then(() => {
+        this.autoplayBlocked = false;
+        this._stopFallbackTimer();
+        this.onAutoplayChange?.(false);
+      }).catch(err => {
+        if (err?.name === 'NotAllowedError') {
+          this.autoplayBlocked = true;
+          this.onAutoplayChange?.(true);
+        } else if (this.trackAvailability[url] === false && !this.bgmTimer) {
           this._startFallbackSynth(theme);
         }
       });
@@ -4937,7 +5031,7 @@ function _drawWeapon(ctx, w, c2, c3, ink, sil, famed, atkP = 0, atkAng = 0) {
   for (const e of sortedEnemies) {
     const px = offsetX + e.x * cellSize;
     const py = offsetY + e.y * cellSize;
-    _drawEnemy(ctx, e, px, py, cellSize, engine.map.enemyColor, time, engine.map.faction);
+    _drawEnemy(ctx, e, px, py, cellSize, engine.map.enemyColor, time, engine.map.faction, engine.metaSave?.language || 'zh');
   }
 
   // 2. Formed Generals standing above their tile frame
@@ -5282,7 +5376,7 @@ function _drawBossSprite(ctx, bossId, isMidBoss, scale, bodyCol, hitFlash, bossF
   }
 }
 
-function _drawEnemy(ctx, e, px, py, cellSize, campColor, time, mapFaction = 'sg') {
+function _drawEnemy(ctx, e, px, py, cellSize, campColor, time, mapFaction = 'sg', lang = 'zh') {
   ctx.save();
   if (e.stealthTimer > 0) ctx.globalAlpha = 0.35;
   const isBoss = e.type === 'boss';
@@ -5531,14 +5625,41 @@ function _drawEnemy(ctx, e, px, py, cellSize, campColor, time, mapFaction = 'sg'
 
   // HP bar & Shield & Block count
   if (!e.defected) {
-    const bw = (isBoss ? 48 : 30);
-    const bh = 4;
+    const bw = (isBoss ? 56 : (isMidBoss ? 46 : 30));
+    const bh = (isBoss || isMidBoss) ? 5.5 : 4;
     const by = -21 * scale;
-    ctx.fillStyle = 'rgba(26, 23, 20, 0.75)';
-    ctx.fillRect(-bw / 2, by, bw, bh);
+    if (isBoss || isMidBoss) {
+      const bTitle = e.storyBoss?.title?.[lang] || e.storyBoss?.title?.zh || t(lang, `bosses.${e.bossId}.title`);
+      const bName = e.storyBoss?.name?.[lang] || e.storyBoss?.name?.zh || t(lang, `bosses.${e.bossId}.name`);
+      const label = (bTitle && !bTitle.startsWith('bosses.')) ? `${bTitle}·${bName}` : bName;
+      const phaseKanji = ['壱', '弐', '参', '肆'][(e.bossForm ? e.bossForm - 1 : (e.storyPhaseIdx || 0))] || '壱';
+      ctx.font = 'bold 8.5px "LXGW WenKai", sans-serif';
+      const tw = ctx.measureText(label).width;
+      const pillW = Math.min(92, tw + 22);
+      ctx.fillStyle = 'rgba(26, 23, 20, 0.86)';
+      ctx.fillRect(-pillW / 2, by - 13, pillW, 11);
+      ctx.strokeStyle = isBoss ? '#C9A227' : '#8A7E72';
+      ctx.lineWidth = 0.9;
+      ctx.strokeRect(-pillW / 2, by - 13, pillW, 11);
+      // Phase seal on left
+      ctx.fillStyle = '#B3262A';
+      ctx.fillRect(-pillW / 2 + 1, by - 12, 11, 9);
+      ctx.fillStyle = '#F7EFE0';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(phaseKanji, -pillW / 2 + 6.5, by - 7.5);
+      ctx.fillText(label, 5, by - 7.5);
+    }
+    ctx.fillStyle = 'rgba(26, 23, 20, 0.82)';
+    ctx.fillRect(-bw / 2 - 1, by - 1, bw + 2, bh + 2);
     const hpPct = Math.max(0, e.hp / e.maxHp);
-    ctx.fillStyle = '#C23B2F';
+    ctx.fillStyle = (isBoss || isMidBoss) ? '#B3262A' : '#C23B2F';
     ctx.fillRect(-bw / 2, by, bw * hpPct, bh);
+    if (isBoss || isMidBoss) {
+      ctx.strokeStyle = '#C9A227';
+      ctx.lineWidth = 0.9;
+      ctx.strokeRect(-bw / 2 - 1, by - 1, bw + 2, bh + 2);
+    }
 
     if (e.shield > 0 && e.maxShield > 0) {
       const shPct = Math.max(0, e.shield / e.maxShield);
@@ -5712,6 +5833,29 @@ const ICON_PATHS = {
     <circle cx="8.5" cy="10" r="1" fill="currentColor"/>
     <circle cx="12" cy="8" r="1" fill="currentColor"/>
     <circle cx="15.5" cy="10.5" r="1" fill="currentColor"/>`,
+
+  // Kit icons (锦囊)
+  kit_fire: `<path d="M12.5 3.5c1.5 3 4.5 5 4.5 9a5 5 0 0 1-10 0c0-2.5 1.5-4.5 2.5-5.5 0 1.5 1 2.2 1.8 2.2.2-2.2.6-4.2 1.2-5.7Z" fill="currentColor" fill-opacity="0.18"/>
+    <path d="M10.5 15.5a2 2 0 0 0 3.2-1.8c0-1-.8-1.8-1.5-2.5-.5.8-1.7 1.8-1.7 4.3Z"/>`,
+  kit_discount: `<circle cx="12" cy="12" r="7.5" fill="currentColor" fill-opacity="0.12"/>
+    <rect x="9.5" y="9.5" width="5" height="5" stroke-width="1.6"/>
+    <path d="M12 2.5v2m0 15v2"/>`,
+  kit_pick: `<rect x="5" y="4" width="14" height="16" rx="2" fill="currentColor" fill-opacity="0.1"/>
+    <path d="M8.5 9.5h7M12 7v10M9 15.5h6"/>`,
+  kit_food: `<path d="M6 10h12l-1.2 8.5H7.2Z" fill="currentColor" fill-opacity="0.16"/>
+    <path d="M8.5 10c0-2.5 1.6-4.5 3.5-4.5s3.5 2 3.5 4.5M9 14h6"/>`,
+  kit_drum: `<ellipse cx="12" cy="8" rx="6.5" ry="2.8" fill="currentColor" fill-opacity="0.16"/>
+    <path d="M5.5 8v7.5c0 1.6 2.9 2.8 6.5 2.8s6.5-1.2 6.5-2.8V8"/>
+    <path d="m7 4 3.5 3m6.5-3-3.5 3"/>`,
+  kit_wall: `<path d="M4 19h16V9h-3v2.5h-3V9h-4v2.5H7V9H4Z" fill="currentColor" fill-opacity="0.16"/>
+    <path d="M4 14.5h16M9 14.5V19m6-4.5V19"/>`,
+  kit_seek: `<circle cx="10.5" cy="10.5" r="6" fill="currentColor" fill-opacity="0.1"/>
+    <path d="m15 15 4.5 4.5M8.5 10.5h4M10.5 8.5v4"/>`,
+  kit_whetstone: `<path d="M4 17 15 6l5 5L9 22Z" fill="currentColor" fill-opacity="0.16"/>
+    <path d="m13 8 5 5M6.5 14.5l5 5"/>`,
+  kit_ambush: `<path d="M4 19c2-5 4.5-8 8-8s6 3 8 8" fill="currentColor" fill-opacity="0.14"/>
+    <path d="M12 4v7m-4-3 4 3 4-3"/>`,
+  kit_gale: `<path d="M4 9h11a2.5 2.5 0 1 0-2.2-3.6M3 13.5h15a2.5 2.5 0 1 1-2.2 3.6M5 17.5h7"/>`,
 };function icon(name, extraClass = '') {
   const paths = ICON_PATHS[name] || ICON_PATHS.scroll;
   const cls = extraClass ? `ink-svg-icon ${extraClass}` : 'ink-svg-icon';
@@ -6452,7 +6596,7 @@ function renderCampaignView(container, app, params = {}) {
     const host = container.querySelector('#story-map-host');
     if (host) renderStoryMapView(host, app, { storyLine });
   } else if (modeTab === 'campaign') {
-    container.querySelectorAll('.map-node').forEach(btn => {
+    container.querySelectorAll('[data-map-id]').forEach(btn => {
       btn.addEventListener('click', () => {
         const mapId = btn.dataset.mapId;
         if (!isMapUnlocked(save, mapId)) {
@@ -8367,107 +8511,158 @@ function renderSettingsView(container, app) {
     id: 'chengyuanzhi', isMidBoss: true, hpMult: 12, speed: 0.35, color: '#D9B13A', defeatAnim: 'fall',
     name: { zh: '程远志', ja: '程遠志' }, title: { zh: '黄巾先锋', ja: '黄巾の先鋒' },
     phases: [{ hpPct: 1.0, skill: 'summon', cd: 10, warnSec: 1.5, params: { type: 'zoku', count: 3 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '黄巾军先锋在此，休想越雷池一步！', ja: '黄巾の先鋒ここにあり！一歩も通さん！' },
+      defeat: { zh: '怎会……竟然败在无名义军手里……', ja: 'まさか……名もなき義勇軍に敗れるとは……' },
+    },
   },
   huaxiong: {
     id: 'huaxiong', isMidBoss: true, hpMult: 12, speed: 0.38, color: '#7A3B2E', defeatAnim: 'fall',
     name: { zh: '华雄', ja: '華雄' }, title: { zh: '西凉猛将', ja: '西涼の猛将' },
     weakToGeneral: { id: 'guanyu', mult: 1.5 },
     phases: [{ hpPct: 1.0, skill: 'stun_nearest', cd: 9, warnSec: 1.5, params: { count: 1, duration: 2.5 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '关东诸侯皆鼠辈，谁敢与华雄一战！', ja: '関東の諸侯など鼠輩よ！華雄と戦う者はおらぬか！' },
+      defeat: { zh: '好快的刀……温酒尚未凉透……', ja: 'なんという太刀筋……酒もまだ冷めぬうちに……' },
+    },
   },
   yujin: {
     id: 'yujin', isMidBoss: true, hpMult: 12, speed: 0.36, color: '#3B5A9A', defeatAnim: 'retreat',
     name: { zh: '于禁', ja: '于禁' }, title: { zh: '曹军骁将', ja: '曹軍の驍将' },
     phases: [{ hpPct: 1.0, skill: 'shield_self', cd: 12, warnSec: 1.5, params: { ratio: 0.1 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '奉丞相之命整肃军纪，徐州岂容你们作乱！', ja: '丞相の命により軍紀を正す！徐州で暴れるな！' },
+      defeat: { zh: '暂且退兵，待主力合围！', ja: 'ここは退く、本隊の包囲を待つのだ！' },
+    },
   },
   yanliang: {
     id: 'yanliang', isMidBoss: true, hpMult: 12, speed: 0.42, color: '#4B6A9B', defeatAnim: 'fall',
     name: { zh: '颜良', ja: '顔良' }, title: { zh: '河北勇将', ja: '河北の勇将' },
     phases: [{ hpPct: 1.0, skill: 'dash_forward', cd: 10, warnSec: 1.5, params: { dist: 2 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '河北名将颜良在此，白马阵前谁来受死！', ja: '河北の名将・顔良見参！白馬の前に誰か出よ！' },
+      defeat: { zh: '红脸长髯的将军……是何人……', ja: '赤い顔に長い髭の将……何者だ……' },
+    },
   },
   lidian: {
     id: 'lidian', isMidBoss: true, hpMult: 12, speed: 0.35, color: '#3B5A9A', defeatAnim: 'retreat',
     name: { zh: '李典', ja: '李典' }, title: { zh: '博望先遣', ja: '博望の先遣' },
     phases: [{ hpPct: 1.0, skill: 'speed_aura', cd: 10, warnSec: 1.5, params: { bonus: 0.25, duration: 4 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '山谷狭窄恐有埋伏，全军加速突破！', ja: '谷が狭い、伏兵の恐れあり！全軍駆け抜けよ！' },
+      defeat: { zh: '果然中计了……速退回禀夏侯将军！', ja: 'やはり罠か……急ぎ夏侯殿に知らせよ！' },
+    },
   },
   xiahouen: {
     id: 'xiahouen', isMidBoss: true, hpMult: 12, speed: 0.40, color: '#3B5A9A', defeatAnim: 'fall',
     name: { zh: '夏侯恩', ja: '夏侯恩' }, title: { zh: '背剑之将', ja: '青釭の剣持ち' },
     onKillBuffGeneral: { id: 'zhaoyun', atkBonus: 0.30 },
     phases: [{ hpPct: 1.0, skill: 'dash_forward', cd: 10, warnSec: 1.5, params: { dist: 2 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '背负青釭宝剑，乱军之中谁能拦我！', ja: '青釭の剣を背負い、この乱軍を斬り抜ける！' },
+      defeat: { zh: '啊……青釭剑竟被常山赵子龙夺去！', ja: 'ぐあっ……青釭の剣を趙子龍に奪われたか！' },
+    },
   },
   caimao_story: {
     id: 'caimao_story', isMidBoss: true, hpMult: 12, speed: 0.32, color: '#2B4F8C', defeatAnim: 'retreat',
     name: { zh: '蔡瑁', ja: '蔡瑁' }, title: { zh: '荆州水师都督', ja: '荊州水軍都督' },
     phases: [{ hpPct: 1.0, skill: 'summon', cd: 11, warnSec: 1.5, params: { type: 'zoku', count: 4 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '荆州水军连环锁船，任你插翅难飞！', ja: '荊州水軍の連環の陣、翼があろうと逃げられぬ！' },
+      defeat: { zh: '这风向……莫非真的变了？！', ja: 'この風向き……まさか本当に変わったのか！？' },
+    },
   },
   yangling: {
     id: 'yangling', isMidBoss: true, hpMult: 12, speed: 0.38, color: '#7A5A3A', defeatAnim: 'fall',
     name: { zh: '杨龄', ja: '楊齢' }, title: { zh: '长沙管军校尉', ja: '長沙の校尉' },
     phases: [{ hpPct: 1.0, skill: 'stun_nearest', cd: 9, warnSec: 1.5, params: { count: 1, duration: 2 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '长沙军中岂容老将专美，看我取你首级！', ja: '長沙の軍で老将に遅れは取らぬ！首を置いていけ！' },
+      defeat: { zh: '好猛的张翼德……', ja: '凄まじきは張翼徳……' },
+    },
   },
   wulan: {
     id: 'wulan', isMidBoss: true, hpMult: 12, speed: 0.36, color: '#6A4E3D', defeatAnim: 'retreat',
     name: { zh: '吴兰', ja: '呉蘭' }, title: { zh: '益州守将', ja: '益州の守将' },
     phases: [{ hpPct: 1.0, skill: 'summon', cd: 11, warnSec: 1.5, params: { type: 'crossbow', count: 3 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '落凤坡险要，蜀中弩阵已列好！', ja: '落鳳坡の険所、蜀の弩陣はすでに整った！' },
+      defeat: { zh: '且退守关隘，再作计较！', ja: 'ひとまず関所へ退き、立て直す！' },
+    },
   },
   madai_boss: {
     id: 'madai_boss', isMidBoss: true, hpMult: 12, speed: 0.44, color: '#7D6A54', defeatAnim: 'retreat',
     name: { zh: '马岱', ja: '馬岱' }, title: { zh: '西凉骁骑', ja: '西涼の驍騎' },
     phases: [{ hpPct: 1.0, skill: 'dash_forward', cd: 9, warnSec: 1.5, params: { dist: 2 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '西凉马岱在此，葭萌关前试我枪锋！', ja: '西涼の馬岱、葭萌関の前に槍を交えよう！' },
+      defeat: { zh: '刘皇叔仁德之师，果然名不虚传。', ja: '劉皇叔の仁義の軍、聞きしに勝る強さだ。' },
+    },
   },
   xiahoushang: {
     id: 'xiahoushang', isMidBoss: true, hpMult: 12, speed: 0.38, color: '#3B5A9A', defeatAnim: 'retreat',
     name: { zh: '夏侯尚', ja: '夏侯尚' }, title: { zh: '征蜀先锋', ja: '征蜀の先鋒' },
     phases: [{ hpPct: 1.0, skill: 'speed_aura', cd: 10, warnSec: 1.5, params: { bonus: 0.3, duration: 4 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '定军山前锋在此，休要轻敌！', ja: '定軍山の先鋒ここにあり！侮るなよ！' },
+      defeat: { zh: '山势被蜀军抢占……快报夏侯渊将军！', ja: '山の高所を取られた……夏侯淵殿に急報せよ！' },
+    },
   },
   zhanghe_hanshui: {
     id: 'zhanghe_hanshui', isMidBoss: true, hpMult: 12, speed: 0.42, color: '#3B5A9A', defeatAnim: 'retreat',
     name: { zh: '张郃', ja: '張郃' }, title: { zh: '河间名将', ja: '河間の名将' },
     retreatAtHpPct: 0.5,
     phases: [{ hpPct: 1.0, skill: 'stun_nearest', cd: 9, warnSec: 1.5, params: { count: 2, duration: 2 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '汉水空营？且让我张郃一探虚实！', ja: '漢水に空陣だと？この張郃が見極めてくれよう！' },
+      defeat: { zh: '子龙一身是胆，不可力敌，撤！', ja: '趙雲の胆力、力押しは無謀だ！退くぞ！' },
+    },
   },
   panzhang: {
     id: 'panzhang', isMidBoss: true, hpMult: 12, speed: 0.36, color: '#9E3A32', defeatAnim: 'retreat',
     name: { zh: '潘璋', ja: '潘璋' }, title: { zh: '东吴伏兵将', ja: '東呉の伏兵将' },
     phases: [{ hpPct: 1.0, skill: 'stun_random', cd: 9, warnSec: 1.5, params: { count: 2, duration: 2 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '麦城四面皆伏兵，关羽插翅难逃！', ja: '麦城は四方を伏兵に囲まれた！逃がさぬぞ！' },
+      defeat: { zh: '唔……先收拢伏兵，稳守要道！', ja: 'くっ……伏兵を立て直し、要路を固めよ！' },
+    },
   },
   zhuran: {
     id: 'zhuran', isMidBoss: true, hpMult: 12, speed: 0.38, color: '#B3422A', defeatAnim: 'retreat',
     name: { zh: '朱然', ja: '朱然' }, title: { zh: '东吴火攻将', ja: '東呉の火攻将' },
     phases: [{ hpPct: 1.0, skill: 'ignite_tiles', cd: 10, warnSec: 1.5, params: { count: 1 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '七百里连营皆是枯木，看我先烧一营！', ja: '七百里の連営は乾いた薪同然！まず一陣焼くぞ！' },
+      defeat: { zh: '火势已起，大都督的主力就在前方！', ja: '火の手は上がった、都督の本隊がすぐそこに！' },
+    },
   },
   simazhao: {
     id: 'simazhao', isMidBoss: true, hpMult: 12, speed: 0.36, color: '#4A4366', defeatAnim: 'retreat',
     name: { zh: '司马昭', ja: '司馬昭' }, title: { zh: '魏军参谋', ja: '魏軍の参謀' },
     phases: [{ hpPct: 1.0, skill: 'slow_aura', cd: 11, warnSec: 1.5, params: { count: 2, duration: 4 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '街亭水源已断，蜀军何以持久！', ja: '街亭の水源は絶った！蜀軍に勝ち目はない！' },
+      defeat: { zh: '先退回大营，父帅自有妙算！', ja: '本陣へ退く、父上の策が待っている！' },
+    },
   },
   guohuai: {
     id: 'guohuai', isMidBoss: true, hpMult: 12, speed: 0.36, color: '#3B5A9A', defeatAnim: 'retreat',
     name: { zh: '郭淮', ja: '郭淮' }, title: { zh: '雍州刺史', ja: '雍州刺史' },
     phases: [{ hpPct: 1.0, skill: 'shield_self', cd: 12, warnSec: 1.5, params: { ratio: 0.1 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '五丈原外稳守不出，看诸葛亮奈我何！', ja: '五丈原は堅守あるのみ！諸葛亮に何ができる！' },
+      defeat: { zh: '守军后撤，交由仲达大人调度！', ja: '守備隊を下げ、仲達殿の指揮を仰ぐ！' },
+    },
   },
   simayi_probe: {
     id: 'simayi_probe', isMidBoss: true, hpMult: 20, speed: 0.34, color: '#3A3550', defeatAnim: 'retreat',
     name: { zh: '司马懿', ja: '司馬懿' }, title: { zh: '魏军大都督', ja: '魏軍大都督' },
     retreatAtHpPct: 0.5,
     phases: [{ hpPct: 1.0, skill: 'root_all', cd: 14, warnSec: 1.5, params: { duration: 1.5 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '且试探诸葛村夫之阵，虚实一探便知！', ja: '諸葛亮の陣、その虚実を探ってくれよう！' },
+      defeat: { zh: '鸣金收兵，今日先到此为止！', ja: '鐘を鳴らせ、本日の探りはこれまでだ！' },
+    },
   },
 
   // ==================== ODA MID-BOSSES ====================
@@ -8475,97 +8670,145 @@ function renderSettingsView(container, app) {
     id: 'east_gate_guard', isMidBoss: true, hpMult: 12, speed: 0.32, color: '#6A7F3A', defeatAnim: 'fall',
     name: { zh: '东门守将', ja: '東門の守将' }, title: { zh: '今川砦将', ja: '今川の砦将' },
     phases: [{ hpPct: 1.0, skill: 'summon', cd: 11, warnSec: 1.5, params: { type: 'zoku', count: 3 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '织田的小鬼敢攻村木砦？给我放箭！', ja: '織田の小倅が村木砦を攻めるか！矢を射掛けよ！' },
+      defeat: { zh: '砦门失守……快禀报冈部大人！', ja: '砦門が破られた……岡部殿に急報を！' },
+    },
   },
   hayashi_michitomo: {
     id: 'hayashi_michitomo', isMidBoss: true, hpMult: 12, speed: 0.36, color: '#7A5438', defeatAnim: 'fall',
     name: { zh: '林美作守', ja: '林美作守' }, title: { zh: '逆臣先锋', ja: '謀反の先鋒' },
     phases: [{ hpPct: 1.0, skill: 'stun_nearest', cd: 10, warnSec: 1.5, params: { count: 1, duration: 2 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '傻瓜岂配做织田家督，识相的快快让位！', ja: 'うつけ者に家督は務まらぬ！大人しく退け！' },
+      defeat: { zh: '哼……信行大人自有主力在后！', ja: 'くっ……信行様の本隊が後ろに控えておるぞ！' },
+    },
   },
   hayashi_yashichiro: {
     id: 'hayashi_yashichiro', isMidBoss: true, hpMult: 12, speed: 0.36, color: '#5A4A6A', defeatAnim: 'fall',
     name: { zh: '林弥七郎', ja: '林弥七郎' }, title: { zh: '岩仓弓手', ja: '岩倉の弓手' },
     phases: [{ hpPct: 1.0, skill: 'stun_random', cd: 9, warnSec: 1.5, params: { count: 1, duration: 2 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '岩仓弓箭百步穿杨，休想近身！', ja: '岩倉の弓は百発百中！近づけると思うな！' },
+      defeat: { zh: '可恶……雨势挡了箭路……', ja: 'おのれ……雨で矢筋が狂うとは……' },
+    },
   },
   matsui_munenobu: {
     id: 'matsui_munenobu', isMidBoss: true, hpMult: 12, speed: 0.35, color: '#6A7F3A', defeatAnim: 'fall',
     name: { zh: '松井宗信', ja: '松井宗信' }, title: { zh: '今川旗本', ja: '今川の旗本' },
     phases: [{ hpPct: 1.0, skill: 'shield_self', cd: 12, warnSec: 1.5, params: { ratio: 0.1 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '今川旗本在此护驾，织田匹夫受死！', ja: '今川の旗本がここを守る！織田の匹夫め！' },
+      defeat: { zh: '义元公……快撤离田乐狭间……', ja: '義元公……どうか田楽狭間よりお逃げくだされ……' },
+    },
   },
   adachi_rokubei: {
     id: 'adachi_rokubei', isMidBoss: true, hpMult: 12, speed: 0.38, color: '#4B6A42', defeatAnim: 'fall',
     name: { zh: '足立六兵卫', ja: '足立六兵衛' }, title: { zh: '首取足立', ja: '首取り足立' },
     phases: [{ hpPct: 1.0, skill: 'dash_forward', cd: 10, warnSec: 1.5, params: { dist: 2 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '首取足立来了！今天再添一颗织田将首！', ja: '首取り足立推参！織田の首をまた一つ頂こう！' },
+      defeat: { zh: '森部河畔竟然藏着这等猛将……', ja: '森部の川辺にこれほどの猛者がいたとは……' },
+    },
   },
   nagai_michitoshi: {
     id: 'nagai_michitoshi', isMidBoss: true, hpMult: 12, speed: 0.35, color: '#4B6A42', defeatAnim: 'retreat',
     name: { zh: '长井道利', ja: '長井道利' }, title: { zh: '稻叶山守将', ja: '稲葉山の守将' },
     phases: [{ hpPct: 1.0, skill: 'summon', cd: 11, warnSec: 1.5, params: { type: 'shield', count: 3 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '稻叶山固若金汤，岂容尔等攀城！', ja: '稲葉山は難攻不落！城壁を登らせるものか！' },
+      defeat: { zh: '内城已被攻破……快退守本丸！', ja: '二の丸が落ちた……本丸へ退くぞ！' },
+    },
   },
   yoshida_izumo: {
     id: 'yoshida_izumo', isMidBoss: true, hpMult: 12, speed: 0.36, color: '#5A5040', defeatAnim: 'retreat',
     name: { zh: '吉田出云守', ja: '吉田出雲守' }, title: { zh: '箕作城代', ja: '箕作城代' },
     phases: [{ hpPct: 1.0, skill: 'stun_random', cd: 9, warnSec: 1.5, params: { count: 2, duration: 2 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '箕作城乃观音寺屏障，休想过去！', ja: '箕作城は観音寺の要！ここを通すわけにはいかぬ！' },
+      defeat: { zh: '六角家的威名……竟在一夜倾覆……', ja: '六角家の威光が……一夜にして崩れるとは……' },
+    },
   },
   yamazaki_yoshiie: {
     id: 'yamazaki_yoshiie', isMidBoss: true, hpMult: 12, speed: 0.40, color: '#465A7A', defeatAnim: 'retreat',
     name: { zh: '山崎吉家', ja: '山崎吉家' }, title: { zh: '朝仓追兵', ja: '朝倉の追撃将' },
     phases: [{ hpPct: 1.0, skill: 'dash_forward', cd: 9, warnSec: 1.5, params: { dist: 2 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '织田信长已是瓮中之鳖，追上去拿下首级！', ja: '織田信長は袋の鼠だ！追撃して首を挙げよ！' },
+      defeat: { zh: '殿后部队竟如此顽强……', ja: '殿軍がこれほどまでに粘るとは……' },
+    },
   },
   isono_kazumasa: {
     id: 'isono_kazumasa', isMidBoss: true, hpMult: 12, speed: 0.42, color: '#3E5A8A', defeatAnim: 'retreat',
     name: { zh: '矶野员昌', ja: '磯野員昌' }, title: { zh: '十一段崩先锋', ja: '十一段崩しの先鋒' },
     phases: [{ hpPct: 1.0, skill: 'dash_forward', cd: 8, warnSec: 1.5, params: { dist: 3 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '看我浅井军十一段突阵，踏平姊川！', ja: '浅井軍十一段崩しの突撃、姉川で受けてみよ！' },
+      defeat: { zh: '侧翼竟然杀出德川援军……撤！', ja: '側面から徳川の援軍だと……退け！' },
+    },
   },
   yamagata_masakage: {
     id: 'yamagata_masakage', isMidBoss: true, hpMult: 12, speed: 0.45, color: '#B02A2A', defeatAnim: 'fall',
     name: { zh: '山县昌景', ja: '山県昌景' }, title: { zh: '赤备笔头', ja: '赤備えの筆頭' },
     phases: [{ hpPct: 1.0, skill: 'speed_aura', cd: 9, warnSec: 1.5, params: { bonus: 0.35, duration: 4 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '武田赤备突击！三方原上碾碎织田德川联军！', ja: '武田赤備え突撃！三方ヶ原で蹴散らしてくれる！' },
+      defeat: { zh: '暂时收拢赤备，主公的大旗就在前方！', ja: '一旦赤備えを立て直す、御屋形様の本隊が続く！' },
+    },
   },
   azai_hisamasa: {
     id: 'azai_hisamasa', isMidBoss: true, hpMult: 12, speed: 0.32, color: '#3E5A8A', defeatAnim: 'fall',
     name: { zh: '浅井久政', ja: '浅井久政' }, title: { zh: '小谷老主', ja: '小谷の老主' },
     phases: [{ hpPct: 1.0, skill: 'summon', cd: 12, warnSec: 1.5, params: { type: 'shield', count: 4 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '小谷山城乃浅井世代基业，死守到底！', ja: '小谷城は浅井代々の居城！一歩も引かぬぞ！' },
+      defeat: { zh: '长政……阿市……浅井家就到此为止了……', ja: '長政……お市……浅井家もこれまでか……' },
+    },
   },
   saito_tomonobu: {
     id: 'saito_tomonobu', isMidBoss: true, hpMult: 12, speed: 0.38, color: '#2F4F7A', defeatAnim: 'retreat',
     name: { zh: '斋藤朝信', ja: '斎藤朝信' }, title: { zh: '越后之钟馗', ja: '越後の鍾馗' },
     phases: [{ hpPct: 1.0, skill: 'stun_nearest', cd: 9, warnSec: 1.5, params: { count: 2, duration: 2.5 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '越后之钟馗在此，手取川岂容织田军渡河！', ja: '越後の鍾馗ここにあり！手取川は渡させぬ！' },
+      defeat: { zh: '河水暴涨，越后军势不可挡！', ja: '川は増水し、越後の勢いは止められぬぞ！' },
+    },
   },
   nomi_munekatsu: {
     id: 'nomi_munekatsu', isMidBoss: true, hpMult: 12, speed: 0.36, color: '#2B4F8C', defeatAnim: 'retreat',
     name: { zh: '乃美宗胜', ja: '乃美宗勝' }, title: { zh: '小早川水军', ja: '小早川水軍' },
     phases: [{ hpPct: 1.0, skill: 'ignite_tiles', cd: 10, warnSec: 1.5, params: { count: 2 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '木津川口风高浪急，焙烙火矢齐发！', ja: '木津川口の波濤を越え、焙烙火矢を放て！' },
+      defeat: { zh: '那是……铁甲船？！火焰竟烧不穿！', ja: 'あれは……鉄甲船だと！？火が通らぬとは！' },
+    },
   },
   nishina_morinobu: {
     id: 'nishina_morinobu', isMidBoss: true, hpMult: 12, speed: 0.36, color: '#B02A2A', defeatAnim: 'fall',
     name: { zh: '仁科盛信', ja: '仁科盛信' }, title: { zh: '高远城主', ja: '高遠城主' },
     phases: [{ hpPct: 1.0, skill: 'shield_self', cd: 11, warnSec: 1.5, params: { ratio: 0.12 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '高远城虽小，武田血脉绝不屈膝！', ja: '高遠城は小さくとも、武田の誇りは屈さぬ！' },
+      defeat: { zh: '武田二十四将之名，绝不蒙羞……', ja: '武田の名折れにはせぬ……さらばだ！' },
+    },
   },
   akechi_hidemitsu: {
     id: 'akechi_hidemitsu', isMidBoss: true, hpMult: 12, speed: 0.40, color: '#4A6FA5', defeatAnim: 'retreat',
     name: { zh: '明智秀满', ja: '明智秀満' }, title: { zh: '左马助先锋', ja: '明智左馬助' },
     phases: [{ hpPct: 1.0, skill: 'summon', cd: 10, warnSec: 1.5, params: { type: 'crossbow', count: 4 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '敌在本能寺！铁炮队围住寺院大门！', ja: '敵は本能寺にあり！鉄砲隊、門を包囲せよ！' },
+      defeat: { zh: '信长竟还如此顽强……后队压上！', ja: '信長め、まだ抗うか……後詰を進めよ！' },
+    },
   },
   saito_toshimitsu: {
     id: 'saito_toshimitsu', isMidBoss: true, hpMult: 15, speed: 0.38, color: '#4A6FA5', defeatAnim: 'retreat',
     name: { zh: '斋藤利三', ja: '斎藤利三' }, title: { zh: '明智家老', ja: '明智家老' },
     phases: [{ hpPct: 1.0, skill: 'ignite_tiles', cd: 9, warnSec: 1.5, params: { count: 2 } }],
-    lines: {},
+    lines: {
+      intro: { zh: '纵火烧寺！绝不能让信长突围！', ja: '寺に火を放て！信長を一歩も外へ出すな！' },
+      defeat: { zh: '日向守大人，前军受阻，速做决断！', ja: '日向守様、先鋒が押し戻されました！' },
+    },
   },
 
   // ==================== SHU CHAPTER BOSSES ====================
@@ -8637,7 +8880,7 @@ function renderSettingsView(container, app) {
     },
   },
   zhanghe_changban: {
-    id: 'zhanghe_changban', hpMult: 40, speed: 0.50, color: '#3B5A9A', defeatAnim: 'retreat',
+    id: 'zhanghe_changban', hpMult: 30, speed: 0.40, color: '#3B5A9A', defeatAnim: 'retreat',
     name: { zh: '张郃', ja: '張郃' }, title: { zh: '魏之巧将', ja: '魏の巧将' },
     phases: [
       { hpPct: 1.0, skill: 'dash_forward', cd: 8, warnSec: 1.5, params: { dist: 2 } },
@@ -9162,9 +9405,12 @@ function renderSettingsView(container, app) {
   });
 
   const usedCells = new Set();
+  const usedGeneralIds = new Set();
   const formed = [];
   for (const cand of candidates) {
+    if (usedGeneralIds.has(cand.generalId)) continue;
     if (cand.cells.some(([c, r]) => usedCells.has(`${c},${r}`))) continue;
+    usedGeneralIds.add(cand.generalId);
     for (const [c, r] of cand.cells) usedCells.add(`${c},${r}`);
     // Determine if this formed general participates in an overlap conflict
     const conflictAlternatives = new Set([cand.key]);
@@ -9444,7 +9690,7 @@ function sampleRoute(routeData, progressDist) {
     } else if (mode === 'training') {
       this.food = 999;
     } else if (mode === 'story' && this.chapter) {
-      this.food = CONSTANTS.INITIAL_FOOD_BASE + 20 * (this.chapter.chapterNum - 1);
+      this.food = CONSTANTS.INITIAL_FOOD_BASE + 18 * (this.chapter.chapterNum - 1);
     } else {
       this.food = CONSTANTS.INITIAL_FOOD_BASE + CONSTANTS.INITIAL_FOOD_PER_MAP * this.map.index;
     }
@@ -9493,6 +9739,7 @@ function sampleRoute(routeData, progressDist) {
       nextBossAmbush: false,
     };
     this.pendingKitChoices = null; // [kitId, kitId, kitId]
+    this.kitRerollsUsed = 0;
     this.pickingCharModal = false;
 
     // Bonds one-time triggers
@@ -9858,6 +10105,7 @@ function sampleRoute(routeData, progressDist) {
       activeBondIds: this.activeBonds.map(b => b.bond.id),
       kits: this.kits,
       pendingKitChoices: this.pendingKitChoices,
+      kitRerollsUsed: this.kitRerollsUsed,
       pickingCharModal: this.pickingCharModal,
       bondHpGranted: this.bondHpGranted,
       sacrificeUsed: this.sacrificeUsed,
@@ -9931,6 +10179,7 @@ function sampleRoute(routeData, progressDist) {
     engine.troopAtkTimers = snap.troopAtkTimers || {};
     engine.kits = { ...engine.kits, ...(snap.kits || {}) };
     engine.pendingKitChoices = snap.pendingKitChoices || null;
+    engine.kitRerollsUsed = snap.kitRerollsUsed || 0;
     engine.pickingCharModal = !!snap.pickingCharModal;
     engine.bondHpGranted = snap.bondHpGranted || {};
     engine.sacrificeUsed = !!snap.sacrificeUsed;
@@ -9993,10 +10242,17 @@ function sampleRoute(routeData, progressDist) {
     return this.formedGenerals.some(f => f.generalId === generalId);
   }
 
-  _collectHandChars() {
+  _collectHandChars(excludeFormed = false) {
+    const formedSet = new Set();
+    if (excludeFormed) {
+      for (const f of this.formedGenerals) {
+        for (const [c, r] of f.cells) formedSet.add(`${c},${r}`);
+      }
+    }
     const counts = {};
     for (let r = 0; r < CONSTANTS.BOARD_ROWS; r++) {
       for (let c = 0; c < CONSTANTS.BOARD_COLS; c++) {
+        if (excludeFormed && formedSet.has(`${c},${r}`)) continue;
         const t = this.board[r][c];
         if (t && t.kind === 'name') counts[t.char] = (counts[t.char] || 0) + 1;
       }
@@ -10026,40 +10282,42 @@ function sampleRoute(routeData, progressDist) {
     }
 
     const formedIds = new Set(this.formedGenerals.map(f => f.generalId));
-    const handCounts = this._collectHandChars();
+    const handCounts = this._collectHandChars(true);
 
     const charWeights = {};
     const pityChars = new Set();
 
     for (const gen of allowedGenerals) {
+      if (formedIds.has(gen.id)) continue;
+
       const baseW = gen.isMain ? CONSTANTS.MAIN_GLYPH_WEIGHT : CONSTANTS.JUNIOR_GLYPH_WEIGHT;
+      // Count how many distinct positions of gen.glyphs the player already holds (unformed)
+      const tempCounts = { ...handCounts };
+      const missing = [];
+      let have = 0;
       for (const ch of gen.glyphs) {
-        charWeights[ch] = (charWeights[ch] || 0) + baseW;
+        if ((tempCounts[ch] || 0) > 0) {
+          tempCounts[ch]--;
+          have++;
+        } else {
+          missing.push(ch);
+        }
+      }
+      if (missing.length === 0) continue;
+
+      for (const mCh of missing) {
+        charWeights[mCh] = (charWeights[mCh] || 0) + baseW;
       }
 
-      if (!formedIds.has(gen.id)) {
-        // Count how many distinct positions of gen.glyphs the player already holds
-        const tempCounts = { ...handCounts };
-        const missing = [];
-        let have = 0;
-        for (const ch of gen.glyphs) {
-          if ((tempCounts[ch] || 0) > 0) {
-            tempCounts[ch]--;
-            have++;
-          } else {
-            missing.push(ch);
-          }
-        }
-        const halfNeed = Math.ceil(gen.glyphs.length / 2);
-        if (have >= halfNeed && missing.length > 0) {
-          const isThreeLast = gen.glyphs.length === 3 && missing.length === 1;
-          const mult = this.mode === 'story'
-            ? CONSTANTS.STORY_PITY_HALF_MULT
-            : (isThreeLast ? CONSTANTS.PITY_THREE_CHAR_LAST_MULT : CONSTANTS.PITY_HALF_MULT);
-          for (const mCh of missing) {
-            charWeights[mCh] = (charWeights[mCh] || 0) + baseW * (mult - 1);
-            pityChars.add(mCh);
-          }
+      const halfNeed = Math.ceil(gen.glyphs.length / 2);
+      if (have >= halfNeed) {
+        const isThreeLast = gen.glyphs.length === 3 && missing.length === 1;
+        const mult = this.mode === 'story'
+          ? CONSTANTS.STORY_PITY_HALF_MULT
+          : (isThreeLast ? CONSTANTS.PITY_THREE_CHAR_LAST_MULT : CONSTANTS.PITY_HALF_MULT);
+        for (const mCh of missing) {
+          charWeights[mCh] = (charWeights[mCh] || 0) + baseW * (mult - 1);
+          pityChars.add(mCh);
         }
       }
     }
@@ -10171,6 +10429,68 @@ function sampleRoute(routeData, progressDist) {
     this._emit('sell', { tile, price });
     this.saveProgress();
     return price;
+  }
+
+  // Wave-end Prep outlet: spend food during prep to reroll a bench tile or swap a troop type
+  prepRerollBenchTile(benchIdx) {
+    if (this.phase !== 'prep') return { ok: false, reason: 'phase' };
+    const tile = this.bench[benchIdx];
+    if (!tile) return { ok: false, reason: 'empty' };
+    const cost = this.mode === 'training' ? 0 : CONSTANTS.PREP_REROLL_COST;
+    if (this.food < cost) return { ok: false, reason: 'no_food' };
+    this.food -= cost;
+    const rolled = this._rollNextChar();
+    this.bench[benchIdx] = this._makeTile(
+      rolled.char,
+      rolled.kind,
+      rolled.troopType || null,
+      1,
+      rolled.kind === 'troop'
+    );
+    this._emit('prep_reroll', { benchIdx, cost });
+    this.saveProgress();
+    return { ok: true, tile: this.bench[benchIdx] };
+  }
+
+  prepSwapTroopTile(benchIdx) {
+    if (this.phase !== 'prep') return { ok: false, reason: 'phase' };
+    const tile = this.bench[benchIdx];
+    if (!tile || tile.kind !== 'troop') return { ok: false, reason: 'not_troop' };
+    const cost = this.mode === 'training' ? 0 : CONSTANTS.PREP_REROLL_COST;
+    if (this.food < cost) return { ok: false, reason: 'no_food' };
+    this.food -= cost;
+    const others = TROOP_KEYS.filter(k => k !== tile.troopType);
+    const nextType = this.rng.pick(others);
+    this.bench[benchIdx] = this._makeTile(
+      CONSTANTS.TROOPS[nextType].glyph,
+      'troop',
+      nextType,
+      tile.level || 1,
+      true
+    );
+    this._emit('prep_swap', { benchIdx, cost, troopType: nextType });
+    this.saveProgress();
+    return { ok: true, tile: this.bench[benchIdx] };
+  }
+
+  rerollKits() {
+    if (this.phase !== 'kit' || !this.pendingKitChoices) return false;
+    if (this.kitRerollsUsed >= CONSTANTS.KIT_REROLL_MAX) return false;
+    const cost = this.mode === 'training' ? 0 : CONSTANTS.KIT_REROLL_COST;
+    if (this.food < cost) return false;
+    this.food -= cost;
+    this.kitRerollsUsed++;
+    const available = KITS.filter(k => !(k.id === 'pick' && this.isBenchFull()) && !(this.mode === 'story' && k.id === 'seek'));
+    const pool = [...available];
+    const picks = [];
+    for (let i = 0; i < 3 && pool.length > 0; i++) {
+      const idx = Math.floor(this.rng.next() * pool.length);
+      picks.push(pool.splice(idx, 1)[0].id);
+    }
+    this.pendingKitChoices = picks;
+    this._emit('kit_offer', { choices: picks });
+    this.saveProgress();
+    return true;
   }
 
   // ---------- Tile Placement, Swapping, Merging, Feeding ----------
@@ -10486,16 +10806,26 @@ function sampleRoute(routeData, progressDist) {
 
     const totalWaveDuration = Math.max(1, t);
 
-    // Elite on Wave 5 & 15 (or Endless multiples of 5 except 10)
+    // Elite on Wave 5 & 15 (or Endless multiples of 5 except 10); Campaign Wave 5 spawns named Wave-5 mini-boss
     const isEliteWave = this.mode === 'endless'
       ? (this.wave % 5 === 0 && this.wave % 10 !== 0)
       : (this.wave === 5 || this.wave === 15);
     if (isEliteWave) {
-      let longestIdx = 0;
-      for (let i = 1; i < this.routeDatas.length; i++) {
-        if (this.routeDatas[i].totalLen > this.routeDatas[longestIdx].totalLen) longestIdx = i;
+      if (this.mode === 'campaign' && this.wave === 5 && this.map.wave5BossId) {
+        this.spawnQueue.push({
+          time: totalWaveDuration * 0.45,
+          type: 'midboss',
+          bossId: this.map.wave5BossId,
+          routeIdx: 0,
+          role: 'midboss',
+        });
+      } else {
+        let longestIdx = 0;
+        for (let i = 1; i < this.routeDatas.length; i++) {
+          if (this.routeDatas[i].totalLen > this.routeDatas[longestIdx].totalLen) longestIdx = i;
+        }
+        this.spawnQueue.push({ time: totalWaveDuration * 0.5, type: 'elite', routeIdx: longestIdx, role: 'elite' });
       }
-      this.spawnQueue.push({ time: totalWaveDuration * 0.5, type: 'elite', routeIdx: longestIdx, role: 'elite' });
     }
 
     // Sekigahara Wave 6: 6 Kobayakawa troops (campaign/endless only)
@@ -10596,7 +10926,7 @@ function sampleRoute(routeData, progressDist) {
       speed = bSpec.speed * (this.storyState?.enemySpeedMult || 1);
       leakDmg = entry.type === 'boss' ? 3 : 2;
       immuneKnockback = true;
-      food = entry.type === 'boss' ? 40 : 25;
+      food = entry.type === 'boss' ? 20 : 12;
       exp = entry.type === 'boss' ? CONSTANTS.KILL_EXP.boss : 12;
       this.bossIntroTimer = entry.type === 'boss' ? 1.5 : 1.1;
       this._emit(entry.type === 'boss' ? 'boss_spawn' : 'midboss_spawn', { bossId: entry.bossId, isStory: true });
@@ -10618,7 +10948,7 @@ function sampleRoute(routeData, progressDist) {
       leakDmg = 3;
       immuneKnockback = true;
       immuneStun = !!bSpec.immuneStun;
-      food = 40;
+      food = 20;
       exp = CONSTANTS.KILL_EXP.boss;
       if (bSpec.shieldRatio) {
         shield = Math.round(hp * bSpec.shieldRatio);
@@ -10642,7 +10972,7 @@ function sampleRoute(routeData, progressDist) {
       leakDmg = 2;
       immuneKnockback = true;
       immuneStun = !!mSpec.immuneStun;
-      food = 25;
+      food = 12;
       exp = 12;
       if (mSpec.shieldRatio) {
         shield = Math.round(hp * mSpec.shieldRatio);
@@ -10656,7 +10986,7 @@ function sampleRoute(routeData, progressDist) {
       hp = Math.round(bossHp * ratio);
       speed = CONSTANTS.ENEMIES.elite.speed * diff.speedMult;
       immuneKnockback = true;
-      food = 15;
+      food = 6;
       exp = CONSTANTS.KILL_EXP.guard;
     } else {
       const tpl = CONSTANTS.ENEMIES[entry.type];
@@ -10852,9 +11182,11 @@ function sampleRoute(routeData, progressDist) {
         case 'food_halve':
           ss.foodHalveWaves = ev.waves || 3;
           break;
-        case 'food_delta':
-          this.food += ev.amount || 0;
+        case 'food_delta': {
+          const amt = ev.amount || 0;
+          this.food += amt > 0 ? Math.max(5, Math.round(amt * 0.65)) : amt;
           break;
+        }
         case 'food_prod_buff':
           ss.foodProdMult = 1 + (ev.mult || 0.5);
           break;
@@ -10984,7 +11316,7 @@ function sampleRoute(routeData, progressDist) {
           break;
         case 'cannon_volley_unlock':
           ss.cannonVolley = true;
-          if (ev.foodDelta) this.food += ev.foodDelta;
+          if (ev.foodDelta) this.food += ev.foodDelta > 0 ? Math.max(5, Math.round(ev.foodDelta * 0.65)) : ev.foodDelta;
           break;
         case 'cannon_bow_duel_buff':
           ss.cannonBowDuel = true;
@@ -11340,32 +11672,38 @@ function sampleRoute(routeData, progressDist) {
     if (this.liubeiUltTimer > 0) atkBonus += this.liubeiUltAtkBonus;
 
     // Bonds
-    if (this.hasBond('taoyuan')) atkBonus += 0.20;
-    if (this.hasBond('three_unifiers')) atkBonus += 0.20;
-    if (this.hasBond('young_lords') && !gen.isMain) atkBonus += 0.25;
-    if (this.hasBond('demon_tiger') && gen.id === 'nobunaga') atkBonus += 0.40;
+    if (this.hasBond('taoyuan')) atkBonus += 0.28;
+    if (this.hasBond('three_unifiers')) atkBonus += 0.28;
+    if (this.hasBond('young_lords') && !gen.isMain) atkBonus += 0.32;
+    if (this.hasBond('demon_tiger') && gen.id === 'nobunaga') atkBonus += 0.50;
 
     const baseAtk = troopSpec.atk * CONSTANTS.GENERAL_POWER_BASE_MULT * (gen.power / 100) * Math.pow(CONSTANTS.GENERAL_ATK_PER_LEVEL, lv - 1);
     const atk = baseAtk * (1 + atkBonus);
 
-    // Attack Speed % additives
-    let spdBonus = 0;
-    spdBonus += wStats.spd;
-    spdBonus += 0.15 * this.kits.drumStacks;
-    if (this.liubeiUltTimer > 0) spdBonus += 0.50;
-    if (gen.id === 'zhangfei') spdBonus += Math.min(0.50, 0.05 * (st.zhangfeiStacks || 0));
-    if (gen.id === 'shingen' && shingenEl.wind) spdBonus += 0.30;
-    if (gen.id === 'nobuyuki' && this.tookDamage) spdBonus += 0.30;
-    if (gen.id === 'toyohisa' && this.hp === 1) spdBonus += 1.00;
+    // Attack Speed % additives (solo capped at +60% above base; bonds break past cap)
+    let soloSpdBonus = 0;
+    soloSpdBonus += wStats.spd;
+    soloSpdBonus += 0.15 * this.kits.drumStacks;
+    if (this.liubeiUltTimer > 0) soloSpdBonus += 0.50;
+    if (gen.id === 'zhangfei') soloSpdBonus += Math.min(0.50, 0.05 * (st.zhangfeiStacks || 0));
+    if (gen.id === 'shingen' && shingenEl.wind) soloSpdBonus += 0.30;
+    if (gen.id === 'nobuyuki' && this.tookDamage) soloSpdBonus += 0.30;
+    if (gen.id === 'toyohisa' && this.hp === 1) soloSpdBonus += 1.00;
 
-    if (this.hasBond('tiger_sons') && (gen.id === 'guanping' || gen.id === 'zhangbao')) spdBonus += 0.20;
-    if (this.hasBond('kawanakajima') && (gen.id === 'shingen' || gen.id === 'kenshin')) spdBonus += 0.30;
-    if (this.hasBond('demon_tiger') && gen.id === 'shingen') spdBonus -= 0.15;
-    if (this.hasBond('xin_banner')) spdBonus += 0.15;
+    let bondSpdBonus = 0;
+    if (this.hasBond('taoyuan')) bondSpdBonus += 0.15;
+    if (this.hasBond('three_unifiers')) bondSpdBonus += 0.15;
+    if (this.hasBond('tiger_sons') && (gen.id === 'guanping' || gen.id === 'zhangbao')) bondSpdBonus += 0.28;
+    if (this.hasBond('kawanakajima') && (gen.id === 'shingen' || gen.id === 'kenshin')) bondSpdBonus += 0.40;
+    if (this.hasBond('demon_tiger') && gen.id === 'shingen') bondSpdBonus -= 0.15;
+    if (this.hasBond('xin_banner')) bondSpdBonus += 0.22;
 
-    spdBonus = Math.max(CONSTANTS.MIN_ATTACK_SPEED_MOD, spdBonus);
-    const baseSpd = CONSTANTS.GENERAL_BASE_ATK_SPEED * (1 + CONSTANTS.GENERAL_ATK_SPEED_PER_LV * (lv - 1));
-    const interval = 1 / (baseSpd * (1 + spdBonus));
+    const lvSpd = CONSTANTS.GENERAL_BASE_ATK_SPEED * (1 + CONSTANTS.GENERAL_ATK_SPEED_PER_LV * (lv - 1));
+    const cappedSoloSpd = Math.min(
+      CONSTANTS.GENERAL_BASE_ATK_SPEED * (1 + CONSTANTS.MAX_SINGLE_ATK_SPEED_BONUS),
+      lvSpd * (1 + Math.max(CONSTANTS.MIN_ATTACK_SPEED_MOD, soloSpdBonus))
+    );
+    const interval = 1 / Math.max(0.15, cappedSoloSpd * (1 + bondSpdBonus));
 
     // Range
     let range = gen.range + wStats.range;
@@ -12038,7 +12376,7 @@ function sampleRoute(routeData, progressDist) {
     enemy.countedDead = true;
 
     // Food reward
-    let foodGain = Math.round(enemy.food * (1 + CONSTANTS.KILL_FOOD_WAVE_SCALE * (this.wave - 1)));
+    let foodGain = Math.round(enemy.food * (1 + CONSTANTS.KILL_FOOD_WAVE_SCALE * (Math.min(this.wave, 8) - 1)));
     if (this.map.gimmick === 'wuchao' && !this.gimmick.wuchaoBurnt) {
       foodGain = Math.floor(foodGain / 2);
     }
@@ -12092,6 +12430,17 @@ function sampleRoute(routeData, progressDist) {
       const res = addWeaponToInventory(this.metaSave, { templateId: tpl.id, quality: 'fine', affix: affix.id });
       if (res.weapon) this.droppedWeapons.push(res.weapon);
       this._emit('drop_weapon', { weapon: res.weapon });
+    }
+
+    if (enemy.type === 'boss' || enemy.type === 'midboss') {
+      const bSpec = STORY_BOSSES[enemy.bossId] || BOSSES[enemy.bossId] || MID_BOSSES[enemy.bossId];
+      this._emit('boss_defeat', {
+        bossId: enemy.bossId,
+        isMidBoss: enemy.type === 'midboss',
+        defeatAnim: bSpec?.defeatAnim || (enemy.type === 'boss' ? 'fall' : 'retreat'),
+        x: enemy.x,
+        y: enemy.y,
+      });
     }
 
     this._emit('enemy_die', { x: enemy.x, y: enemy.y, type: enemy.type, color: this.map.enemyColor });
@@ -12831,6 +13180,20 @@ function sampleRoute(routeData, progressDist) {
           }
         }
       }
+    } else if (MID_BOSSES[boss.bossId]?.isWave5) {
+      const mSpec = MID_BOSSES[boss.bossId];
+      boss.skillTimer += dt;
+      const params = { type: 'zoku', count: 2, ratio: 0.15, dist: 1.5, duration: 1.8 };
+      if (!boss.skillWarned && boss.skillTimer >= 6.5) {
+        boss.skillWarned = true;
+        const cells = this._pickTelegraphCells(mSpec.skill, params, boss);
+        this._emit('boss_skill_warn', { bossId: boss.bossId, x: boss.x, y: boss.y, duration: 1.5, cells });
+      }
+      if (boss.skillTimer >= 8.0) {
+        boss.skillTimer -= 8.0;
+        boss.skillWarned = false;
+        this._executeBossSkill({ bossEnemyId: boss.id, skill: mSpec.skill, params });
+      }
     } else if (boss.bossId === 'lubu') {
       if (boss.bossForm >= 3) {
         boss.skillTimer += dt;
@@ -13096,7 +13459,9 @@ function sampleRoute(routeData, progressDist) {
 
   _onWaveClear() {
     // End of wave food & general wave survival counts
-    let waveFood = CONSTANTS.WAVE_END_FOOD_BASE + CONSTANTS.WAVE_END_FOOD_PER_WAVE * this.wave;
+    let waveFood = this.wave <= 6
+      ? CONSTANTS.WAVE_END_FOOD_BASE + CONSTANTS.WAVE_END_FOOD_PER_WAVE * this.wave
+      : (this.wave <= 9 ? 80 : 75);
     if (this.mode === 'story' && this.storyState) {
       waveFood = Math.round(waveFood * (this.storyState.foodProdMult || 1));
       if (this.storyState.foodHalveWaves > 0) {
@@ -13117,7 +13482,7 @@ function sampleRoute(routeData, progressDist) {
     if (this.hasGeneralOnBoard('hideyoshi')) {
       const hyWeapon = getGeneralEquippedWeapon(this.metaSave, 'hideyoshi');
       const hyStats = getWeaponStats(hyWeapon, 'hideyoshi');
-      this.food += 5 + (hyStats.waveFoodBonus || 0);
+      this.food += CONSTANTS.HIDEYOSHI_WAVE_FOOD + (hyStats.waveFoodBonus || 0);
     }
 
     for (const f of this.formedGenerals) {
@@ -13563,6 +13928,28 @@ function renderMapAndGrid(ctx, engine, layout, uiState) {
           ctx.moveTo(x0, y1 - arm); ctx.lineTo(x0, y1); ctx.lineTo(x0 + arm, y1);
           ctx.moveTo(x1 - arm, y1); ctx.lineTo(x1, y1); ctx.lineTo(x1, y1 - arm);
           ctx.stroke();
+
+          // Highlight valid placement cell when a bench tile is tap-selected
+          if (uiState.selectedBenchIdx !== null && uiState.selectedBenchIdx !== undefined) {
+            const selTile = engine.bench[uiState.selectedBenchIdx];
+            if (selTile) {
+              const dst = engine.board[r]?.[c];
+              const formed = engine.getFormedAt(c, r);
+              const isEmptyReclaimed = !dst;
+              const canFeed = formed && selTile.kind === 'name' && GENERAL_MAP[formed.generalId]?.glyphs.includes(selTile.char);
+              const canMerge = dst && !formed && dst.char === selTile.char && dst.level === selTile.level && dst.hasLevel && selTile.hasLevel && dst.level < CONSTANTS.MAX_LEVEL;
+              if (isEmptyReclaimed || canFeed || canMerge) {
+                const gp = 0.55 + 0.45 * Math.sin(time * 6.5);
+                ctx.save();
+                ctx.fillStyle = `rgba(231, 195, 90, ${0.22 * gp})`;
+                ctx.fillRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+                ctx.strokeStyle = `rgba(231, 195, 90, ${0.95 * gp})`;
+                ctx.lineWidth = 2.4;
+                ctx.strokeRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+                ctx.restore();
+              }
+            }
+          }
         } else {
           // Untilled authentic farmland plot (grassy olive-earth, furrows, weeds & pebbles)
           ctx.save();
@@ -15013,14 +15400,40 @@ class FXManager {
         this.shakeTime = 0.22;
         this.shakeAmp = isMid ? 3.5 : 5;
       }
+      const quote = t(lang, `bosses.${payload.bossId}.quote`);
+      const hasQuote = quote && !quote.startsWith('bosses.');
       this.bossIntro = {
         bossId: payload.bossId,
         isMidBoss: isMid,
-        sub,
+        sub: hasQuote ? `${sub} · 「${quote}」` : sub,
         text: lang === 'ja' ? `${bTitle} ${bName} 襲来！` : `${bTitle} ${bName} 来袭！`,
         timer: dur,
         maxTimer: dur,
       };
+    } else if (type === 'boss_defeat') {
+      const bName = t(lang, `bosses.${payload.bossId}.name`);
+      const suffix = payload.defeatAnim === 'retreat'
+        ? (lang === 'ja' ? '敗走！' : '败走！')
+        : (lang === 'ja' ? '撃破！' : '阵斩！');
+      this.effects.push({ kind: 'ink_splat', x: payload.x, y: payload.y, count: 16, life: 0, maxLife: 0.7 });
+      this.banners.push({
+        kind: 'calligraphy',
+        text: `${bName} ${suffix}`,
+        color: '#8A1F1F',
+        goldBorder: true,
+        life: 0,
+        maxLife: 1.0,
+      });
+    } else if (type === 'boss_phase_quote') {
+      const bName = t(lang, `bosses.${payload.bossId}.name`);
+      this.banners.push({
+        kind: 'calligraphy',
+        text: `${bName} · ${lang === 'ja' ? '本気' : '怒涛阶段'}`,
+        color: '#B3262A',
+        goldBorder: true,
+        life: 0,
+        maxLife: 0.95,
+      });
     } else if (type === 'hq_damage') {
       if (engine.metaSave.settings.shake) {
         this.shakeTime = 0.3;
@@ -16008,9 +16421,14 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
     else if (type === 'till_land') audio.playSfx('till');
     else if (type === 'hoe_reward') audio.playSfx('merge');
     else if (type === 'ult_cast') audio.playSfx('ult');
-    else if (type === 'boss_spawn' || type === 'midboss_spawn') {
+    else if (type === 'boss_spawn') {
       audio.playSfx('boss');
-      audio.playBgm('boss');
+      audio.playBgm(resolveBattleBgmTheme(engine, { bossActive: true }));
+      if (payload.isStory && save.settings.bossIntro !== false) {
+        _showStoryBossIntro(payload.bossId);
+      }
+    } else if (type === 'midboss_spawn') {
+      audio.playSfx('boss');
       if (payload.isStory && save.settings.bossIntro !== false) {
         _showStoryBossIntro(payload.bossId);
       }
@@ -16022,9 +16440,7 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
       if (line) app.toast(`${bSpec.name[lang] || bSpec.name.zh}：${line[lang] || line.zh}`);
     } else if (type === 'wave_start') {
       audio.playSfx('wave_start');
-      if (audio.currentTheme === 'boss' && payload.wave !== CONSTANTS.MID_BOSS_WAVE && payload.wave !== CONSTANTS.GRAND_BOSS_WAVE) {
-        audio.playBgm(bgmTheme);
-      }
+      audio.playBgm(resolveBattleBgmTheme(engine, { bossActive: false }));
     }
     else if (type === 'hq_damage') audio.playSfx('hq_damage');
     else if (type === 'enemy_die') audio.playSfx('enemy_die');
@@ -16061,8 +16477,7 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
   }
 
   // BGM selection
-  bgmTheme = engine.map.faction === 'sg' ? 'sg' : (engine.map.faction === 'sk' ? 'sk' : 'mix');
-  audio.playBgm(bgmTheme);
+  audio.playBgm(resolveBattleBgmTheme(engine));
 
   let speedMult = 1;
   let paused = false;
@@ -16078,6 +16493,7 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
     dragState: null, // { source, tile, clientX, clientY, isTouch, startX, startY, active }
     dragMergeTargets: [],
     selectedUnit: null, // { kind:'formed', key } | { kind:'troop'|'name', col, row }
+    selectedBenchIdx: null,
     selectedBondId: null,
     placingFence: false,
     placingHoe: false,
@@ -16128,6 +16544,7 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
           </button>
           <button class="btn-secondary auto-recruit-btn" id="btn-auto-recruit">${t(lang, 'battle.autoRecruit')}</button>
           <button class="btn-secondary hoe-btn" id="btn-hoe"></button>
+          <button class="btn-secondary prep-btn hidden" id="btn-prep"></button>
           <button class="btn-secondary start-wave-btn" id="btn-start-wave">${t(lang, 'battle.startWave')}</button>
           <button class="btn-primary story-act-btn hidden" id="btn-story-action"></button>
           ${(engine.map.gimmick === 'fence' || engine.chapter?.mechanics?.fences) ? `<button class="btn-secondary fence-btn" id="btn-fence">${t(lang, 'battle.placeFence', { left: 3 })}</button>` : ''}
@@ -16288,6 +16705,29 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
       }
     }
 
+    const prepBtn = container.querySelector('#btn-prep');
+    if (prepBtn) {
+      const selIdx = uiState.selectedBenchIdx;
+      const selTile = selIdx !== null ? engine.bench[selIdx] : null;
+      if (engine.phase === 'prep' && engine.mode !== 'training') {
+        const pCost = CONSTANTS.PREP_REROLL_COST;
+        prepBtn.classList.remove('hidden');
+        if (selTile) {
+          prepBtn.textContent = t(lang, 'battle.prepReroll', { cost: pCost });
+          prepBtn.disabled = engine.food < pCost;
+        } else {
+          prepBtn.textContent = lang === 'ja' ? '整備(牌選択)' : '整备(选字)';
+          prepBtn.disabled = true;
+        }
+      } else if (engine.phase === 'prep' && selTile) {
+        prepBtn.classList.remove('hidden');
+        prepBtn.textContent = t(lang, 'battle.prepReroll', { cost: 0 });
+        prepBtn.disabled = false;
+      } else {
+        prepBtn.classList.add('hidden');
+      }
+    }
+
     const cost = engine.getRecruitCost();
     if (!uiState.dragState?.active) {
       const costEl = container.querySelector('#hud-recruit-cost');
@@ -16416,12 +16856,12 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
     }
 
     // Bench slots (re-render when signature changes)
-    const sig = engine.bench.map(t => (t ? `${t.id}:${t.level}:${engine.bondHintChars.has(t.char) ? 1 : 0}` : '_')).join(',') + `|${save.activeSkin}`;
+    const sig = engine.bench.map(t => (t ? `${t.id}:${t.level}:${engine.bondHintChars.has(t.char) ? 1 : 0}` : '_')).join(',') + `|${save.activeSkin}|sel:${uiState.selectedBenchIdx}`;
     if (sig !== lastHudSig) {
       lastHudSig = sig;
       const benchEl = container.querySelector('#hud-bench');
       benchEl.innerHTML = engine.bench.map((tile, idx) => `
-        <div class="bench-slot" data-bench-idx="${idx}">
+        <div class="bench-slot ${uiState.selectedBenchIdx === idx && tile ? 'selected' : ''}" data-bench-idx="${idx}">
           ${tile ? `<canvas width="46" height="46" data-bench-cv="${idx}"></canvas>` : ''}
         </div>
       `).join('');
@@ -16556,6 +16996,26 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
     }
 
     const cell = getBoardCellFromClient(e.clientX, e.clientY);
+    if (uiState.selectedBenchIdx !== null && engine.bench[uiState.selectedBenchIdx]) {
+      if (cell) {
+        const ch = engine.map.grid[cell.row]?.[cell.col];
+        if (ch === '.' && !engine.isCellReclaimed(cell.col, cell.row)) {
+          app.toast(t(lang, 'battle.landLocked'));
+          return;
+        }
+        const moveRes = engine.moveTile({ type: 'bench', index: uiState.selectedBenchIdx }, { type: 'board', col: cell.col, row: cell.row });
+        uiState.selectedBenchIdx = null;
+        if (moveRes.ok) {
+          audio.playSfx('place');
+        }
+        syncHud();
+        return;
+      } else {
+        uiState.selectedBenchIdx = null;
+        syncHud();
+      }
+    }
+
     if (cell && engine.board[cell.row]?.[cell.col]) {
       startDragCandidate({ type: 'board', col: cell.col, row: cell.row }, engine.board[cell.row][cell.col], e);
     } else if (cell) {
@@ -16638,6 +17098,18 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
   };
 
   const _handleTileTap = (source, tile) => {
+    if (source.type === 'bench') {
+      uiState.selectedBenchIdx = (uiState.selectedBenchIdx === source.index) ? null : source.index;
+      syncHud();
+      if (uiState.selectedBenchIdx !== null) {
+        uiState.selectedUnit = null;
+        _openDetailCard(null, source, tile);
+      } else {
+        container.querySelector('#battle-detail-slot').innerHTML = '';
+      }
+      return;
+    }
+    uiState.selectedBenchIdx = null;
     if (source.type === 'board') {
       const formed = engine.getFormedAt(source.col, source.row);
       if (formed) {
@@ -16830,6 +17302,17 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
     audio.playSfx('click');
   });
 
+  container.querySelector('#btn-prep')?.addEventListener('click', () => {
+    if (uiState.selectedBenchIdx === null) return;
+    const res = engine.prepRerollBenchTile(uiState.selectedBenchIdx);
+    if (!res.ok) {
+      if (res.reason === 'no_food') app.toast(t(lang, 'battle.noFood'));
+      return;
+    }
+    audio.playSfx('recruit');
+    syncHud();
+  });
+
   container.querySelector('#btn-start-wave').addEventListener('click', () => {
     audio.playSfx('taiko');
     engine.startWaveEarly();
@@ -16934,32 +17417,68 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
   const _openKitModal = () => {
     if (!engine.pendingKitChoices) return;
     const slot = container.querySelector('#battle-modal-slot');
+    const rerollsLeft = Math.max(0, CONSTANTS.KIT_REROLL_MAX - (engine.kitRerollsUsed || 0));
+    const rerollCost = engine.mode === 'training' ? 0 : CONSTANTS.KIT_REROLL_COST;
+    const canReroll = rerollsLeft > 0 && engine.food >= rerollCost;
+    let lockedPick = false;
+
     slot.innerHTML = `
       <div class="modal-backdrop dark">
-        <div class="kit-modal">
-          <h3>${t(lang, 'battle.kitTitle')}</h3>
-          <div class="kit-pouch-row">
-            ${engine.pendingKitChoices.map(kid => {
-              const k = KITS.find(x => x.id === kid);
-              return `
-                <button class="kit-pouch pouch-${k?.color || 'red'}" data-pick-kit="${kid}">
-                  <div class="pouch-tie"></div>
-                  <div class="pouch-name">${t(lang, `kits.${kid}.name`)}</div>
-                  <div class="pouch-desc">${t(lang, `kits.${kid}.desc`)}</div>
-                </button>
-              `;
-            }).join('')}
+        <div class="kit-scroll-modal scroll-unfold">
+          <div class="scroll-rod"></div>
+          <div class="kit-scroll-body">
+            <h3 class="kit-modal-title">${t(lang, 'battle.kitTitle')}</h3>
+            <div class="kit-scroll-grid">
+              ${engine.pendingKitChoices.map(kid => {
+                const k = KITS.find(x => x.id === kid) || { rarity: 'common', icon: 'kit_fire' };
+                const rKey = k.rarity === 'epic' ? 'rarityEpic' : (k.rarity === 'rare' ? 'rarityRare' : 'rarityCommon');
+                return `
+                  <button class="kit-scroll-card rarity-${k.rarity}" data-pick-kit="${kid}">
+                    <span class="kit-rod-top"></span>
+                    <span class="kit-seal">${t(lang, `battle.${rKey}`)}</span>
+                    <span class="kit-icon-wrap">${icon(k.icon)}</span>
+                    <span class="kit-name">${t(lang, `kits.${kid}.name`)}</span>
+                    <span class="kit-desc">${t(lang, `kits.${kid}.desc`)}</span>
+                    <span class="kit-rod-bot"></span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <button class="btn-secondary kit-reroll-btn" id="btn-kit-reroll" ${canReroll ? '' : 'disabled'}>
+              ${t(lang, 'battle.kitReroll', { cost: rerollCost, left: rerollsLeft })}
+            </button>
           </div>
+          <div class="scroll-rod"></div>
         </div>
       </div>
     `;
+
     slot.querySelectorAll('[data-pick-kit]').forEach(b => {
       b.addEventListener('click', () => {
+        if (lockedPick) return;
+        lockedPick = true;
         audio.playSfx('click');
-        slot.innerHTML = '';
-        engine.selectKit(b.dataset.pickKit);
-        syncHud();
+        slot.querySelectorAll('[data-pick-kit]').forEach(other => {
+          if (other === b) other.classList.add('is-chosen');
+          else other.classList.add('is-faded');
+        });
+        const chosenId = b.dataset.pickKit;
+        setTimeout(() => {
+          if (destroyed) return;
+          slot.innerHTML = '';
+          engine.selectKit(chosenId);
+          syncHud();
+        }, 230);
       });
+    });
+
+    slot.querySelector('#btn-kit-reroll')?.addEventListener('click', () => {
+      if (lockedPick) return;
+      if (engine.rerollKits()) {
+        audio.playSfx('recruit');
+        _openKitModal();
+        syncHud();
+      }
     });
   };
 
@@ -17459,10 +17978,6 @@ class AppController {
 
 window.addEventListener('DOMContentLoaded', () => {
   initAssets();
-  const unlockAudio = () => audio.unlock();
-  window.addEventListener('pointerdown', unlockAudio, { passive: true });
-  window.addEventListener('keydown', unlockAudio, { passive: true });
-
   // Prevent mobile Safari/WebView pinch-zoom and double-tap zoom without swallowing rapid button clicks
   const preventZoom = (e) => e.preventDefault();
   document.addEventListener('gesturestart', preventZoom, { passive: false });
@@ -17472,6 +17987,31 @@ window.addEventListener('DOMContentLoaded', () => {
 
   const app = new AppController();
   window.__ICHIJI_APP__ = app;
+
+  const syncAudioHint = (blocked) => {
+    const existing = document.getElementById('audio-unlock-hint');
+    if (!blocked || !audio.bgmEnabled) {
+      existing?.remove();
+      return;
+    }
+    if (existing) return;
+    const shell = document.getElementById('phone-shell') || document.body;
+    const pill = document.createElement('button');
+    pill.id = 'audio-unlock-hint';
+    pill.className = 'audio-unlock-hint';
+    pill.type = 'button';
+    const lang = app.save?.language || 'zh';
+    pill.innerHTML = `${icon('bell')} <span>${lang === 'ja' ? 'タップで音楽ON' : '轻触屏幕开启音乐'}</span>`;
+    pill.addEventListener('click', () => audio.unlock());
+    shell.appendChild(pill);
+  };
+  audio.onAutoplayChange = syncAudioHint;
+
+  const unlockAudio = () => audio.unlock();
+  window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+  window.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+  window.addEventListener('click', unlockAudio, { capture: true, passive: true });
+  window.addEventListener('keydown', unlockAudio, { capture: true, passive: true });
 
   // Home button click on title header if desired
   document.getElementById('app-home-btn')?.addEventListener('click', () => {

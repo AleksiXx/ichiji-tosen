@@ -119,14 +119,40 @@ export class FXManager {
         this.shakeTime = 0.22;
         this.shakeAmp = isMid ? 3.5 : 5;
       }
+      const quote = t(lang, `bosses.${payload.bossId}.quote`);
+      const hasQuote = quote && !quote.startsWith('bosses.');
       this.bossIntro = {
         bossId: payload.bossId,
         isMidBoss: isMid,
-        sub,
+        sub: hasQuote ? `${sub} · 「${quote}」` : sub,
         text: lang === 'ja' ? `${bTitle} ${bName} 襲来！` : `${bTitle} ${bName} 来袭！`,
         timer: dur,
         maxTimer: dur,
       };
+    } else if (type === 'boss_defeat') {
+      const bName = t(lang, `bosses.${payload.bossId}.name`);
+      const suffix = payload.defeatAnim === 'retreat'
+        ? (lang === 'ja' ? '敗走！' : '败走！')
+        : (lang === 'ja' ? '撃破！' : '阵斩！');
+      this.effects.push({ kind: 'ink_splat', x: payload.x, y: payload.y, count: 16, life: 0, maxLife: 0.7 });
+      this.banners.push({
+        kind: 'calligraphy',
+        text: `${bName} ${suffix}`,
+        color: '#8A1F1F',
+        goldBorder: true,
+        life: 0,
+        maxLife: 1.0,
+      });
+    } else if (type === 'boss_phase_quote') {
+      const bName = t(lang, `bosses.${payload.bossId}.name`);
+      this.banners.push({
+        kind: 'calligraphy',
+        text: `${bName} · ${lang === 'ja' ? '本気' : '怒涛阶段'}`,
+        color: '#B3262A',
+        goldBorder: true,
+        life: 0,
+        maxLife: 0.95,
+      });
     } else if (type === 'hq_damage') {
       if (engine.metaSave.settings.shake) {
         this.shakeTime = 0.3;

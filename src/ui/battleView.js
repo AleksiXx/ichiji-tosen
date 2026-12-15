@@ -14,7 +14,7 @@ import { renderUnitsAndEnemies } from '../render/unitRenderer.js';
 import { FXManager } from '../render/fxRenderer.js';
 import { hydrateCanvasPortraits } from './helpers.js';
 import { icon } from './icons.js';
-import { audio } from '../audio/audio.js';
+import { audio, resolveBattleBgmTheme } from '../audio/audio.js';
 
 export function mountBattleView(container, app, { engineSnapshot = null, battleConfig = null }) {
   const save = app.save;
@@ -33,9 +33,14 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
     else if (type === 'till_land') audio.playSfx('till');
     else if (type === 'hoe_reward') audio.playSfx('merge');
     else if (type === 'ult_cast') audio.playSfx('ult');
-    else if (type === 'boss_spawn' || type === 'midboss_spawn') {
+    else if (type === 'boss_spawn') {
       audio.playSfx('boss');
-      audio.playBgm('boss');
+      audio.playBgm(resolveBattleBgmTheme(engine, { bossActive: true }));
+      if (payload.isStory && save.settings.bossIntro !== false) {
+        _showStoryBossIntro(payload.bossId);
+      }
+    } else if (type === 'midboss_spawn') {
+      audio.playSfx('boss');
       if (payload.isStory && save.settings.bossIntro !== false) {
         _showStoryBossIntro(payload.bossId);
       }
@@ -47,9 +52,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
       if (line) app.toast(`${bSpec.name[lang] || bSpec.name.zh}：${line[lang] || line.zh}`);
     } else if (type === 'wave_start') {
       audio.playSfx('wave_start');
-      if (audio.currentTheme === 'boss' && payload.wave !== CONSTANTS.MID_BOSS_WAVE && payload.wave !== CONSTANTS.GRAND_BOSS_WAVE) {
-        audio.playBgm(bgmTheme);
-      }
+      audio.playBgm(resolveBattleBgmTheme(engine, { bossActive: false }));
     }
     else if (type === 'hq_damage') audio.playSfx('hq_damage');
     else if (type === 'enemy_die') audio.playSfx('enemy_die');
@@ -86,8 +89,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
   }
 
   // BGM selection
-  bgmTheme = engine.map.faction === 'sg' ? 'sg' : (engine.map.faction === 'sk' ? 'sk' : 'mix');
-  audio.playBgm(bgmTheme);
+  audio.playBgm(resolveBattleBgmTheme(engine));
 
   let speedMult = 1;
   let paused = false;
@@ -103,6 +105,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
     dragState: null, // { source, tile, clientX, clientY, isTouch, startX, startY, active }
     dragMergeTargets: [],
     selectedUnit: null, // { kind:'formed', key } | { kind:'troop'|'name', col, row }
+    selectedBenchIdx: null,
     selectedBondId: null,
     placingFence: false,
     placingHoe: false,
@@ -153,6 +156,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
           </button>
           <button class="btn-secondary auto-recruit-btn" id="btn-auto-recruit">${t(lang, 'battle.autoRecruit')}</button>
           <button class="btn-secondary hoe-btn" id="btn-hoe"></button>
+          <button class="btn-secondary prep-btn hidden" id="btn-prep"></button>
           <button class="btn-secondary start-wave-btn" id="btn-start-wave">${t(lang, 'battle.startWave')}</button>
           <button class="btn-primary story-act-btn hidden" id="btn-story-action"></button>
           ${(engine.map.gimmick === 'fence' || engine.chapter?.mechanics?.fences) ? `<button class="btn-secondary fence-btn" id="btn-fence">${t(lang, 'battle.placeFence', { left: 3 })}</button>` : ''}
@@ -313,6 +317,29 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
       }
     }
 
+    const prepBtn = container.querySelector('#btn-prep');
+    if (prepBtn) {
+      const selIdx = uiState.selectedBenchIdx;
+      const selTile = selIdx !== null ? engine.bench[selIdx] : null;
+      if (engine.phase === 'prep' && engine.mode !== 'training') {
+        const pCost = CONSTANTS.PREP_REROLL_COST;
+        prepBtn.classList.remove('hidden');
+        if (selTile) {
+          prepBtn.textContent = t(lang, 'battle.prepReroll', { cost: pCost });
+          prepBtn.disabled = engine.food < pCost;
+        } else {
+          prepBtn.textContent = lang === 'ja' ? '整備(牌選択)' : '整备(选字)';
+          prepBtn.disabled = true;
+        }
+      } else if (engine.phase === 'prep' && selTile) {
+        prepBtn.classList.remove('hidden');
+        prepBtn.textContent = t(lang, 'battle.prepReroll', { cost: 0 });
+        prepBtn.disabled = false;
+      } else {
+        prepBtn.classList.add('hidden');
+      }
+    }
+
     const cost = engine.getRecruitCost();
     if (!uiState.dragState?.active) {
       const costEl = container.querySelector('#hud-recruit-cost');
@@ -441,12 +468,12 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
     }
 
     // Bench slots (re-render when signature changes)
-    const sig = engine.bench.map(t => (t ? `${t.id}:${t.level}:${engine.bondHintChars.has(t.char) ? 1 : 0}` : '_')).join(',') + `|${save.activeSkin}`;
+    const sig = engine.bench.map(t => (t ? `${t.id}:${t.level}:${engine.bondHintChars.has(t.char) ? 1 : 0}` : '_')).join(',') + `|${save.activeSkin}|sel:${uiState.selectedBenchIdx}`;
     if (sig !== lastHudSig) {
       lastHudSig = sig;
       const benchEl = container.querySelector('#hud-bench');
       benchEl.innerHTML = engine.bench.map((tile, idx) => `
-        <div class="bench-slot" data-bench-idx="${idx}">
+        <div class="bench-slot ${uiState.selectedBenchIdx === idx && tile ? 'selected' : ''}" data-bench-idx="${idx}">
           ${tile ? `<canvas width="46" height="46" data-bench-cv="${idx}"></canvas>` : ''}
         </div>
       `).join('');
@@ -581,6 +608,26 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
     }
 
     const cell = getBoardCellFromClient(e.clientX, e.clientY);
+    if (uiState.selectedBenchIdx !== null && engine.bench[uiState.selectedBenchIdx]) {
+      if (cell) {
+        const ch = engine.map.grid[cell.row]?.[cell.col];
+        if (ch === '.' && !engine.isCellReclaimed(cell.col, cell.row)) {
+          app.toast(t(lang, 'battle.landLocked'));
+          return;
+        }
+        const moveRes = engine.moveTile({ type: 'bench', index: uiState.selectedBenchIdx }, { type: 'board', col: cell.col, row: cell.row });
+        uiState.selectedBenchIdx = null;
+        if (moveRes.ok) {
+          audio.playSfx('place');
+        }
+        syncHud();
+        return;
+      } else {
+        uiState.selectedBenchIdx = null;
+        syncHud();
+      }
+    }
+
     if (cell && engine.board[cell.row]?.[cell.col]) {
       startDragCandidate({ type: 'board', col: cell.col, row: cell.row }, engine.board[cell.row][cell.col], e);
     } else if (cell) {
@@ -663,6 +710,18 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
   };
 
   const _handleTileTap = (source, tile) => {
+    if (source.type === 'bench') {
+      uiState.selectedBenchIdx = (uiState.selectedBenchIdx === source.index) ? null : source.index;
+      syncHud();
+      if (uiState.selectedBenchIdx !== null) {
+        uiState.selectedUnit = null;
+        _openDetailCard(null, source, tile);
+      } else {
+        container.querySelector('#battle-detail-slot').innerHTML = '';
+      }
+      return;
+    }
+    uiState.selectedBenchIdx = null;
     if (source.type === 'board') {
       const formed = engine.getFormedAt(source.col, source.row);
       if (formed) {
@@ -855,6 +914,17 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
     audio.playSfx('click');
   });
 
+  container.querySelector('#btn-prep')?.addEventListener('click', () => {
+    if (uiState.selectedBenchIdx === null) return;
+    const res = engine.prepRerollBenchTile(uiState.selectedBenchIdx);
+    if (!res.ok) {
+      if (res.reason === 'no_food') app.toast(t(lang, 'battle.noFood'));
+      return;
+    }
+    audio.playSfx('recruit');
+    syncHud();
+  });
+
   container.querySelector('#btn-start-wave').addEventListener('click', () => {
     audio.playSfx('taiko');
     engine.startWaveEarly();
@@ -959,32 +1029,68 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
   const _openKitModal = () => {
     if (!engine.pendingKitChoices) return;
     const slot = container.querySelector('#battle-modal-slot');
+    const rerollsLeft = Math.max(0, CONSTANTS.KIT_REROLL_MAX - (engine.kitRerollsUsed || 0));
+    const rerollCost = engine.mode === 'training' ? 0 : CONSTANTS.KIT_REROLL_COST;
+    const canReroll = rerollsLeft > 0 && engine.food >= rerollCost;
+    let lockedPick = false;
+
     slot.innerHTML = `
       <div class="modal-backdrop dark">
-        <div class="kit-modal">
-          <h3>${t(lang, 'battle.kitTitle')}</h3>
-          <div class="kit-pouch-row">
-            ${engine.pendingKitChoices.map(kid => {
-              const k = KITS.find(x => x.id === kid);
-              return `
-                <button class="kit-pouch pouch-${k?.color || 'red'}" data-pick-kit="${kid}">
-                  <div class="pouch-tie"></div>
-                  <div class="pouch-name">${t(lang, `kits.${kid}.name`)}</div>
-                  <div class="pouch-desc">${t(lang, `kits.${kid}.desc`)}</div>
-                </button>
-              `;
-            }).join('')}
+        <div class="kit-scroll-modal scroll-unfold">
+          <div class="scroll-rod"></div>
+          <div class="kit-scroll-body">
+            <h3 class="kit-modal-title">${t(lang, 'battle.kitTitle')}</h3>
+            <div class="kit-scroll-grid">
+              ${engine.pendingKitChoices.map(kid => {
+                const k = KITS.find(x => x.id === kid) || { rarity: 'common', icon: 'kit_fire' };
+                const rKey = k.rarity === 'epic' ? 'rarityEpic' : (k.rarity === 'rare' ? 'rarityRare' : 'rarityCommon');
+                return `
+                  <button class="kit-scroll-card rarity-${k.rarity}" data-pick-kit="${kid}">
+                    <span class="kit-rod-top"></span>
+                    <span class="kit-seal">${t(lang, `battle.${rKey}`)}</span>
+                    <span class="kit-icon-wrap">${icon(k.icon)}</span>
+                    <span class="kit-name">${t(lang, `kits.${kid}.name`)}</span>
+                    <span class="kit-desc">${t(lang, `kits.${kid}.desc`)}</span>
+                    <span class="kit-rod-bot"></span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <button class="btn-secondary kit-reroll-btn" id="btn-kit-reroll" ${canReroll ? '' : 'disabled'}>
+              ${t(lang, 'battle.kitReroll', { cost: rerollCost, left: rerollsLeft })}
+            </button>
           </div>
+          <div class="scroll-rod"></div>
         </div>
       </div>
     `;
+
     slot.querySelectorAll('[data-pick-kit]').forEach(b => {
       b.addEventListener('click', () => {
+        if (lockedPick) return;
+        lockedPick = true;
         audio.playSfx('click');
-        slot.innerHTML = '';
-        engine.selectKit(b.dataset.pickKit);
-        syncHud();
+        slot.querySelectorAll('[data-pick-kit]').forEach(other => {
+          if (other === b) other.classList.add('is-chosen');
+          else other.classList.add('is-faded');
+        });
+        const chosenId = b.dataset.pickKit;
+        setTimeout(() => {
+          if (destroyed) return;
+          slot.innerHTML = '';
+          engine.selectKit(chosenId);
+          syncHud();
+        }, 230);
       });
+    });
+
+    slot.querySelector('#btn-kit-reroll')?.addEventListener('click', () => {
+      if (lockedPick) return;
+      if (engine.rerollKits()) {
+        audio.playSfx('recruit');
+        _openKitModal();
+        syncHud();
+      }
     });
   };
 

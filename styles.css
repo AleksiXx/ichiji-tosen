@@ -2765,3 +2765,147 @@ ruby rt { font-size: 9.5px; color: var(--ink-light); font-weight: normal; letter
   height: 14px;
   vertical-align: -0.18em;
 }
+
+/* Redesigned 3-Choice Kit Hanging Scrolls */
+.kit-scroll-modal {
+  width: min(392px, 96vw);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.kit-scroll-body {
+  background: linear-gradient(180deg, #F6EEDB 0%, #EADCBF 100%);
+  border-left: 2px solid #2B2622;
+  border-right: 2px solid #2B2622;
+  padding: 12px 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.kit-modal-title {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-brush, var(--font-ui));
+  font-size: 18px;
+  color: #1A1714;
+  letter-spacing: 1px;
+}
+.kit-scroll-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.kit-scroll-card {
+  position: relative;
+  min-height: 196px;
+  padding: 10px 5px;
+  border: 2px solid #2B2622;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #FAF4E6 0%, #EFE3C8 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  cursor: pointer;
+  color: #1A1714;
+  box-shadow: 0 3px 10px rgba(26, 23, 20, 0.18);
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+}
+.kit-scroll-card.rarity-common { border-color: #4A433C; }
+.kit-scroll-card.rarity-rare { border-color: #2B5E8C; box-shadow: 0 3px 10px rgba(43, 94, 140, 0.22); }
+.kit-scroll-card.rarity-epic {
+  border-color: #C9A227;
+  background: linear-gradient(180deg, #FFF9E6 0%, #F4E1B2 100%);
+  box-shadow: 0 4px 14px rgba(183, 121, 31, 0.28);
+}
+.kit-rod-top, .kit-rod-bot {
+  width: 92%;
+  height: 4px;
+  border-radius: 2px;
+  background: #4A3828;
+  flex-shrink: 0;
+}
+.kit-seal {
+  position: absolute;
+  top: 10px;
+  right: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #B3262A;
+  color: #F7EFE0;
+  line-height: 1.2;
+}
+.kit-icon-wrap {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(43, 38, 34, 0.35);
+  background: rgba(255, 252, 245, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+.kit-icon-wrap .ink-svg-icon { width: 22px; height: 22px; color: #2B2622; }
+.kit-scroll-card.rarity-rare .kit-icon-wrap .ink-svg-icon { color: #24527A; }
+.kit-scroll-card.rarity-epic .kit-icon-wrap .ink-svg-icon { color: #9A640E; }
+.kit-name {
+  font-family: var(--font-brush, var(--font-ui));
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.kit-desc {
+  font-size: 14px;
+  line-height: 1.28;
+  color: #3E342B;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.kit-scroll-card.is-chosen {
+  transform: scale(1.04);
+  box-shadow: 0 0 0 3px #E7C35A, 0 0 22px rgba(231, 195, 90, 0.75);
+  z-index: 2;
+}
+.kit-scroll-card.is-faded {
+  opacity: 0.32;
+  transform: scale(0.95);
+}
+.kit-reroll-btn {
+  min-height: 48px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.bench-slot.selected {
+  box-shadow: 0 0 0 2.5px #E7C35A, 0 0 12px rgba(231, 195, 90, 0.78);
+  transform: translateY(-2px);
+}
+.prep-btn {
+  font-size: 12px;
+  padding: 6px 8px;
+  border-color: #B7791F;
+  color: #6B4408;
+}
+.audio-unlock-hint {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(26, 23, 20, 0.86);
+  color: #F7EFE0;
+  border: 1.5px solid #C9A227;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}

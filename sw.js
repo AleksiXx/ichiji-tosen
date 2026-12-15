@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ichiji-tosen-v4';
+const CACHE_NAME = 'ichiji-tosen-v5';
 const ASSETS = [
   './',
   './index.html',

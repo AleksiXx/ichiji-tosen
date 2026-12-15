@@ -109,7 +109,7 @@ export class BattleEngine {
     } else if (mode === 'training') {
       this.food = 999;
     } else if (mode === 'story' && this.chapter) {
-      this.food = CONSTANTS.INITIAL_FOOD_BASE + 20 * (this.chapter.chapterNum - 1);
+      this.food = CONSTANTS.INITIAL_FOOD_BASE + 18 * (this.chapter.chapterNum - 1);
     } else {
       this.food = CONSTANTS.INITIAL_FOOD_BASE + CONSTANTS.INITIAL_FOOD_PER_MAP * this.map.index;
     }
@@ -158,6 +158,7 @@ export class BattleEngine {
       nextBossAmbush: false,
     };
     this.pendingKitChoices = null; // [kitId, kitId, kitId]
+    this.kitRerollsUsed = 0;
     this.pickingCharModal = false;
 
     // Bonds one-time triggers
@@ -523,6 +524,7 @@ export class BattleEngine {
       activeBondIds: this.activeBonds.map(b => b.bond.id),
       kits: this.kits,
       pendingKitChoices: this.pendingKitChoices,
+      kitRerollsUsed: this.kitRerollsUsed,
       pickingCharModal: this.pickingCharModal,
       bondHpGranted: this.bondHpGranted,
       sacrificeUsed: this.sacrificeUsed,
@@ -596,6 +598,7 @@ export class BattleEngine {
     engine.troopAtkTimers = snap.troopAtkTimers || {};
     engine.kits = { ...engine.kits, ...(snap.kits || {}) };
     engine.pendingKitChoices = snap.pendingKitChoices || null;
+    engine.kitRerollsUsed = snap.kitRerollsUsed || 0;
     engine.pickingCharModal = !!snap.pickingCharModal;
     engine.bondHpGranted = snap.bondHpGranted || {};
     engine.sacrificeUsed = !!snap.sacrificeUsed;
@@ -658,10 +661,17 @@ export class BattleEngine {
     return this.formedGenerals.some(f => f.generalId === generalId);
   }
 
-  _collectHandChars() {
+  _collectHandChars(excludeFormed = false) {
+    const formedSet = new Set();
+    if (excludeFormed) {
+      for (const f of this.formedGenerals) {
+        for (const [c, r] of f.cells) formedSet.add(`${c},${r}`);
+      }
+    }
     const counts = {};
     for (let r = 0; r < CONSTANTS.BOARD_ROWS; r++) {
       for (let c = 0; c < CONSTANTS.BOARD_COLS; c++) {
+        if (excludeFormed && formedSet.has(`${c},${r}`)) continue;
         const t = this.board[r][c];
         if (t && t.kind === 'name') counts[t.char] = (counts[t.char] || 0) + 1;
       }
@@ -691,40 +701,42 @@ export class BattleEngine {
     }
 
     const formedIds = new Set(this.formedGenerals.map(f => f.generalId));
-    const handCounts = this._collectHandChars();
+    const handCounts = this._collectHandChars(true);
 
     const charWeights = {};
     const pityChars = new Set();
 
     for (const gen of allowedGenerals) {
+      if (formedIds.has(gen.id)) continue;
+
       const baseW = gen.isMain ? CONSTANTS.MAIN_GLYPH_WEIGHT : CONSTANTS.JUNIOR_GLYPH_WEIGHT;
+      // Count how many distinct positions of gen.glyphs the player already holds (unformed)
+      const tempCounts = { ...handCounts };
+      const missing = [];
+      let have = 0;
       for (const ch of gen.glyphs) {
-        charWeights[ch] = (charWeights[ch] || 0) + baseW;
+        if ((tempCounts[ch] || 0) > 0) {
+          tempCounts[ch]--;
+          have++;
+        } else {
+          missing.push(ch);
+        }
+      }
+      if (missing.length === 0) continue;
+
+      for (const mCh of missing) {
+        charWeights[mCh] = (charWeights[mCh] || 0) + baseW;
       }
 
-      if (!formedIds.has(gen.id)) {
-        // Count how many distinct positions of gen.glyphs the player already holds
-        const tempCounts = { ...handCounts };
-        const missing = [];
-        let have = 0;
-        for (const ch of gen.glyphs) {
-          if ((tempCounts[ch] || 0) > 0) {
-            tempCounts[ch]--;
-            have++;
-          } else {
-            missing.push(ch);
-          }
-        }
-        const halfNeed = Math.ceil(gen.glyphs.length / 2);
-        if (have >= halfNeed && missing.length > 0) {
-          const isThreeLast = gen.glyphs.length === 3 && missing.length === 1;
-          const mult = this.mode === 'story'
-            ? CONSTANTS.STORY_PITY_HALF_MULT
-            : (isThreeLast ? CONSTANTS.PITY_THREE_CHAR_LAST_MULT : CONSTANTS.PITY_HALF_MULT);
-          for (const mCh of missing) {
-            charWeights[mCh] = (charWeights[mCh] || 0) + baseW * (mult - 1);
-            pityChars.add(mCh);
-          }
+      const halfNeed = Math.ceil(gen.glyphs.length / 2);
+      if (have >= halfNeed) {
+        const isThreeLast = gen.glyphs.length === 3 && missing.length === 1;
+        const mult = this.mode === 'story'
+          ? CONSTANTS.STORY_PITY_HALF_MULT
+          : (isThreeLast ? CONSTANTS.PITY_THREE_CHAR_LAST_MULT : CONSTANTS.PITY_HALF_MULT);
+        for (const mCh of missing) {
+          charWeights[mCh] = (charWeights[mCh] || 0) + baseW * (mult - 1);
+          pityChars.add(mCh);
         }
       }
     }
@@ -836,6 +848,68 @@ export class BattleEngine {
     this._emit('sell', { tile, price });
     this.saveProgress();
     return price;
+  }
+
+  // Wave-end Prep outlet: spend food during prep to reroll a bench tile or swap a troop type
+  prepRerollBenchTile(benchIdx) {
+    if (this.phase !== 'prep') return { ok: false, reason: 'phase' };
+    const tile = this.bench[benchIdx];
+    if (!tile) return { ok: false, reason: 'empty' };
+    const cost = this.mode === 'training' ? 0 : CONSTANTS.PREP_REROLL_COST;
+    if (this.food < cost) return { ok: false, reason: 'no_food' };
+    this.food -= cost;
+    const rolled = this._rollNextChar();
+    this.bench[benchIdx] = this._makeTile(
+      rolled.char,
+      rolled.kind,
+      rolled.troopType || null,
+      1,
+      rolled.kind === 'troop'
+    );
+    this._emit('prep_reroll', { benchIdx, cost });
+    this.saveProgress();
+    return { ok: true, tile: this.bench[benchIdx] };
+  }
+
+  prepSwapTroopTile(benchIdx) {
+    if (this.phase !== 'prep') return { ok: false, reason: 'phase' };
+    const tile = this.bench[benchIdx];
+    if (!tile || tile.kind !== 'troop') return { ok: false, reason: 'not_troop' };
+    const cost = this.mode === 'training' ? 0 : CONSTANTS.PREP_REROLL_COST;
+    if (this.food < cost) return { ok: false, reason: 'no_food' };
+    this.food -= cost;
+    const others = TROOP_KEYS.filter(k => k !== tile.troopType);
+    const nextType = this.rng.pick(others);
+    this.bench[benchIdx] = this._makeTile(
+      CONSTANTS.TROOPS[nextType].glyph,
+      'troop',
+      nextType,
+      tile.level || 1,
+      true
+    );
+    this._emit('prep_swap', { benchIdx, cost, troopType: nextType });
+    this.saveProgress();
+    return { ok: true, tile: this.bench[benchIdx] };
+  }
+
+  rerollKits() {
+    if (this.phase !== 'kit' || !this.pendingKitChoices) return false;
+    if (this.kitRerollsUsed >= CONSTANTS.KIT_REROLL_MAX) return false;
+    const cost = this.mode === 'training' ? 0 : CONSTANTS.KIT_REROLL_COST;
+    if (this.food < cost) return false;
+    this.food -= cost;
+    this.kitRerollsUsed++;
+    const available = KITS.filter(k => !(k.id === 'pick' && this.isBenchFull()) && !(this.mode === 'story' && k.id === 'seek'));
+    const pool = [...available];
+    const picks = [];
+    for (let i = 0; i < 3 && pool.length > 0; i++) {
+      const idx = Math.floor(this.rng.next() * pool.length);
+      picks.push(pool.splice(idx, 1)[0].id);
+    }
+    this.pendingKitChoices = picks;
+    this._emit('kit_offer', { choices: picks });
+    this.saveProgress();
+    return true;
   }
 
   // ---------- Tile Placement, Swapping, Merging, Feeding ----------
@@ -1151,16 +1225,26 @@ export class BattleEngine {
 
     const totalWaveDuration = Math.max(1, t);
 
-    // Elite on Wave 5 & 15 (or Endless multiples of 5 except 10)
+    // Elite on Wave 5 & 15 (or Endless multiples of 5 except 10); Campaign Wave 5 spawns named Wave-5 mini-boss
     const isEliteWave = this.mode === 'endless'
       ? (this.wave % 5 === 0 && this.wave % 10 !== 0)
       : (this.wave === 5 || this.wave === 15);
     if (isEliteWave) {
-      let longestIdx = 0;
-      for (let i = 1; i < this.routeDatas.length; i++) {
-        if (this.routeDatas[i].totalLen > this.routeDatas[longestIdx].totalLen) longestIdx = i;
+      if (this.mode === 'campaign' && this.wave === 5 && this.map.wave5BossId) {
+        this.spawnQueue.push({
+          time: totalWaveDuration * 0.45,
+          type: 'midboss',
+          bossId: this.map.wave5BossId,
+          routeIdx: 0,
+          role: 'midboss',
+        });
+      } else {
+        let longestIdx = 0;
+        for (let i = 1; i < this.routeDatas.length; i++) {
+          if (this.routeDatas[i].totalLen > this.routeDatas[longestIdx].totalLen) longestIdx = i;
+        }
+        this.spawnQueue.push({ time: totalWaveDuration * 0.5, type: 'elite', routeIdx: longestIdx, role: 'elite' });
       }
-      this.spawnQueue.push({ time: totalWaveDuration * 0.5, type: 'elite', routeIdx: longestIdx, role: 'elite' });
     }
 
     // Sekigahara Wave 6: 6 Kobayakawa troops (campaign/endless only)
@@ -1261,7 +1345,7 @@ export class BattleEngine {
       speed = bSpec.speed * (this.storyState?.enemySpeedMult || 1);
       leakDmg = entry.type === 'boss' ? 3 : 2;
       immuneKnockback = true;
-      food = entry.type === 'boss' ? 40 : 25;
+      food = entry.type === 'boss' ? 20 : 12;
       exp = entry.type === 'boss' ? CONSTANTS.KILL_EXP.boss : 12;
       this.bossIntroTimer = entry.type === 'boss' ? 1.5 : 1.1;
       this._emit(entry.type === 'boss' ? 'boss_spawn' : 'midboss_spawn', { bossId: entry.bossId, isStory: true });
@@ -1283,7 +1367,7 @@ export class BattleEngine {
       leakDmg = 3;
       immuneKnockback = true;
       immuneStun = !!bSpec.immuneStun;
-      food = 40;
+      food = 20;
       exp = CONSTANTS.KILL_EXP.boss;
       if (bSpec.shieldRatio) {
         shield = Math.round(hp * bSpec.shieldRatio);
@@ -1307,7 +1391,7 @@ export class BattleEngine {
       leakDmg = 2;
       immuneKnockback = true;
       immuneStun = !!mSpec.immuneStun;
-      food = 25;
+      food = 12;
       exp = 12;
       if (mSpec.shieldRatio) {
         shield = Math.round(hp * mSpec.shieldRatio);
@@ -1321,7 +1405,7 @@ export class BattleEngine {
       hp = Math.round(bossHp * ratio);
       speed = CONSTANTS.ENEMIES.elite.speed * diff.speedMult;
       immuneKnockback = true;
-      food = 15;
+      food = 6;
       exp = CONSTANTS.KILL_EXP.guard;
     } else {
       const tpl = CONSTANTS.ENEMIES[entry.type];
@@ -1517,9 +1601,11 @@ export class BattleEngine {
         case 'food_halve':
           ss.foodHalveWaves = ev.waves || 3;
           break;
-        case 'food_delta':
-          this.food += ev.amount || 0;
+        case 'food_delta': {
+          const amt = ev.amount || 0;
+          this.food += amt > 0 ? Math.max(5, Math.round(amt * 0.65)) : amt;
           break;
+        }
         case 'food_prod_buff':
           ss.foodProdMult = 1 + (ev.mult || 0.5);
           break;
@@ -1649,7 +1735,7 @@ export class BattleEngine {
           break;
         case 'cannon_volley_unlock':
           ss.cannonVolley = true;
-          if (ev.foodDelta) this.food += ev.foodDelta;
+          if (ev.foodDelta) this.food += ev.foodDelta > 0 ? Math.max(5, Math.round(ev.foodDelta * 0.65)) : ev.foodDelta;
           break;
         case 'cannon_bow_duel_buff':
           ss.cannonBowDuel = true;
@@ -2005,32 +2091,38 @@ export class BattleEngine {
     if (this.liubeiUltTimer > 0) atkBonus += this.liubeiUltAtkBonus;
 
     // Bonds
-    if (this.hasBond('taoyuan')) atkBonus += 0.20;
-    if (this.hasBond('three_unifiers')) atkBonus += 0.20;
-    if (this.hasBond('young_lords') && !gen.isMain) atkBonus += 0.25;
-    if (this.hasBond('demon_tiger') && gen.id === 'nobunaga') atkBonus += 0.40;
+    if (this.hasBond('taoyuan')) atkBonus += 0.28;
+    if (this.hasBond('three_unifiers')) atkBonus += 0.28;
+    if (this.hasBond('young_lords') && !gen.isMain) atkBonus += 0.32;
+    if (this.hasBond('demon_tiger') && gen.id === 'nobunaga') atkBonus += 0.50;
 
     const baseAtk = troopSpec.atk * CONSTANTS.GENERAL_POWER_BASE_MULT * (gen.power / 100) * Math.pow(CONSTANTS.GENERAL_ATK_PER_LEVEL, lv - 1);
     const atk = baseAtk * (1 + atkBonus);
 
-    // Attack Speed % additives
-    let spdBonus = 0;
-    spdBonus += wStats.spd;
-    spdBonus += 0.15 * this.kits.drumStacks;
-    if (this.liubeiUltTimer > 0) spdBonus += 0.50;
-    if (gen.id === 'zhangfei') spdBonus += Math.min(0.50, 0.05 * (st.zhangfeiStacks || 0));
-    if (gen.id === 'shingen' && shingenEl.wind) spdBonus += 0.30;
-    if (gen.id === 'nobuyuki' && this.tookDamage) spdBonus += 0.30;
-    if (gen.id === 'toyohisa' && this.hp === 1) spdBonus += 1.00;
+    // Attack Speed % additives (solo capped at +60% above base; bonds break past cap)
+    let soloSpdBonus = 0;
+    soloSpdBonus += wStats.spd;
+    soloSpdBonus += 0.15 * this.kits.drumStacks;
+    if (this.liubeiUltTimer > 0) soloSpdBonus += 0.50;
+    if (gen.id === 'zhangfei') soloSpdBonus += Math.min(0.50, 0.05 * (st.zhangfeiStacks || 0));
+    if (gen.id === 'shingen' && shingenEl.wind) soloSpdBonus += 0.30;
+    if (gen.id === 'nobuyuki' && this.tookDamage) soloSpdBonus += 0.30;
+    if (gen.id === 'toyohisa' && this.hp === 1) soloSpdBonus += 1.00;
 
-    if (this.hasBond('tiger_sons') && (gen.id === 'guanping' || gen.id === 'zhangbao')) spdBonus += 0.20;
-    if (this.hasBond('kawanakajima') && (gen.id === 'shingen' || gen.id === 'kenshin')) spdBonus += 0.30;
-    if (this.hasBond('demon_tiger') && gen.id === 'shingen') spdBonus -= 0.15;
-    if (this.hasBond('xin_banner')) spdBonus += 0.15;
+    let bondSpdBonus = 0;
+    if (this.hasBond('taoyuan')) bondSpdBonus += 0.15;
+    if (this.hasBond('three_unifiers')) bondSpdBonus += 0.15;
+    if (this.hasBond('tiger_sons') && (gen.id === 'guanping' || gen.id === 'zhangbao')) bondSpdBonus += 0.28;
+    if (this.hasBond('kawanakajima') && (gen.id === 'shingen' || gen.id === 'kenshin')) bondSpdBonus += 0.40;
+    if (this.hasBond('demon_tiger') && gen.id === 'shingen') bondSpdBonus -= 0.15;
+    if (this.hasBond('xin_banner')) bondSpdBonus += 0.22;
 
-    spdBonus = Math.max(CONSTANTS.MIN_ATTACK_SPEED_MOD, spdBonus);
-    const baseSpd = CONSTANTS.GENERAL_BASE_ATK_SPEED * (1 + CONSTANTS.GENERAL_ATK_SPEED_PER_LV * (lv - 1));
-    const interval = 1 / (baseSpd * (1 + spdBonus));
+    const lvSpd = CONSTANTS.GENERAL_BASE_ATK_SPEED * (1 + CONSTANTS.GENERAL_ATK_SPEED_PER_LV * (lv - 1));
+    const cappedSoloSpd = Math.min(
+      CONSTANTS.GENERAL_BASE_ATK_SPEED * (1 + CONSTANTS.MAX_SINGLE_ATK_SPEED_BONUS),
+      lvSpd * (1 + Math.max(CONSTANTS.MIN_ATTACK_SPEED_MOD, soloSpdBonus))
+    );
+    const interval = 1 / Math.max(0.15, cappedSoloSpd * (1 + bondSpdBonus));
 
     // Range
     let range = gen.range + wStats.range;
@@ -2703,7 +2795,7 @@ export class BattleEngine {
     enemy.countedDead = true;
 
     // Food reward
-    let foodGain = Math.round(enemy.food * (1 + CONSTANTS.KILL_FOOD_WAVE_SCALE * (this.wave - 1)));
+    let foodGain = Math.round(enemy.food * (1 + CONSTANTS.KILL_FOOD_WAVE_SCALE * (Math.min(this.wave, 8) - 1)));
     if (this.map.gimmick === 'wuchao' && !this.gimmick.wuchaoBurnt) {
       foodGain = Math.floor(foodGain / 2);
     }
@@ -2757,6 +2849,17 @@ export class BattleEngine {
       const res = addWeaponToInventory(this.metaSave, { templateId: tpl.id, quality: 'fine', affix: affix.id });
       if (res.weapon) this.droppedWeapons.push(res.weapon);
       this._emit('drop_weapon', { weapon: res.weapon });
+    }
+
+    if (enemy.type === 'boss' || enemy.type === 'midboss') {
+      const bSpec = STORY_BOSSES[enemy.bossId] || BOSSES[enemy.bossId] || MID_BOSSES[enemy.bossId];
+      this._emit('boss_defeat', {
+        bossId: enemy.bossId,
+        isMidBoss: enemy.type === 'midboss',
+        defeatAnim: bSpec?.defeatAnim || (enemy.type === 'boss' ? 'fall' : 'retreat'),
+        x: enemy.x,
+        y: enemy.y,
+      });
     }
 
     this._emit('enemy_die', { x: enemy.x, y: enemy.y, type: enemy.type, color: this.map.enemyColor });
@@ -3496,6 +3599,20 @@ export class BattleEngine {
           }
         }
       }
+    } else if (MID_BOSSES[boss.bossId]?.isWave5) {
+      const mSpec = MID_BOSSES[boss.bossId];
+      boss.skillTimer += dt;
+      const params = { type: 'zoku', count: 2, ratio: 0.15, dist: 1.5, duration: 1.8 };
+      if (!boss.skillWarned && boss.skillTimer >= 6.5) {
+        boss.skillWarned = true;
+        const cells = this._pickTelegraphCells(mSpec.skill, params, boss);
+        this._emit('boss_skill_warn', { bossId: boss.bossId, x: boss.x, y: boss.y, duration: 1.5, cells });
+      }
+      if (boss.skillTimer >= 8.0) {
+        boss.skillTimer -= 8.0;
+        boss.skillWarned = false;
+        this._executeBossSkill({ bossEnemyId: boss.id, skill: mSpec.skill, params });
+      }
     } else if (boss.bossId === 'lubu') {
       if (boss.bossForm >= 3) {
         boss.skillTimer += dt;
@@ -3761,7 +3878,9 @@ export class BattleEngine {
 
   _onWaveClear() {
     // End of wave food & general wave survival counts
-    let waveFood = CONSTANTS.WAVE_END_FOOD_BASE + CONSTANTS.WAVE_END_FOOD_PER_WAVE * this.wave;
+    let waveFood = this.wave <= 6
+      ? CONSTANTS.WAVE_END_FOOD_BASE + CONSTANTS.WAVE_END_FOOD_PER_WAVE * this.wave
+      : (this.wave <= 9 ? 80 : 75);
     if (this.mode === 'story' && this.storyState) {
       waveFood = Math.round(waveFood * (this.storyState.foodProdMult || 1));
       if (this.storyState.foodHalveWaves > 0) {
@@ -3782,7 +3901,7 @@ export class BattleEngine {
     if (this.hasGeneralOnBoard('hideyoshi')) {
       const hyWeapon = getGeneralEquippedWeapon(this.metaSave, 'hideyoshi');
       const hyStats = getWeaponStats(hyWeapon, 'hideyoshi');
-      this.food += 5 + (hyStats.waveFoodBonus || 0);
+      this.food += CONSTANTS.HIDEYOSHI_WAVE_FOOD + (hyStats.waveFoodBonus || 0);
     }
 
     for (const f of this.formedGenerals) {

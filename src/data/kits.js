@@ -1,15 +1,15 @@
 // All 10 Stratagem Kits (Section 2.10) & 23 Achievements (Section 7.6)
 export const KITS = [
-  { id: 'fire', color: 'red' },
-  { id: 'discount', color: 'blue' },
-  { id: 'pick', color: 'green' },
-  { id: 'food', color: 'blue' },
-  { id: 'drum', color: 'red' },
-  { id: 'wall', color: 'green' },
-  { id: 'seek', color: 'green' },
-  { id: 'whetstone', color: 'red' },
-  { id: 'ambush', color: 'blue' },
-  { id: 'gale', color: 'green' },
+  { id: 'fire', color: 'red', rarity: 'rare', icon: 'kit_fire' },
+  { id: 'discount', color: 'blue', rarity: 'epic', icon: 'kit_discount' },
+  { id: 'pick', color: 'green', rarity: 'epic', icon: 'kit_pick' },
+  { id: 'food', color: 'blue', rarity: 'common', icon: 'kit_food' },
+  { id: 'drum', color: 'red', rarity: 'rare', icon: 'kit_drum' },
+  { id: 'wall', color: 'green', rarity: 'epic', icon: 'kit_wall' },
+  { id: 'seek', color: 'green', rarity: 'rare', icon: 'kit_seek' },
+  { id: 'whetstone', color: 'red', rarity: 'common', icon: 'kit_whetstone' },
+  { id: 'ambush', color: 'blue', rarity: 'rare', icon: 'kit_ambush' },
+  { id: 'gale', color: 'green', rarity: 'epic', icon: 'kit_gale' },
 ];
 
 export const ACHIEVEMENTS = [

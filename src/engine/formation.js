@@ -123,9 +123,12 @@ export function resolveFormations(board, activeGroupIds, overlapOverrides = {}) 
   });
 
   const usedCells = new Set();
+  const usedGeneralIds = new Set();
   const formed = [];
   for (const cand of candidates) {
+    if (usedGeneralIds.has(cand.generalId)) continue;
     if (cand.cells.some(([c, r]) => usedCells.has(`${c},${r}`))) continue;
+    usedGeneralIds.add(cand.generalId);
     for (const [c, r] of cand.cells) usedCells.add(`${c},${r}`);
     // Determine if this formed general participates in an overlap conflict
     const conflictAlternatives = new Set([cand.key]);

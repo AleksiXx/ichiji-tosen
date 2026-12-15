@@ -150,6 +150,28 @@ export function renderMapAndGrid(ctx, engine, layout, uiState) {
           ctx.moveTo(x0, y1 - arm); ctx.lineTo(x0, y1); ctx.lineTo(x0 + arm, y1);
           ctx.moveTo(x1 - arm, y1); ctx.lineTo(x1, y1); ctx.lineTo(x1, y1 - arm);
           ctx.stroke();
+
+          // Highlight valid placement cell when a bench tile is tap-selected
+          if (uiState.selectedBenchIdx !== null && uiState.selectedBenchIdx !== undefined) {
+            const selTile = engine.bench[uiState.selectedBenchIdx];
+            if (selTile) {
+              const dst = engine.board[r]?.[c];
+              const formed = engine.getFormedAt(c, r);
+              const isEmptyReclaimed = !dst;
+              const canFeed = formed && selTile.kind === 'name' && GENERAL_MAP[formed.generalId]?.glyphs.includes(selTile.char);
+              const canMerge = dst && !formed && dst.char === selTile.char && dst.level === selTile.level && dst.hasLevel && selTile.hasLevel && dst.level < CONSTANTS.MAX_LEVEL;
+              if (isEmptyReclaimed || canFeed || canMerge) {
+                const gp = 0.55 + 0.45 * Math.sin(time * 6.5);
+                ctx.save();
+                ctx.fillStyle = `rgba(231, 195, 90, ${0.22 * gp})`;
+                ctx.fillRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+                ctx.strokeStyle = `rgba(231, 195, 90, ${0.95 * gp})`;
+                ctx.lineWidth = 2.4;
+                ctx.strokeRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+                ctx.restore();
+              }
+            }
+          }
         } else {
           // Untilled authentic farmland plot (grassy olive-earth, furrows, weeds & pebbles)
           ctx.save();
