@@ -1,6 +1,8 @@
 import { CONSTANTS } from '../data/constants.js';
 import { GENERALS, GENERAL_MAP, GROUP_MAP } from '../data/generals.js';
 import { MAPS, MAP_DATA, BOSSES, MID_BOSSES } from '../data/maps.js';
+import { STORY_CHAPTER_MAP } from '../data/storyChapters.js';
+import { STORY_BOSSES } from '../data/storyBosses.js';
 import { IRON_WEAPONS, FINE_WEAPONS, FINE_AFFIXES, FAMED_MAP } from '../data/weapons.js';
 import { KITS } from '../data/kits.js';
 import { SeededRNG } from './rng.js';
@@ -24,6 +26,7 @@ import {
   unlockAchievement,
   recordCodexGeneral,
   recordCodexBond,
+  recordStoryClear,
   writeSave,
   writeBattleSave,
   clearBattleSave,
@@ -77,11 +80,13 @@ function sampleRoute(routeData, progressDist) {
 }
 
 export class BattleEngine {
-  constructor({ mapId, mode = 'campaign', difficulty = 'normal', trainingWave = 1, metaSave, seed = Date.now(), onEvent = null }) {
+  constructor({ mapId, mode = 'campaign', difficulty = 'normal', trainingWave = 1, chapterId = null, metaSave, seed = Date.now(), onEvent = null }) {
     this.metaSave = metaSave;
-    this.mapId = mapId;
-    this.map = MAP_DATA[mapId];
-    this.mode = mode; // 'campaign' | 'endless' | 'training'
+    this.chapterId = chapterId;
+    this.chapter = (mode === 'story' && chapterId) ? STORY_CHAPTER_MAP[chapterId] : null;
+    this.mapId = this.chapter ? this.chapter.mapId : mapId;
+    this.map = MAP_DATA[this.mapId];
+    this.mode = mode; // 'campaign' | 'endless' | 'training' | 'story'
     this.difficulty = difficulty;
     this.trainingWave = trainingWave;
     this.rng = new SeededRNG(seed);
@@ -89,9 +94,11 @@ export class BattleEngine {
 
     this.routeDatas = this.map.routes.map(buildRouteData);
 
-    this.formationGroups = (metaSave.formation && metaSave.formation.length)
-      ? [...metaSave.formation]
-      : ['liubei', 'guanyu', 'zhangfei', 'nobunaga', 'shingen', 'kenshin'];
+    this.formationGroups = (this.mode === 'story' && this.chapter)
+      ? [...(this.chapter.charPool || []), ...(this.chapter.guests || [])]
+      : ((metaSave.formation && metaSave.formation.length)
+        ? [...metaSave.formation]
+        : ['liubei', 'guanyu', 'zhangfei', 'nobunaga', 'shingen', 'kenshin']);
 
     this.maxHp = CONSTANTS.BASE_MAX_HP;
     this.hp = CONSTANTS.BASE_MAX_HP;
@@ -101,12 +108,14 @@ export class BattleEngine {
       this.food = CONSTANTS.ENDLESS_INITIAL_FOOD;
     } else if (mode === 'training') {
       this.food = 999;
+    } else if (mode === 'story' && this.chapter) {
+      this.food = CONSTANTS.INITIAL_FOOD_BASE + 20 * (this.chapter.chapterNum - 1);
     } else {
       this.food = CONSTANTS.INITIAL_FOOD_BASE + CONSTANTS.INITIAL_FOOD_PER_MAP * this.map.index;
     }
 
     this.wave = mode === 'training' ? trainingWave : 1;
-    this.maxWaves = mode === 'endless' ? 9999 : CONSTANTS.MAX_WAVES;
+    this.maxWaves = mode === 'endless' ? 9999 : (this.chapter ? this.chapter.maxWaves : CONSTANTS.MAX_WAVES);
     this.phase = 'prep'; // 'prep' | 'wave' | 'kit' | 'ended'
     this.prepTimer = mode === 'training' ? 9999 : CONSTANTS.PREP_FIRST_WAVE;
     this.battleTime = 0;
@@ -188,6 +197,12 @@ export class BattleEngine {
     this.ieyasuUsedThisWave = false;
     this.shingenMountainUsed = false;
 
+    // Story mode state
+    this.storyState = this._initStoryState();
+    if (this.chapter?.mechanics?.fences) {
+      this.gimmick.fencesRemaining = this.chapter.mechanics.fences;
+    }
+
     // Pre-rolled next recruit char (for Zhuge Liang preview)
     this.nextPreviewChar = null;
     this.nextPreviewChar = this._rollNextChar();
@@ -201,7 +216,113 @@ export class BattleEngine {
     this.caocaoHuarongUsed = false;
 
     // Auto-check initial board state
+    if (this.chapter?.mechanics?.startGeneral) {
+      this._placeStartStoryGeneral(this.chapter.mechanics.startGeneral);
+    }
     this.refreshFormations(false);
+  }
+
+  _initStoryState() {
+    if (this.mode !== 'story' || !this.chapter) return null;
+    const ch = this.chapter;
+    const endPos = this.routeDatas[0] ? sampleRoute(this.routeDatas[0], this.routeDatas[0].totalLen) : { x: 3, y: 5 };
+    const gateMaxHp = ch.mechanics?.siegeGate ? Math.round(1200 * (1 + 0.1 * (ch.chapterNum - 1))) : 0;
+    return {
+      activePool: [...(ch.charPool || []), ...(ch.guests || [])],
+      removedGenerals: [],
+      giftedGenerals: [],
+      noNameStreak: 0,
+      tempTile: null,
+      siegeGate: {
+        active: !!ch.mechanics?.siegeGate,
+        hp: gateMaxHp,
+        maxHp: gateMaxHp,
+        x: endPos.x,
+        y: endPos.y,
+        vulnerable: false,
+        destroyed: false,
+        gourdFlank: false,
+      },
+      convoy: {
+        active: !!ch.mechanics?.escortConvoy,
+        routeIdx: 0,
+        dist: this.routeDatas[0] ? Math.min(10, this.routeDatas[0].totalLen * 0.35) : 0,
+        hp: CONSTANTS.BASE_MAX_HP,
+        maxHp: CONSTANTS.BASE_MAX_HP,
+        x: this.routeDatas[0] ? sampleRoute(this.routeDatas[0], Math.min(10, this.routeDatas[0].totalLen * 0.35)).x : 0.5,
+        y: this.routeDatas[0] ? sampleRoute(this.routeDatas[0], Math.min(10, this.routeDatas[0].totalLen * 0.35)).y : 0.5,
+        invulnTimer: 0,
+        arrived: false,
+      },
+      sevenStarLamp: {
+        active: !!ch.mechanics?.sevenStarLamp,
+        litCount: 0,
+        weiyanPrompted: false,
+        weiyanBlocked: false,
+      },
+      escapePath: {
+        active: !!ch.mechanics?.honnojiEscape,
+        segments: 0,
+      },
+      specialAction: null,
+      nightDarkness: false,
+      highlandCells: (ch.mechanics?.highlandCells || []).map(([c, r]) => `${c},${r}`),
+      hillCells: [],
+      hillWaterCut: false,
+      ironcladCells: [],
+      lureCharge: 0,
+      eastWindActive: false,
+      rainExtinguish: false,
+      globalAtkMod: 0,
+      globalAtkTimer: 0,
+      globalAtkSpdMod: 0,
+      globalAtkSpdTimer: 0,
+      generalAtkBonus: {},
+      generalAtkSpdBonus: {},
+      generalUltHalf: {},
+      foodProdMult: 1,
+      enemyHpMult: 1,
+      enemySpeedMult: 1,
+      enemyCountMult: 1,
+      foodHalveWaves: 0,
+      doubleTopSpawn: false,
+      cannonVolley: !!ch.mechanics?.cannonVolley,
+      cannonBowDuel: false,
+      narrowPassSpearBonus: 0,
+      stopEnemyHeal: false,
+      campFireActive: false,
+      campFireTimer: 0,
+      floodBackActive: false,
+      floodBackTimer: 0,
+      arrowRainActive: false,
+      arrowRainTimer: 0,
+      fireArrowActive: !!ch.mechanics?.fireArrowInterval,
+      fireArrowTimer: 0,
+      templeFireActive: false,
+      templeFireTimer: 0,
+      toshiieKills: 0,
+      toshiiePardoned: !ch.mechanics?.toshiieProbationKills,
+      pangtongReboundWave: 0,
+      huangzhongExpireWave: 0,
+      triggeredDialogues: [],
+      telegraphs: [],
+      bossPauseTimer: 0,
+      storyQuotes: [],
+    };
+  }
+
+  _placeStartStoryGeneral(spec) {
+    const gen = GENERAL_MAP[spec.generalId];
+    if (!gen) return;
+    const cells = [...this.reclaimedCells].map(k => k.split(',').map(Number));
+    for (const [c, r] of cells) {
+      const right = `${c + 1},${r}`;
+      if (this.reclaimedCells.has(right) && !this.board[r][c] && !this.board[r][c + 1]) {
+        this.board[r][c] = this._makeTile(gen.glyphs[0], 'name', null, spec.level || 2, true);
+        this.board[r][c + 1] = this._makeTile(gen.glyphs[1], 'name', null, spec.level || 2, true);
+        return;
+      }
+    }
   }
 
   _initReclaimedCells() {
@@ -373,6 +494,7 @@ export class BattleEngine {
       version: 1,
       mapId: this.mapId,
       mode: this.mode,
+      chapterId: this.chapterId,
       difficulty: this.difficulty,
       trainingWave: this.trainingWave,
       rngState: this.rng.getState(),
@@ -424,6 +546,7 @@ export class BattleEngine {
       droppedWeapons: this.droppedWeapons,
       result: this.result,
       caocaoHuarongUsed: this.caocaoHuarongUsed,
+      storyState: this.storyState,
     };
   }
 
@@ -431,6 +554,7 @@ export class BattleEngine {
     const engine = new BattleEngine({
       mapId: snap.mapId,
       mode: snap.mode || 'campaign',
+      chapterId: snap.chapterId || null,
       difficulty: snap.difficulty || 'normal',
       trainingWave: snap.trainingWave || 1,
       metaSave,
@@ -495,6 +619,9 @@ export class BattleEngine {
     engine.droppedWeapons = snap.droppedWeapons || [];
     engine.result = snap.result || null;
     engine.caocaoHuarongUsed = !!snap.caocaoHuarongUsed;
+    if (snap.storyState) {
+      engine.storyState = { ...engine._initStoryState(), ...snap.storyState };
+    }
 
     engine.refreshFormations(false, snap.activeBondIds || []);
     return engine;
@@ -547,11 +674,19 @@ export class BattleEngine {
 
   _getNamePoolAndPity() {
     const allowedGenerals = [];
-    for (const gid of this.formationGroups) {
-      const grp = GROUP_MAP[gid];
-      if (grp) {
-        allowedGenerals.push(GENERAL_MAP[grp.mainId]);
-        allowedGenerals.push(GENERAL_MAP[grp.juniorId]);
+    if (this.mode === 'story' && this.storyState) {
+      const removed = new Set(this.storyState.removedGenerals || []);
+      for (const gid of this.storyState.activePool) {
+        if (removed.has(gid)) continue;
+        if (GENERAL_MAP[gid]) allowedGenerals.push(GENERAL_MAP[gid]);
+      }
+    } else {
+      for (const gid of this.formationGroups) {
+        const grp = GROUP_MAP[gid];
+        if (grp) {
+          allowedGenerals.push(GENERAL_MAP[grp.mainId]);
+          allowedGenerals.push(GENERAL_MAP[grp.juniorId]);
+        }
       }
     }
 
@@ -583,7 +718,9 @@ export class BattleEngine {
         const halfNeed = Math.ceil(gen.glyphs.length / 2);
         if (have >= halfNeed && missing.length > 0) {
           const isThreeLast = gen.glyphs.length === 3 && missing.length === 1;
-          const mult = isThreeLast ? CONSTANTS.PITY_THREE_CHAR_LAST_MULT : CONSTANTS.PITY_HALF_MULT;
+          const mult = this.mode === 'story'
+            ? CONSTANTS.STORY_PITY_HALF_MULT
+            : (isThreeLast ? CONSTANTS.PITY_THREE_CHAR_LAST_MULT : CONSTANTS.PITY_HALF_MULT);
           for (const mCh of missing) {
             charWeights[mCh] = (charWeights[mCh] || 0) + baseW * (mult - 1);
             pityChars.add(mCh);
@@ -602,6 +739,22 @@ export class BattleEngine {
     if (this.kits.seekCharges > 0 && pityChars.size > 0) {
       const list = Array.from(pityChars);
       const ch = this.rng.pick(list);
+      return { char: ch, kind: 'name' };
+    }
+
+    if (this.mode === 'story' && this.storyState) {
+      if (nameChars.length > 0 && this.storyState.noNameStreak >= CONSTANTS.STORY_PITY_NO_NAME_STREAK) {
+        this.storyState.noNameStreak = 0;
+        const ch = this.rng.weightedPick(nameChars, c => charWeights[c] || 1);
+        return { char: ch, kind: 'name' };
+      }
+      if (this.rng.next() < 0.60 || nameChars.length === 0) {
+        const troopType = this.rng.pick(TROOP_KEYS);
+        this.storyState.noNameStreak++;
+        return { char: CONSTANTS.TROOPS[troopType].glyph, kind: 'troop', troopType };
+      }
+      this.storyState.noNameStreak = 0;
+      const ch = this.rng.weightedPick(nameChars, c => charWeights[c] || 1);
       return { char: ch, kind: 'name' };
     }
 
@@ -645,6 +798,20 @@ export class BattleEngine {
     return { ok: true, tile, benchIdx: emptyIdx };
   }
 
+  giveStoryTile(char, kind = 'name', troopType = null) {
+    const tile = this._makeTile(char, kind, troopType, 1, kind === 'troop');
+    const emptyIdx = this.bench.findIndex(s => s === null);
+    if (emptyIdx >= 0) {
+      this.bench[emptyIdx] = tile;
+      this._emit('story_gift_tile', { tile, slot: 'bench', index: emptyIdx });
+    } else if (this.storyState) {
+      this.storyState.tempTile = tile;
+      this._emit('story_gift_tile', { tile, slot: 'temp' });
+    }
+    this.saveProgress();
+    return tile;
+  }
+
   sellTile(source) {
     let tile = null;
     if (source.type === 'bench') {
@@ -683,7 +850,9 @@ export class BattleEngine {
       if (source.type === 'board' && source.col === target.col && source.row === target.row) return { ok: false };
     }
 
-    const srcTile = source.type === 'bench' ? this.bench[source.index] : this.board[source.row]?.[source.col];
+    const srcTile = source.type === 'temp'
+      ? this.storyState?.tempTile
+      : (source.type === 'bench' ? this.bench[source.index] : this.board[source.row]?.[source.col]);
     if (!srcTile) return { ok: false };
 
     if (target.type === 'board' && !this.canPlaceAt(target.col, target.row)) {
@@ -694,7 +863,8 @@ export class BattleEngine {
 
     // Case 1: Empty target -> move
     if (!dstTile) {
-      if (source.type === 'bench') this.bench[source.index] = null;
+      if (source.type === 'temp') this.storyState.tempTile = null;
+      else if (source.type === 'bench') this.bench[source.index] = null;
       else this.board[source.row][source.col] = null;
 
       if (target.type === 'bench') this.bench[target.index] = srcTile;
@@ -904,12 +1074,14 @@ export class BattleEngine {
   // ---------- Nagashino Fences ----------
 
   placeFence(col, row) {
-    if (this.map.gimmick !== 'fence' || this.gimmick.fencesRemaining <= 0) return false;
+    const canFence = this.map.gimmick === 'fence' || !!this.chapter?.mechanics?.fences;
+    if (!canFence || this.gimmick.fencesRemaining <= 0) return false;
     const cellChar = this.map.grid[row]?.[col];
     if (cellChar !== '#') return false;
     if (this.gimmick.fences.some(f => f.c === col && f.r === row)) return false;
 
-    const maxHp = 10 + 1.2 * this.wave;
+    let maxHp = 10 + 1.2 * this.wave;
+    if (this.hasGeneralOnBoard('nagahide')) maxHp = Math.round(maxHp * 1.5);
     this.gimmick.fences.push({ c: col, r: row, hp: maxHp, maxHp });
     this.gimmick.fencesRemaining--;
     this._emit('place_fence', { col, row });
@@ -940,17 +1112,23 @@ export class BattleEngine {
 
     // Build spawn queue
     this.spawnQueue = [];
-    const count = this.mode === 'endless'
+    let count = this.mode === 'endless'
       ? Math.min(CONSTANTS.ENDLESS_COUNT_CAP, Math.round(CONSTANTS.ENDLESS_COUNT_BASE + 1.5 * this.wave))
       : Math.round(CONSTANTS.WAVE_COUNT_BASE + CONSTANTS.WAVE_COUNT_PER_WAVE * this.wave);
+    if (this.mode === 'story' && this.storyState) {
+      count = Math.max(3, Math.round(count * (this.storyState.enemyCountMult || 1)));
+    }
 
     let t = 0;
-    const allowed = this.map.allowedEnemies;
+    const allowed = (this.mode === 'story' && this.chapter?.allowedEnemies?.length)
+      ? this.chapter.allowedEnemies
+      : this.map.allowedEnemies;
     const weights = {
       zoku: 6,
       shield: Math.min(3, 0.5 * this.wave),
       cav: Math.min(3, 0.45 * this.wave),
       ninja: Math.min(3, 0.45 * this.wave),
+      crossbow: Math.min(3, 0.45 * this.wave),
     };
 
     for (let i = 0; i < count; i++) {
@@ -960,6 +1138,9 @@ export class BattleEngine {
       }
       const routeIdx = i % this.routeDatas.length;
       this.spawnQueue.push({ time: t, type, routeIdx, role: 'normal' });
+      if (this.mode === 'story' && this.storyState?.doubleTopSpawn && routeIdx === 0) {
+        this.spawnQueue.push({ time: t + 0.35, type, routeIdx: 0, role: 'normal' });
+      }
       t += CONSTANTS.SPAWN_BASE_INTERVAL * this.rng.range(CONSTANTS.SPAWN_JITTER_MIN, CONSTANTS.SPAWN_JITTER_MAX);
     }
 
@@ -977,8 +1158,8 @@ export class BattleEngine {
       this.spawnQueue.push({ time: totalWaveDuration * 0.5, type: 'elite', routeIdx: longestIdx, role: 'elite' });
     }
 
-    // Sekigahara Wave 6: 6 Kobayakawa troops
-    if (this.map.gimmick === 'mist' && this.wave === 6) {
+    // Sekigahara Wave 6: 6 Kobayakawa troops (campaign/endless only)
+    if (this.mode !== 'story' && this.map.gimmick === 'mist' && this.wave === 6) {
       for (let k = 0; k < 6; k++) {
         this.spawnQueue.push({
           time: totalWaveDuration * 0.35 + k * 0.55,
@@ -989,37 +1170,49 @@ export class BattleEngine {
       }
     }
 
-    // Wave 10: Historical Mid-Boss (Campaign)
-    if (this.mode !== 'endless' && this.wave === CONSTANTS.MID_BOSS_WAVE && this.map.midBossId) {
-      this.spawnQueue.push({
-        time: totalWaveDuration * 0.45,
-        type: 'midboss',
-        bossId: this.map.midBossId,
-        routeIdx: 0,
-        role: 'midboss',
-      });
-    }
+    // Wave 10 & 20: Campaign / Endless Bosses
+    if (this.mode !== 'story') {
+      if (this.mode !== 'endless' && this.wave === CONSTANTS.MID_BOSS_WAVE && this.map.midBossId) {
+        this.spawnQueue.push({
+          time: totalWaveDuration * 0.45,
+          type: 'midboss',
+          bossId: this.map.midBossId,
+          routeIdx: 0,
+          role: 'midboss',
+        });
+      }
 
-    // Wave 20: Grand Boss (or Endless multiples of 10)
-    const isBossWave = this.mode === 'endless' ? (this.wave % 10 === 0) : (this.wave === CONSTANTS.GRAND_BOSS_WAVE);
-    if (isBossWave) {
-      let bossId = this.map.bossId;
-      if (this.mode === 'endless') {
-        const cycle = Math.floor((this.wave / 10) - 1) % MAPS.length;
-        bossId = MAPS[cycle].bossId;
-      }
-      const bossTime = totalWaveDuration * 0.45;
-      this.spawnQueue.push({ time: bossTime, type: 'boss', bossId, routeIdx: 0, role: 'boss' });
+      const isBossWave = this.mode === 'endless' ? (this.wave % 10 === 0) : (this.wave === CONSTANTS.GRAND_BOSS_WAVE);
+      if (isBossWave) {
+        let bossId = this.map.bossId;
+        if (this.mode === 'endless') {
+          const cycle = Math.floor((this.wave / 10) - 1) % MAPS.length;
+          bossId = MAPS[cycle].bossId;
+        }
+        const bossTime = totalWaveDuration * 0.45;
+        this.spawnQueue.push({ time: bossTime, type: 'boss', bossId, routeIdx: 0, role: 'boss' });
 
-      if (bossId === 'yuanshao') {
-        this.spawnQueue.push({ time: bossTime + 0.1, type: 'elite', routeIdx: 0, role: 'guard', guardId: 'yanliang' });
-        this.spawnQueue.push({ time: bossTime + 0.1, type: 'elite', routeIdx: Math.min(1, this.routeDatas.length - 1), role: 'guard', guardId: 'wenchou' });
-      } else if (bossId === 'mitsunari') {
-        this.spawnQueue.push({ time: bossTime + 0.1, type: 'elite', routeIdx: Math.min(1, this.routeDatas.length - 1), role: 'guard', guardId: 'sakon' });
+        if (bossId === 'yuanshao') {
+          this.spawnQueue.push({ time: bossTime + 0.1, type: 'elite', routeIdx: 0, role: 'guard', guardId: 'yanliang' });
+          this.spawnQueue.push({ time: bossTime + 0.1, type: 'elite', routeIdx: Math.min(1, this.routeDatas.length - 1), role: 'guard', guardId: 'wenchou' });
+        } else if (bossId === 'mitsunari') {
+          this.spawnQueue.push({ time: bossTime + 0.1, type: 'elite', routeIdx: Math.min(1, this.routeDatas.length - 1), role: 'guard', guardId: 'sakon' });
+        }
+        if (this.mode === 'endless') {
+          this.spawnQueue.push({ time: bossTime + 0.5, type: 'elite', routeIdx: 0, role: 'elite' });
+        }
       }
-      if (this.mode === 'endless') {
-        this.spawnQueue.push({ time: bossTime + 0.5, type: 'elite', routeIdx: 0, role: 'elite' });
+    } else if (this.storyState && this.chapter) {
+      if (this.storyState.siegeGate.active) {
+        this.storyState.siegeGate.vulnerable = (this.wave % 5 === 0 || this.wave >= this.maxWaves);
       }
+      if (this.storyState.sevenStarLamp.active && this.wave >= 21 && this.wave <= 27) {
+        this.storyState.sevenStarLamp.litCount = Math.min(7, this.wave - 20);
+      }
+      if (this.storyState.escapePath.active && this.wave >= 21 && this.wave <= 28) {
+        this.storyState.escapePath.segments = Math.min(8, this.wave - 20);
+      }
+      this._processStoryWaveEvents(totalWaveDuration);
     }
 
     this.spawnQueue.sort((a, b) => a.time - b.time);
@@ -1028,9 +1221,13 @@ export class BattleEngine {
 
   _spawnEnemy(entry) {
     const diff = CONSTANTS.DIFFICULTY[this.difficulty] || CONSTANTS.DIFFICULTY.normal;
-    const waveScale = Math.pow(CONSTANTS.WAVE_HP_GROWTH || 1.14, this.wave - 1);
+    const waveScale = this.mode === 'story'
+      ? Math.pow(CONSTANTS.STORY_WAVE_HP_GROWTH, this.wave - 1)
+      : Math.pow(CONSTANTS.WAVE_HP_GROWTH || 1.14, this.wave - 1);
     const waveSpeedScale = 1 + Math.min(this.mode === 'endless' ? 0.60 : 0.35, (CONSTANTS.WAVE_SPEED_GROWTH || 0.015) * (this.wave - 1));
-    const mapScale = 1 + 0.25 * this.map.index;
+    const mapScale = (this.mode === 'story' && this.chapter)
+      ? (1 + CONSTANTS.STORY_CHAPTER_HP_INC * (this.chapter.chapterNum - 1)) * (this.storyState?.enemyHpMult || 1)
+      : 1 + 0.25 * this.map.index;
 
     let hp = 100;
     let speed = 1.0;
@@ -1046,8 +1243,24 @@ export class BattleEngine {
     let maxShield = 0;
     let bossForm = 0;
     let dmgRed = 0;
+    let isStoryBoss = false;
 
-    if (entry.type === 'boss') {
+    if (this.mode === 'story' && (entry.type === 'boss' || entry.type === 'midboss') && STORY_BOSSES[entry.bossId]) {
+      const bSpec = STORY_BOSSES[entry.bossId];
+      isStoryBoss = true;
+      const baseZokuHp = CONSTANTS.ENEMIES.zoku.hp * waveScale * mapScale;
+      const mult = entry.type === 'midboss'
+        ? CONSTANTS.STORY_MIDBOSS_MULT
+        : (bSpec.hpMult >= 60 ? CONSTANTS.STORY_FINAL_BOSS_MULT : CONSTANTS.STORY_BOSS_MULT);
+      hp = Math.round(baseZokuHp * mult);
+      speed = bSpec.speed * (this.storyState?.enemySpeedMult || 1);
+      leakDmg = entry.type === 'boss' ? 3 : 2;
+      immuneKnockback = true;
+      food = entry.type === 'boss' ? 40 : 25;
+      exp = entry.type === 'boss' ? CONSTANTS.KILL_EXP.boss : 12;
+      this.bossIntroTimer = entry.type === 'boss' ? 1.5 : 1.1;
+      this._emit(entry.type === 'boss' ? 'boss_spawn' : 'midboss_spawn', { bossId: entry.bossId, isStory: true });
+    } else if (entry.type === 'boss') {
       const bSpec = BOSSES[entry.bossId];
       const bMap = MAP_DATA[bSpec.mapId];
       let baseHp = bSpec.hp;
@@ -1153,6 +1366,9 @@ export class BattleEngine {
       exp,
       bossForm,
       dmgRed,
+      isStoryBoss,
+      bossPhaseIdx: 0,
+      crossbowCd: 0,
       burnTimer: 0,
       burnDps: 0,
       stunTimer: 0,
@@ -1192,6 +1408,10 @@ export class BattleEngine {
       this.bossIntroTimer = Math.max(0, this.bossIntroTimer - dt);
       return;
     }
+    if (this.storyState?.bossPauseTimer > 0) {
+      this.storyState.bossPauseTimer = Math.max(0, this.storyState.bossPauseTimer - dt);
+      return;
+    }
     if (this.freezeTimer > 0) {
       this.freezeTimer = Math.max(0, this.freezeTimer - dt);
       // Only update visual projectiles during Huang Zhong freeze
@@ -1224,8 +1444,11 @@ export class BattleEngine {
       this.kits.nextWaveFire = false;
     }
 
-    // 2. Map gimmicks
+    // 2. Map gimmicks & Story mode
     this._updateGimmicks(dt);
+    if (this.mode === 'story' && this.storyState) {
+      this._updateStoryMode(dt);
+    }
 
     // 3. Timers (buffs, delayed skills, fire zones, walls)
     if (this.liubeiUltTimer > 0) {
@@ -1248,9 +1471,389 @@ export class BattleEngine {
     // 6. Enemies & Bosses
     this._updateEnemies(dt);
 
-    // 7. Check wave clear
+    // Check wave clear
     if (this.phase === 'wave' && this.spawnQueue.length === 0 && this.enemies.length === 0 && this.pendingActions.length === 0) {
       this._onWaveClear();
+    }
+  }
+
+  _processStoryWaveEvents(totalWaveDuration) {
+    const ss = this.storyState;
+    if (!ss || !this.chapter?.waveEvents) return;
+    const events = this.chapter.waveEvents.filter(e => e.wave === this.wave);
+    for (const ev of events) {
+      if (ev.dialogueKey && !ss.triggeredDialogues.includes(ev.dialogueKey)) {
+        ss.triggeredDialogues.push(ev.dialogueKey);
+        this._emit('story_dialogue', { chapterId: this.chapterId, key: ev.dialogueKey, midWave: true });
+      }
+      switch (ev.type) {
+        case 'taoyuan_gift': {
+          const pool = ['liubei', 'guanyu', 'zhangfei'];
+          const formedSet = new Set(this.formedGenerals.map(f => f.generalId));
+          const missingGen = pool.find(id => !formedSet.has(id)) || 'liubei';
+          for (const ch of GENERAL_MAP[missingGen].glyphs) this.giveStoryTile(ch, 'name');
+          break;
+        }
+        case 'gift_general': {
+          const gen = GENERAL_MAP[ev.generalId];
+          if (gen && !ss.giftedGenerals.includes(ev.generalId)) {
+            ss.giftedGenerals.push(ev.generalId);
+            if (!ss.activePool.includes(ev.generalId)) ss.activePool.push(ev.generalId);
+            for (const ch of gen.glyphs) this.giveStoryTile(ch, 'name');
+          }
+          break;
+        }
+        case 'spawn_midboss':
+          this.spawnQueue.push({ time: totalWaveDuration * 0.45, type: 'midboss', bossId: ev.bossId, routeIdx: 0, role: 'midboss' });
+          break;
+        case 'spawn_boss':
+          this.spawnQueue.push({ time: totalWaveDuration * 0.45, type: 'boss', bossId: ev.bossId, routeIdx: 0, role: 'boss' });
+          break;
+        case 'food_halve':
+          ss.foodHalveWaves = ev.waves || 3;
+          break;
+        case 'food_delta':
+          this.food += ev.amount || 0;
+          break;
+        case 'food_prod_buff':
+          ss.foodProdMult = 1 + (ev.mult || 0.5);
+          break;
+        case 'stun_all':
+          for (let r = 0; r < CONSTANTS.BOARD_ROWS; r++) {
+            for (let c = 0; c < CONSTANTS.BOARD_COLS; c++) {
+              if (this.board[r][c]) this.gimmick.fogCells.push({ c, r, remaining: ev.duration || 2, isLightning: true });
+            }
+          }
+          break;
+        case 'stun_low_troops':
+          for (let r = 0; r < CONSTANTS.BOARD_ROWS; r++) {
+            for (let c = 0; c < CONSTANTS.BOARD_COLS; c++) {
+              const t = this.board[r][c];
+              if (t && t.kind === 'troop' && t.level <= 2) {
+                this.gimmick.fogCells.push({ c, r, remaining: ev.duration || 3, isLightning: true });
+              }
+            }
+          }
+          break;
+        case 'stun_enemies':
+          for (const e of this.enemies) this._applyStun(e, ev.duration || 3);
+          this.pendingActions.push({ timer: 1.5, fn: () => { for (const e of this.enemies) this._applyStun(e, ev.duration || 3); } });
+          break;
+        case 'double_top_spawn':
+          ss.doubleTopSpawn = true;
+          break;
+        case 'buff_general_ult_half':
+          ss.generalUltHalf[ev.generalId] = true;
+          break;
+        case 'buff_general':
+          if (ev.atkBuff) ss.generalAtkBonus[ev.generalId] = (ss.generalAtkBonus[ev.generalId] || 0) + ev.atkBuff;
+          if (ev.atkSpeedBuff) ss.generalAtkSpdBonus[ev.generalId] = (ss.generalAtkSpdBonus[ev.generalId] || 0) + ev.atkSpeedBuff;
+          break;
+        case 'all_atk_buff':
+          ss.globalAtkMod += ev.amount || 0.2;
+          break;
+        case 'all_atkspd_buff':
+          ss.globalAtkSpdMod += ev.amount || 0.3;
+          ss.globalAtkSpdTimer = ev.duration || 15;
+          break;
+        case 'unlock_action':
+          ss.specialAction = { id: ev.actionId, label: ev.label, cost: ev.cost || 0, used: false };
+          this._emit('story_action_ready', ss.specialAction);
+          break;
+        case 'east_wind':
+          ss.eastWindActive = true;
+          for (const e of this.enemies) this._applyBurn(e, e.maxHp * 0.06, 6);
+          break;
+        case 'burn_all_enemies':
+          if (!ss.rainExtinguish) {
+            for (const e of this.enemies) this._applyBurn(e, e.maxHp * 0.08, 6);
+          }
+          break;
+        case 'rain_extinguish':
+          ss.rainExtinguish = true;
+          for (const e of this.enemies) { e.burnTimer = 0; e.burnDps = 0; }
+          break;
+        case 'arrow_rain':
+          ss.arrowRainActive = true;
+          break;
+        case 'remove_general_from_pool':
+          if (ev.generalId && !ss.removedGenerals.includes(ev.generalId)) {
+            ss.removedGenerals.push(ev.generalId);
+          }
+          if (ev.debuffAtk) {
+            ss.globalAtkMod += ev.debuffAtk;
+            ss.pangtongReboundWave = this.wave + (ev.debuffWaves || 2);
+          }
+          break;
+        case 'night_darkness':
+          ss.nightDarkness = true;
+          ss.specialAction = {
+            id: 'light_torch',
+            label: { zh: `点亮火把(${ev.torchCost || 20}糧)`, ja: `松明点灯(${ev.torchCost || 20}糧)` },
+            cost: ev.torchCost || 20,
+            torchAtkSpdBuff: ev.torchAtkSpdBuff || 0,
+            used: false,
+          };
+          this._emit('story_action_ready', ss.specialAction);
+          break;
+        case 'unlock_hill_cells':
+          for (const [c, r] of (this.chapter.mechanics?.hillCells || [])) {
+            this.reclaimedCells.add(`${c},${r}`);
+            ss.hillCells.push(`${c},${r}`);
+          }
+          break;
+        case 'hill_water_cut':
+          ss.hillWaterCut = true;
+          if (ev.midBossId) {
+            this.spawnQueue.push({ time: totalWaveDuration * 0.45, type: 'midboss', bossId: ev.midBossId, routeIdx: 0, role: 'midboss' });
+          }
+          break;
+        case 'morale_collapse': {
+          const lowTroops = [];
+          for (let r = 0; r < CONSTANTS.BOARD_ROWS; r++) {
+            for (let c = 0; c < CONSTANTS.BOARD_COLS; c++) {
+              const t = this.board[r][c];
+              if (t && t.kind === 'troop' && t.level <= 2) lowTroops.push({ c, r });
+            }
+          }
+          if (lowTroops.length > 0) {
+            const p = this.rng.pick(lowTroops);
+            this.board[p.r][p.c] = null;
+            this.refreshFormations(true);
+          }
+          break;
+        }
+        case 'huangzhong_last_stand':
+          ss.generalAtkBonus.huangzhong = (ss.generalAtkBonus.huangzhong || 0) + 0.5;
+          ss.huangzhongExpireWave = ev.endWave || 12;
+          break;
+        case 'enable_camp_fire':
+          ss.campFireActive = true;
+          break;
+        case 'enable_flood_back':
+          ss.floodBackActive = true;
+          break;
+        case 'enable_temple_fire':
+          ss.templeFireActive = true;
+          break;
+        case 'weiyan_lamp_check':
+          if (this.hp >= this.maxHp) {
+            ss.specialAction = { id: 'guard_lamp', label: { zh: '护灯(拦魏延)', ja: '七星灯守護' }, cost: 0, used: false };
+            this._emit('story_action_ready', ss.specialAction);
+          }
+          break;
+        case 'cannon_volley_unlock':
+          ss.cannonVolley = true;
+          if (ev.foodDelta) this.food += ev.foodDelta;
+          break;
+        case 'cannon_bow_duel_buff':
+          ss.cannonBowDuel = true;
+          break;
+        case 'mud_rain':
+          ss.globalAtkSpdMod += ev.atkSpdPenalty || -0.1;
+          break;
+        case 'enemy_count_up':
+          ss.enemyCountMult += ev.mult || 0.2;
+          break;
+        case 'enemy_hp_debuff':
+          ss.enemyHpMult = Math.max(0.5, ss.enemyHpMult - (ev.amount || 0.15));
+          break;
+        case 'enemy_hp_buff':
+          ss.enemyHpMult += ev.amount || 0.1;
+          break;
+        case 'enemy_speed_buff':
+          ss.enemySpeedMult += ev.mult || 0.25;
+          break;
+        case 'gourd_flank':
+          if (ss.siegeGate.active) ss.siegeGate.gourdFlank = true;
+          break;
+        case 'azai_betrayal':
+          ss.doubleTopSpawn = true;
+          break;
+        case 'nobunaga_retreat_rearguard':
+          ss.removedGenerals.push('nobunaga');
+          ss.generalAtkBonus.hideyoshi = (ss.generalAtkBonus.hideyoshi || 0) + 0.5;
+          break;
+        case 'ieyasu_flank':
+          ss.enemyHpMult = Math.max(0.6, ss.enemyHpMult - 0.2);
+          break;
+        case 'stop_enemy_heal':
+          ss.stopEnemyHeal = true;
+          break;
+        case 'ironclad_cells':
+          ss.ironcladCells = (ev.cells || []).map(([c, r]) => `${c},${r}`);
+          break;
+        case 'narrow_pass_spear_buff':
+          ss.narrowPassSpearBonus = ev.bonus || 0.5;
+          break;
+        case 'clear_one_lane':
+          for (const e of this.enemies) {
+            if (e.routeIdx === 0 && e.type !== 'boss' && e.type !== 'midboss') e.hp = 0;
+          }
+          break;
+        case 'okehazama_storm':
+          ss.generalAtkBonus.nobunaga = (ss.generalAtkBonus.nobunaga || 0) + 0.4;
+          for (const e of this.enemies) { e.dodge = 0; }
+          break;
+        case 'toshiie_pardon':
+          ss.toshiiePardoned = true;
+          break;
+        case 'ranmaru_last_stand':
+          ss.generalAtkBonus.ranmaru = (ss.generalAtkBonus.ranmaru || 0) + 0.5;
+          break;
+      }
+    }
+  }
+
+  triggerStoryAction() {
+    const ss = this.storyState;
+    if (!ss || !ss.specialAction || ss.specialAction.used) return false;
+    const act = ss.specialAction;
+    if (act.cost > 0 && this.food < act.cost) return false;
+    if (act.cost > 0) this.food -= act.cost;
+    act.used = true;
+
+    if (act.id === 'lure_fire') {
+      const mult = Math.max(0.4, (ss.lureCharge || 5) / 10);
+      for (const e of [...this.enemies]) {
+        if (!e.defected && e.hp > 0) {
+          this._applyBurn(e, e.maxHp * 0.12 * mult, 6);
+          this._applyDamage(e, e.maxHp * 0.25 * mult, { isUlt: true });
+        }
+      }
+    } else if (act.id === 'empty_camp') {
+      for (const e of this.enemies) this._applySlow(e, 0.5, 8);
+      ss.globalAtkMod += 1.0;
+      ss.globalAtkTimer = 8;
+    } else if (act.id === 'empty_camp_paid') {
+      for (const e of this.enemies) this._applyStun(e, 6);
+    } else if (act.id === 'light_torch') {
+      ss.nightDarkness = false;
+      if (act.torchAtkSpdBuff) {
+        ss.globalAtkSpdMod += act.torchAtkSpdBuff;
+        ss.globalAtkSpdTimer = 20;
+      }
+    } else if (act.id === 'nobunaga_roar') {
+      for (const e of this.enemies) {
+        this._applyStun(e, 3);
+        e.dmgRed = Math.min(0, e.dmgRed);
+      }
+    } else if (act.id === 'guard_lamp') {
+      ss.sevenStarLamp.weiyanBlocked = true;
+    }
+    this._emit('story_action_used', { id: act.id });
+    this.saveProgress();
+    return true;
+  }
+
+  _updateStoryMode(dt) {
+    const ss = this.storyState;
+    if (!ss) return;
+
+    if (ss.globalAtkTimer > 0) {
+      ss.globalAtkTimer = Math.max(0, ss.globalAtkTimer - dt);
+      if (ss.globalAtkTimer === 0) ss.globalAtkMod = 0;
+    }
+    if (ss.globalAtkSpdTimer > 0) {
+      ss.globalAtkSpdTimer = Math.max(0, ss.globalAtkSpdTimer - dt);
+      if (ss.globalAtkSpdTimer === 0) ss.globalAtkSpdMod = 0;
+    }
+
+    // Update 1.5s red telegraphs
+    for (let i = ss.telegraphs.length - 1; i >= 0; i--) {
+      const tg = ss.telegraphs[i];
+      tg.remaining -= dt;
+      if (tg.remaining <= 0) {
+        this._executeBossSkill(tg);
+        ss.telegraphs.splice(i, 1);
+      }
+    }
+
+    // Escort convoy movement along route 0
+    if (ss.convoy.active && !ss.convoy.arrived && this.routeDatas[0]) {
+      const rData = this.routeDatas[0];
+      if (ss.convoy.invulnTimer > 0) ss.convoy.invulnTimer = Math.max(0, ss.convoy.invulnTimer - dt);
+      const convoySpeed = rData.totalLen / Math.max(60, this.maxWaves * 12);
+      ss.convoy.dist = Math.min(rData.totalLen, ss.convoy.dist + convoySpeed * dt);
+      const pos = sampleRoute(rData, ss.convoy.dist);
+      ss.convoy.x = pos.x;
+      ss.convoy.y = pos.y;
+      if (ss.convoy.dist >= rData.totalLen) ss.convoy.arrived = true;
+
+      if (ss.convoy.invulnTimer <= 0 && !ss.convoy.arrived) {
+        for (const e of this.enemies) {
+          if (e.defected || e.hp <= 0 || e.convoyHit) continue;
+          if (dist(e.x, e.y, ss.convoy.x, ss.convoy.y) <= 0.48) {
+            e.convoyHit = true;
+            ss.convoy.invulnTimer = 2.0;
+            this._knockback(e, 1.5);
+            ss.convoy.hp = Math.max(0, ss.convoy.hp - 1);
+            this.hp = ss.convoy.hp;
+            this.tookDamage = true;
+            this._emit('hq_damage', { hp: this.hp, maxHp: this.maxHp });
+            if (this.hp <= 0) {
+              this._finishBattle('lose');
+              return;
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    // Periodic environmental hazards (arrow rain / camp fire / flood / temple fire)
+    if (ss.arrowRainActive) {
+      ss.arrowRainTimer += dt;
+      if (ss.arrowRainTimer >= 6) {
+        ss.arrowRainTimer -= 6;
+        this._stunRandomOccupiedCells(2, 2);
+      }
+    }
+    if (ss.campFireActive) {
+      ss.campFireTimer += dt;
+      if (ss.campFireTimer >= 8) {
+        ss.campFireTimer -= 8;
+        this._stunRandomOccupiedCells(1, 3);
+      }
+    }
+    if (ss.floodBackActive) {
+      ss.floodBackTimer += dt;
+      if (ss.floodBackTimer >= 8) {
+        ss.floodBackTimer -= 8;
+        this._stunRandomOccupiedCells(1, 4);
+      }
+    }
+    if (ss.templeFireActive) {
+      ss.templeFireTimer += dt;
+      if (ss.templeFireTimer >= 10) {
+        ss.templeFireTimer -= 10;
+        this._stunRandomOccupiedCells(1, 3);
+      }
+    }
+  }
+
+  _stunRandomOccupiedCells(count, duration) {
+    const occ = [];
+    for (let r = 0; r < CONSTANTS.BOARD_ROWS; r++) {
+      for (let c = 0; c < CONSTANTS.BOARD_COLS; c++) {
+        if (this.board[r][c]) occ.push({ c, r });
+      }
+    }
+    for (let i = 0; i < count && occ.length > 0; i++) {
+      const idx = Math.floor(this.rng.next() * occ.length);
+      const p = occ.splice(idx, 1)[0];
+      this.gimmick.fogCells.push({ c: p.c, r: p.r, remaining: duration, isLightning: true });
+    }
+  }
+
+  _damageSiegeGate(dmg) {
+    const sg = this.storyState?.siegeGate;
+    if (!sg || !sg.active || !sg.vulnerable || sg.destroyed) return;
+    const mult = sg.gourdFlank ? 2 : 1;
+    sg.hp = Math.max(0, sg.hp - dmg * mult);
+    if (sg.hp <= 0) {
+      sg.destroyed = true;
+      this._emit('siege_gate_broken', {});
     }
   }
 
@@ -1595,6 +2198,18 @@ export class BattleEngine {
           } else {
             st.atkTimer = 0;
           }
+        } else if (this.storyState?.siegeGate?.active && this.storyState.siegeGate.vulnerable && !this.storyState.siegeGate.destroyed) {
+          const sg = this.storyState.siegeGate;
+          const dInfo = this._distToUnit(f.cells, sg.x, sg.y);
+          if (dInfo.dist <= stats.range + 0.5) {
+            st.atkTimer = stats.interval;
+            st.atkAnimDur = Math.min(0.32, stats.interval * 0.65);
+            st.atkAnimTimer = st.atkAnimDur;
+            st.atkAngle = Math.atan2(sg.y - dInfo.cy, sg.x - dInfo.cx);
+            this._damageSiegeGate(stats.atk);
+          } else {
+            st.atkTimer = 0;
+          }
         } else {
           st.atkTimer = 0;
         }
@@ -1638,6 +2253,20 @@ export class BattleEngine {
                 angle: Math.atan2(wr - r, wc - c),
               };
               this._attackWuchao({ troop: tile.troopType, id: null }, tStats.atk, { cx: c + 0.5, cy: r + 0.5 });
+            } else {
+              timer = 0;
+            }
+          } else if (this.storyState?.siegeGate?.active && this.storyState.siegeGate.vulnerable && !this.storyState.siegeGate.destroyed) {
+            const sg = this.storyState.siegeGate;
+            const d = dist(c + 0.5, r + 0.5, sg.x, sg.y);
+            if (d <= tStats.range + 0.5) {
+              timer = tStats.interval;
+              const animDur = Math.min(0.34, tStats.interval * 0.65);
+              this.troopAnimStates[key] = {
+                timer: animDur, dur: animDur,
+                angle: Math.atan2(sg.y - (r + 0.5), sg.x - (c + 0.5)),
+              };
+              this._damageSiegeGate(tStats.atk);
             } else {
               timer = 0;
             }
@@ -1757,6 +2386,30 @@ export class BattleEngine {
       }
       if (this.hasBond('changban') && gen.id === 'zhaoyun' && e.stunTimer > 0) m *= 1.5;
       if (this.hasBond('wushen') && (gen.id === 'guanyu' || gen.id === 'kenshin') && e.type === 'boss') m *= 1.25;
+      // 10 Story Generals Passives
+      if (gen.id === 'weiyan') {
+        const nearby = this.enemies.some(o => o.id !== e.id && !o.defected && o.hp > 0 && dist(e.x, e.y, o.x, o.y) <= 1.5);
+        if (!nearby) m *= 1.3;
+      }
+      if (gen.id === 'jiangwei' && this.hasGeneralOnBoard('zhugeliang')) m *= 1.2;
+      if (gen.id === 'pangtong') {
+        const crowd = this.enemies.filter(o => !o.defected && o.hp > 0 && dist(e.x, e.y, o.x, o.y) <= 1.5).length;
+        if (crowd >= 2) m *= 1.25;
+      }
+      if (gen.id === 'katsuie' && this.hp < this.maxHp) m *= 1.3;
+      if ((gen.id === 'toshiie' || gen.id === 'zhangliao') && (e.type === 'boss' || e.type === 'midboss' || e.type === 'elite')) {
+        m *= (gen.id === 'toshiie' ? 1.25 : 1.2);
+      }
+      if (gen.id === 'yoshitaka' && this.mapId === '03_sekiheki') m *= 1.25;
+      if (gen.id === 'kazumasu' && e.hp < e.maxHp * 0.5) m *= 1.3;
+      if (this.storyState) {
+        if (this.storyState.globalAtkMod) m *= Math.max(0.2, 1 + this.storyState.globalAtkMod);
+        if (this.storyState.generalAtkBonus[gen.id]) m *= (1 + this.storyState.generalAtkBonus[gen.id]);
+        if (this.storyState.narrowPassSpearBonus && gen.troop === 'spear') m *= (1 + this.storyState.narrowPassSpearBonus);
+        if (e.isStoryBoss && e.bossId && STORY_BOSSES[e.bossId]?.weakToGeneral?.id === gen.id) {
+          m *= STORY_BOSSES[e.bossId].weakToGeneral.mult;
+        }
+      }
       return m;
     };
 
@@ -1949,6 +2602,16 @@ export class BattleEngine {
 
     enemy.hp -= remaining;
     enemy.hitFlash = 0.08;
+
+    // Pang Tong Iron Chain damage link
+    if (enemy.chainTimer > 0 && !opts.fromChain && remaining > 0) {
+      const share = remaining * 0.35;
+      for (const other of [...this.enemies]) {
+        if (other.id !== enemy.id && other.chainTimer > 0 && other.hp > 0 && !other.defected) {
+          this._applyDamage(other, share, { fromChain: true, isDot: true });
+        }
+      }
+    }
 
     this._emit('dmg_text', {
       enemyId: enemy.id, x: enemy.x, y: enemy.y,
@@ -2458,6 +3121,92 @@ export class BattleEngine {
         }
         break;
       }
+      case 'weiyan': {
+        const targets = [...this.enemies].filter(e => !e.defected && e.hp > 0).sort((a, b) => a.dist - b.dist).slice(0, 3);
+        for (const e of targets) {
+          this._applyDamage(e, atk * 8, { isUlt: true, sourceKey: formed.key, sourceGeneralId: formed.generalId });
+        }
+        this._emit('ult_fx', { ultId: 'weiyan', fromX: cx, fromY: cy, targets: targets.map(t => ({ x: t.x, y: t.y })) });
+        break;
+      }
+      case 'jiangwei': {
+        const target = [...this.enemies].filter(e => !e.defected && e.hp > 0).sort((a, b) => b.dist - a.dist)[0];
+        if (target) {
+          for (let k = 0; k < 9; k++) {
+            this.pendingActions.push({
+              timer: k * 0.08,
+              fn: () => {
+                if (target.hp > 0 && !target.defected) {
+                  this._applyDamage(target, atk * (1.2 + k * 0.25), { isUlt: true, sourceKey: formed.key, sourceGeneralId: formed.generalId });
+                }
+              },
+            });
+          }
+          this._emit('ult_fx', { ultId: 'jiangwei', fromX: cx, fromY: cy, toX: target.x, toY: target.y });
+        }
+        break;
+      }
+      case 'pangtong': {
+        const targets = [...this.enemies].filter(e => !e.defected && e.hp > 0).sort((a, b) => b.dist - a.dist).slice(0, 5);
+        for (const e of targets) {
+          e.chainTimer = 6.0;
+          this._applyDamage(e, atk * 4, { isUlt: true, sourceKey: formed.key, sourceGeneralId: formed.generalId });
+        }
+        this._emit('ult_fx', { ultId: 'pangtong', fromX: cx, fromY: cy, targets: targets.map(t => ({ x: t.x, y: t.y })) });
+        break;
+      }
+      case 'katsuie': {
+        const targets = [...this.enemies].filter(e => !e.defected && e.hp > 0 && dist(cx, cy, e.x, e.y) <= 3.5);
+        for (const e of targets) {
+          this._knockback(e, 1.5);
+          this._applyDamage(e, atk * 6, { isUlt: true, sourceKey: formed.key, sourceGeneralId: formed.generalId });
+        }
+        this._emit('ult_fx', { ultId: 'katsuie', fromX: cx, fromY: cy });
+        break;
+      }
+      case 'toshiie': {
+        const target = [...this.enemies].filter(e => !e.defected && e.hp > 0).sort((a, b) => b.maxHp - a.maxHp)[0];
+        if (target) {
+          this._applyDamage(target, atk * 10, { isUlt: true, sourceKey: formed.key, sourceGeneralId: formed.generalId });
+          this._emit('ult_fx', { ultId: 'toshiie', fromX: cx, fromY: cy, toX: target.x, toY: target.y });
+        }
+        break;
+      }
+      case 'nagahide': {
+        this.food += 30;
+        this.gimmick.fogCells = [];
+        this._emit('ult_fx', { ultId: 'nagahide', fromX: cx, fromY: cy });
+        break;
+      }
+      case 'zhangliao': {
+        const targets = [...this.enemies].filter(e => !e.defected && e.hp > 0 && dist(cx, cy, e.x, e.y) <= 3.5);
+        for (const e of targets) {
+          this._knockback(e, 1.2);
+          this._applyDamage(e, atk * 6, { isUlt: true, sourceKey: formed.key, sourceGeneralId: formed.generalId });
+        }
+        this._emit('ult_fx', { ultId: 'zhangliao', fromX: cx, fromY: cy });
+        break;
+      }
+      case 'yoshitaka': {
+        const lead = [...this.enemies].filter(e => !e.defected && e.hp > 0).sort((a, b) => b.dist - a.dist)[0];
+        if (lead) {
+          for (const e of [...this.enemies]) {
+            if (!e.defected && e.hp > 0 && dist(lead.x, lead.y, e.x, e.y) <= 2.2) {
+              this._applyDamage(e, atk * 7, { isUlt: true, sourceKey: formed.key, sourceGeneralId: formed.generalId });
+            }
+          }
+          this._emit('ult_fx', { ultId: 'yoshitaka', fromX: cx, fromY: cy, x: lead.x, y: lead.y });
+        }
+        break;
+      }
+      case 'kazumasu': {
+        const target = [...this.enemies].filter(e => !e.defected && e.hp > 0).sort((a, b) => b.hp - a.hp)[0];
+        if (target) {
+          this._applyDamage(target, atk * 12, { isUlt: true, sourceKey: formed.key, sourceGeneralId: formed.generalId });
+          this._emit('ult_fx', { ultId: 'kazumasu', fromX: cx, fromY: cy, toX: target.x, toY: target.y });
+        }
+        break;
+      }
     }
   }
 
@@ -2551,8 +3300,34 @@ export class BattleEngine {
         continue;
       }
 
+      if (e.chainTimer > 0) e.chainTimer = Math.max(0, e.chainTimer - dt);
+      if (e.stealthTimer > 0) e.stealthTimer = Math.max(0, e.stealthTimer - dt);
+      if (e.selfHaltTimer > 0) {
+        e.selfHaltTimer = Math.max(0, e.selfHaltTimer - dt);
+        continue;
+      }
+
+      // Crossbow enemy: stun adjacent player tile for 1s when passing
+      if (e.type === 'crossbow') {
+        e.crossbowCd = Math.max(0, (e.crossbowCd || 0) - dt);
+        if (e.crossbowCd <= 0) {
+          for (let r = 0; r < CONSTANTS.BOARD_ROWS; r++) {
+            for (let c = 0; c < CONSTANTS.BOARD_COLS; c++) {
+              if (this.board[r][c] && dist(e.x, e.y, c + 0.5, r + 0.5) <= 1.25) {
+                this.gimmick.fogCells.push({ c, r, remaining: 1.0, isCrossbowStun: true });
+                e.crossbowCd = 3.0;
+                break;
+              }
+            }
+            if (e.crossbowCd > 0) break;
+          }
+        }
+      }
+
       // Boss & Mid-Boss active skills
-      if (e.type === 'boss' || e.type === 'midboss') {
+      if (e.isStoryBoss) {
+        this._updateStoryBoss(e, dt);
+      } else if (e.type === 'boss' || e.type === 'midboss') {
         this._updateBossSkills(e, dt);
       }
 
@@ -2746,6 +3521,201 @@ export class BattleEngine {
     }
   }
 
+  _updateStoryBoss(boss, dt) {
+    const bSpec = STORY_BOSSES[boss.bossId];
+    if (!bSpec || !this.storyState) return;
+    if (bSpec.retreatAtHpPct && boss.hp <= boss.maxHp * bSpec.retreatAtHpPct) {
+      boss.hp = 0;
+      boss.countedDead = true;
+      this.enemies = this.enemies.filter(e => e.id !== boss.id);
+      this._emit('boss_retreat', { bossId: boss.bossId, x: boss.x, y: boss.y });
+      return;
+    }
+
+    const hpRatio = boss.hp / Math.max(1, boss.maxHp);
+    let nextIdx = boss.bossPhaseIdx || 0;
+    for (let i = bSpec.phases.length - 1; i >= 0; i--) {
+      if (hpRatio <= bSpec.phases[i].hpPct && i > nextIdx) {
+        nextIdx = i;
+        break;
+      }
+    }
+    if (nextIdx !== (boss.bossPhaseIdx || 0)) {
+      boss.bossPhaseIdx = nextIdx;
+      boss.skillTimer = 0;
+      this.storyState.bossPauseTimer = 1.0;
+      const ph = bSpec.phases[nextIdx];
+      this._emit('boss_phase_quote', { bossId: boss.bossId, lineKey: ph.lineKey || 'half' });
+      if (ph.skill === 'dmg_reduction') {
+        boss.dmgRed = ph.params?.dmgRed || 0.3;
+        if (ph.params?.speedBonus) boss.baseSpeed *= (1 + ph.params.speedBonus);
+      }
+      return;
+    }
+
+    const phase = bSpec.phases[boss.bossPhaseIdx || 0];
+    if (!phase) return;
+    if (phase.skill === 'dmg_reduction') {
+      if (phase.params?.bypassBond && this.hasBond(phase.params.bypassBond)) {
+        boss.dmgRed = 0;
+      } else {
+        boss.dmgRed = phase.params?.dmgRed || 0;
+      }
+      return;
+    }
+
+    boss.skillTimer = (boss.skillTimer || 0) + dt;
+    if (boss.skillTimer >= phase.cd) {
+      boss.skillTimer = 0;
+      const tg = {
+        id: this.nextEnemyUid++,
+        bossEnemyId: boss.id,
+        bossId: boss.bossId,
+        skill: phase.skill,
+        params: phase.params || {},
+        x: boss.x,
+        y: boss.y,
+        cells: this._pickTelegraphCells(phase.skill, phase.params, boss),
+        remaining: phase.warnSec || 1.5,
+        maxTime: phase.warnSec || 1.5,
+      };
+      this.storyState.telegraphs.push(tg);
+      this._emit('telegraph_spawn', tg);
+    }
+  }
+
+  _pickTelegraphCells(skill, params, boss) {
+    const occ = [];
+    for (let r = 0; r < CONSTANTS.BOARD_ROWS; r++) {
+      for (let c = 0; c < CONSTANTS.BOARD_COLS; c++) {
+        if (this.board[r][c]) occ.push({ c, r, d: dist(boss.x, boss.y, c + 0.5, r + 0.5) });
+      }
+    }
+    if (skill === 'stun_nearest' || skill === 'slow_aura') {
+      return occ.sort((a, b) => a.d - b.d).slice(0, params?.count || 2).map(p => [p.c, p.r]);
+    }
+    if (skill === 'stun_aura') {
+      return occ.filter(p => p.d <= (params?.radius || 2)).map(p => [p.c, p.r]);
+    }
+    if (skill === 'stun_random' || skill === 'ignite_tiles' || skill === 'pitfall_trap') {
+      const cnt = params?.count || 2;
+      const out = [];
+      const copy = [...occ];
+      for (let i = 0; i < cnt && copy.length > 0; i++) {
+        const idx = Math.floor(this.rng.next() * copy.length);
+        const p = copy.splice(idx, 1)[0];
+        out.push([p.c, p.r]);
+      }
+      return out;
+    }
+    return [];
+  }
+
+  _executeBossSkill(tg) {
+    const boss = this.enemies.find(e => e.id === tg.bossEnemyId && e.hp > 0);
+    if (!boss) return;
+    const p = tg.params || {};
+    switch (tg.skill) {
+      case 'summon': {
+        const cnt = p.count || 3;
+        for (let k = 0; k < cnt; k++) {
+          this._spawnEnemy({ type: p.type || 'zoku', routeIdx: boss.routeIdx, startDist: Math.max(0, boss.dist - 0.3 * k), hpMult: 0.5, role: 'summon' });
+        }
+        break;
+      }
+      case 'stun_random':
+      case 'stun_nearest':
+      case 'stun_aura':
+      case 'slow_aura':
+      case 'pitfall_trap': {
+        const dur = p.duration || 2.5;
+        for (const [c, r] of (tg.cells || [])) {
+          if (this.board[r]?.[c]) this.gimmick.fogCells.push({ c, r, remaining: dur, isLightning: true });
+        }
+        break;
+      }
+      case 'stun_strongest':
+      case 'root_all': {
+        const occ = [];
+        for (let r = 0; r < CONSTANTS.BOARD_ROWS; r++) {
+          for (let c = 0; c < CONSTANTS.BOARD_COLS; c++) {
+            if (this.board[r][c]) occ.push({ c, r });
+          }
+        }
+        const take = tg.skill === 'root_all' ? occ : occ.slice(0, 1);
+        for (const cell of take) {
+          this.gimmick.fogCells.push({ c: cell.c, r: cell.r, remaining: p.duration || 2, isLightning: true });
+        }
+        break;
+      }
+      case 'dash_forward':
+      case 'dash_stun': {
+        const rData = this.routeDatas[boss.routeIdx];
+        if (rData) {
+          boss.dist = Math.min(rData.totalLen - 0.5, boss.dist + (p.dist || 2));
+          const pos = sampleRoute(rData, boss.dist);
+          boss.x = pos.x;
+          boss.y = pos.y;
+        }
+        break;
+      }
+      case 'speed_burst':
+        boss.sprintTimer = p.duration || 3;
+        break;
+      case 'speed_aura':
+        for (const other of this.enemies) {
+          if (!other.defected && dist(boss.x, boss.y, other.x, other.y) <= 2.5) {
+            other.sprintTimer = p.duration || 3;
+          }
+        }
+        break;
+      case 'shield_self':
+        boss.shield += Math.round(boss.maxHp * (p.ratio || 0.1));
+        boss.maxShield = Math.max(boss.maxShield, boss.shield);
+        break;
+      case 'stealth':
+        boss.stealthTimer = p.duration || 3;
+        if (p.healPct && !this.storyState?.stopEnemyHeal) {
+          boss.hp = Math.min(boss.maxHp, boss.hp + Math.round(boss.maxHp * p.healPct));
+        }
+        break;
+      case 'heal_channel':
+        boss.selfHaltTimer = p.duration || 3;
+        if (!this.storyState?.stopEnemyHeal) {
+          boss.hp = Math.min(boss.maxHp, boss.hp + Math.round(boss.maxHp * (p.healPct || 0.08)));
+        }
+        if (p.vulnBonus) {
+          boss.vulnPct = p.vulnBonus;
+          boss.vulnTimer = p.duration || 3;
+        }
+        break;
+      case 'self_halt':
+        boss.selfHaltTimer = p.duration || 4;
+        break;
+      case 'ignite_tiles':
+        for (const [c, r] of (tg.cells || [])) {
+          if (this.board[r]?.[c]) this.gimmick.fogCells.push({ c, r, remaining: 4, isLightning: true });
+        }
+        break;
+      case 'switch_route':
+        if (this.routeDatas.length > 1) {
+          boss.routeIdx = (boss.routeIdx + 1) % this.routeDatas.length;
+        }
+        break;
+      case 'knockback_self':
+        if (!p.reqGeneral || this.hasGeneralOnBoard(p.reqGeneral)) {
+          boss.dist = Math.max(0, boss.dist - (p.dist || 4));
+        }
+        break;
+      case 'cleanse_speed':
+        boss.slowTimer = 0;
+        boss.stunTimer = 0;
+        boss.burnTimer = 0;
+        boss.baseSpeed *= (1 + (p.bonus || 0.2));
+        break;
+    }
+  }
+
   _onEnemyLeak(enemy) {
     if (this.mode === 'training') {
       this._emit('leak_blocked', { reason: 'training' });
@@ -2786,7 +3756,24 @@ export class BattleEngine {
 
   _onWaveClear() {
     // End of wave food & general wave survival counts
-    this.food += CONSTANTS.WAVE_END_FOOD_BASE + CONSTANTS.WAVE_END_FOOD_PER_WAVE * this.wave;
+    let waveFood = CONSTANTS.WAVE_END_FOOD_BASE + CONSTANTS.WAVE_END_FOOD_PER_WAVE * this.wave;
+    if (this.mode === 'story' && this.storyState) {
+      waveFood = Math.round(waveFood * (this.storyState.foodProdMult || 1));
+      if (this.storyState.foodHalveWaves > 0) {
+        waveFood = Math.floor(waveFood / 2);
+        this.storyState.foodHalveWaves--;
+      }
+      if (this.chapter?.mechanics?.foodDrainPerWave) {
+        this.food = Math.max(0, this.food - this.chapter.mechanics.foodDrainPerWave);
+      }
+      if (this.storyState.pangtongReboundWave && this.wave === this.storyState.pangtongReboundWave) {
+        this.storyState.globalAtkMod += 0.45;
+      }
+      if (this.storyState.huangzhongExpireWave && this.wave === this.storyState.huangzhongExpireWave) {
+        this.storyState.generalAtkBonus.huangzhong = 0;
+      }
+    }
+    this.food += waveFood;
     if (this.hasGeneralOnBoard('hideyoshi')) {
       const hyWeapon = getGeneralEquippedWeapon(this.metaSave, 'hideyoshi');
       const hyStats = getWeaponStats(hyWeapon, 'hideyoshi');
@@ -2839,8 +3826,18 @@ export class BattleEngine {
       return;
     }
 
-    // Campaign win check on wave 10
+    // Campaign win check on wave 20
     if (this.mode === 'campaign' && this.wave >= CONSTANTS.MAX_WAVES) {
+      this._finishBattle('win');
+      return;
+    }
+
+    // Story mode win check on maxWaves
+    if (this.mode === 'story' && this.wave >= this.maxWaves) {
+      if (this.storyState?.siegeGate?.active && !this.storyState.siegeGate.destroyed) {
+        this.storyState.siegeGate.hp = 0;
+        this.storyState.siegeGate.destroyed = true;
+      }
       this._finishBattle('win');
       return;
     }
@@ -3046,6 +4043,18 @@ export class BattleEngine {
       if (mainIds.every(id => (this.metaSave.mapProgress[id]?.bestStars || 0) >= 3)) {
         if (unlockAchievement(this.metaSave, 'perfect_campaign')) summary.achievements.push('perfect_campaign');
       }
+    } else if (result === 'win' && this.mode === 'story' && this.chapterId) {
+      const lost = this.maxHp - this.hp;
+      const stars = lost <= 0 ? 3 : (lost === 1 ? 2 : 1);
+      summary.stars = stars;
+      let isIfEnding = false;
+      if (this.chapterId === 'shu_16' && this.storyState?.sevenStarLamp?.weiyanBlocked && this.hp >= this.maxHp) {
+        isIfEnding = true;
+      } else if (this.chapterId === 'oda_16' && (this.storyState?.escapePath?.segments || 0) >= 8 && this.hp >= this.maxHp) {
+        isIfEnding = true;
+      }
+      summary.isIfEnding = isIfEnding;
+      summary.storyClear = recordStoryClear(this.metaSave, this.chapterId, stars, isIfEnding);
     } else if (result === 'lose' && this.mode === 'endless') {
       const curBest = this.metaSave.endlessBest[this.mapId] || 0;
       if (this.wave > curBest) this.metaSave.endlessBest[this.mapId] = this.wave;

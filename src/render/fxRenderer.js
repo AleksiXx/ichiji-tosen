@@ -806,6 +806,84 @@ export class FXManager {
           ctx.arc(x, y, cellSize * (0.8 + 1.8 * tNorm) * (isFamed ? 1.3 : 1), 0, Math.PI * 2);
           ctx.fill();
         }
+      } else if (fx.kind === 'ult_weiyan') {
+        for (const pt of (fx.targets || [])) {
+          const x = offsetX + pt.x * cellSize;
+          const y = offsetY + pt.y * cellSize;
+          ctx.strokeStyle = '#6E3B3B';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(x - 18, y - 18);
+          ctx.lineTo(x + 18, y + 18);
+          ctx.stroke();
+        }
+      } else if (fx.kind === 'ult_jiangwei') {
+        const fxX = offsetX + fx.fromX * cellSize;
+        const fxY = offsetY + fx.fromY * cellSize;
+        const tx = offsetX + fx.toX * cellSize;
+        const ty = offsetY + fx.toY * cellSize;
+        ctx.strokeStyle = '#3E9B8E';
+        ctx.lineWidth = 3;
+        for (let k = -1; k <= 1; k++) {
+          ctx.beginPath();
+          ctx.moveTo(fxX + k * 6, fxY + k * 6);
+          ctx.lineTo(tx + k * 8, ty + k * 8);
+          ctx.stroke();
+        }
+      } else if (fx.kind === 'ult_pangtong') {
+        const pts = fx.targets || [];
+        ctx.strokeStyle = '#2B2622';
+        ctx.lineWidth = 2.5;
+        for (let i = 0; i < pts.length - 1; i++) {
+          ctx.beginPath();
+          ctx.moveTo(offsetX + pts[i].x * cellSize, offsetY + pts[i].y * cellSize);
+          ctx.lineTo(offsetX + pts[i + 1].x * cellSize, offsetY + pts[i + 1].y * cellSize);
+          ctx.stroke();
+        }
+      } else if (fx.kind === 'ult_katsuie' || fx.kind === 'ult_zhangliao') {
+        const cx = offsetX + fx.fromX * cellSize;
+        const cy = offsetY + fx.fromY * cellSize;
+        ctx.strokeStyle = fx.kind === 'ult_katsuie' ? '#B3262A' : '#3B6EA5';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, cellSize * (1.0 + tNorm * 2.2), 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (fx.kind === 'ult_toshiie') {
+        const fxX = offsetX + fx.fromX * cellSize;
+        const fxY = offsetY + fx.fromY * cellSize;
+        const tx = offsetX + fx.toX * cellSize;
+        const ty = offsetY + fx.toY * cellSize;
+        ctx.strokeStyle = '#C23A2B';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(fxX, fxY);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+      } else if (fx.kind === 'ult_nagahide') {
+        const cx = offsetX + fx.fromX * cellSize;
+        const cy = offsetY + fx.fromY * cellSize;
+        ctx.fillStyle = 'rgba(201, 162, 39, 0.45)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, cellSize * (0.6 + tNorm * 1.4), 0, Math.PI * 2);
+        ctx.fill();
+      } else if (fx.kind === 'ult_yoshitaka') {
+        const x = offsetX + fx.x * cellSize;
+        const y = offsetY + fx.y * cellSize;
+        ctx.fillStyle = 'rgba(59, 110, 165, 0.42)';
+        ctx.beginPath();
+        ctx.arc(x, y, cellSize * (0.8 + tNorm * 1.8), 0, Math.PI * 2);
+        ctx.fill();
+      } else if (fx.kind === 'ult_kazumasu') {
+        const fxX = offsetX + fx.fromX * cellSize;
+        const fxY = offsetY + fx.fromY * cellSize;
+        const tx = offsetX + fx.toX * cellSize;
+        const ty = offsetY + fx.toY * cellSize;
+        ctx.strokeStyle = '#E8742A';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(fxX, fxY);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
       } else if (fx.kind === 'wolf_eyes') {
         ctx.fillStyle = '#E7C35A';
         ctx.beginPath();

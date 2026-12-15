@@ -3,6 +3,7 @@ import { STARTER_UNLOCKED_GROUPS, GROUP_MAP, GENERAL_MAP } from '../data/general
 import { FAMED_MAP, WEAPON_TEMPLATES, canGeneralEquipWeapon } from '../data/weapons.js';
 import { MAPS } from '../data/maps.js';
 import { ACHIEVEMENT_MAP } from '../data/kits.js';
+import { STORY_CHAPTERS, STORY_CHAPTER_MAP } from '../data/storyChapters.js';
 
 export const SAVE_KEY = 'ichiji_tosen_save_v1';
 export const BATTLE_SAVE_KEY = 'ichiji_tosen_battle_v1';
@@ -34,12 +35,18 @@ export function createDefaultSave() {
       bgm: true,
       sfx: true,
       shake: true,
+      bossIntro: true,
     },
     unlockedGroups: [...STARTER_UNLOCKED_GROUPS],
     formation: [...STARTER_UNLOCKED_GROUPS], // up to 8 groups
     mapProgress: {
       // mapId: { cleared: bool, bestDiff: 'normal'|'hard'|'shura'|null, bestStars: 0..3, firstClearFamedClaimed: bool }
     },
+    storyProgress: {
+      // chapterId: { cleared: bool, stars: 0..3, ifCleared: bool, firstClearClaimed: bool, dialogueSeen: bool }
+    },
+    unlockedTitles: [],
+    unlockedPortraits: [],
     weapons: [], // [{ uid, templateId, quality, enhance, affix, equippedTo }]
     nextWeaponUid: 1,
     iron: 0,
@@ -88,6 +95,9 @@ export function migrateSave(raw) {
       : ['default', ...(Array.isArray(raw.unlockedSkins) ? raw.unlockedSkins : [])],
     achievements: Array.isArray(raw.achievements) ? raw.achievements : [],
     mapProgress: raw.mapProgress && typeof raw.mapProgress === 'object' ? raw.mapProgress : {},
+    storyProgress: raw.storyProgress && typeof raw.storyProgress === 'object' ? raw.storyProgress : {},
+    unlockedTitles: Array.isArray(raw.unlockedTitles) ? raw.unlockedTitles : [],
+    unlockedPortraits: Array.isArray(raw.unlockedPortraits) ? raw.unlockedPortraits : [],
     fragments: raw.fragments && typeof raw.fragments === 'object' ? raw.fragments : {},
     endlessBest: raw.endlessBest && typeof raw.endlessBest === 'object' ? raw.endlessBest : {},
   };
@@ -210,6 +220,63 @@ export function isDifficultyUnlocked(save, mapId, diff) {
 export function isEndlessUnlocked(save) {
   return ['01_kokin', '02_kanto', '03_sekiheki', '04_okehazama', '05_nagashino', '06_sekigahara']
     .every(id => Boolean(save.mapProgress[id]?.cleared));
+}
+
+export function isStoryChapterUnlocked(save, chapterId) {
+  const ch = STORY_CHAPTER_MAP[chapterId];
+  if (!ch) return false;
+  if (ch.chapterNum <= 1) return true;
+  const prevId = `${ch.line}_${String(ch.chapterNum - 1).padStart(2, '0')}`;
+  return Boolean(save.storyProgress?.[prevId]?.cleared);
+}
+
+export function recordStoryClear(save, chapterId, stars = 3, isIfEnding = false) {
+  if (!save.storyProgress) save.storyProgress = {};
+  const ch = STORY_CHAPTER_MAP[chapterId];
+  if (!ch) return { firstClear: false, reward: null };
+  const prev = save.storyProgress[chapterId] || { cleared: false, stars: 0, ifCleared: false, firstClearClaimed: false, dialogueSeen: false };
+  const firstClear = !prev.firstClearClaimed;
+  const next = {
+    cleared: true,
+    stars: Math.max(prev.stars || 0, stars),
+    ifCleared: Boolean(prev.ifCleared || isIfEnding),
+    firstClearClaimed: true,
+    dialogueSeen: true,
+  };
+  save.storyProgress[chapterId] = next;
+
+  let reward = null;
+  if (firstClear && ch.firstClearReward) {
+    const r = ch.firstClearReward;
+    save.iron = (save.iron || 0) + (r.iron || 0);
+    // Grant fragments to fragmentTarget or default famed weapon
+    const fragTarget = save.fragmentTarget || 'famed_liubei';
+    if (!save.fragments) save.fragments = {};
+    save.fragments[fragTarget] = (save.fragments[fragTarget] || 0) + (r.fragments || 0);
+    reward = { iron: r.iron || 0, fragments: r.fragments || 0, famedPick: r.famedPick || 0 };
+  }
+
+  if (isIfEnding && ch.ifEnding) {
+    if (!Array.isArray(save.unlockedTitles)) save.unlockedTitles = [];
+    if (!Array.isArray(save.unlockedPortraits)) save.unlockedPortraits = [];
+    const titleId = ch.ifEnding.id;
+    if (!save.unlockedTitles.includes(titleId)) save.unlockedTitles.push(titleId);
+    if (ch.ifEnding.rewardPortrait && !save.unlockedPortraits.includes(ch.ifEnding.rewardPortrait)) {
+      save.unlockedPortraits.push(ch.ifEnding.rewardPortrait);
+    }
+  }
+  return { firstClear, reward };
+}
+
+export function getStoryLineStars(save, line) {
+  let total = 0;
+  let max = 0;
+  for (const ch of STORY_CHAPTERS) {
+    if (ch.line !== line) continue;
+    max += 3;
+    total += save.storyProgress?.[ch.id]?.stars || 0;
+  }
+  return { total, max };
 }
 
 export function getWeaponStats(weapon, generalId = null) {

@@ -816,4 +816,113 @@ export function renderWeatherForeground(ctx, engine, layout) {
     ctx.fillText(fc.isLightning ? `雷 ${Math.ceil(fc.remaining)}s` : `霧 ${Math.ceil(fc.remaining)}s`, x + cellSize * 0.5, y + cellSize * 0.24);
     ctx.restore();
   }
+
+  // Story mode overlays: night darkness, highland/ironclad markers, 1.5s red telegraphs, siege gate, escort convoy
+  const ss = engine.storyState;
+  if (ss) {
+    if (ss.nightDarkness) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(18, 16, 24, 0.34)';
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+    }
+
+    for (const key of (ss.highlandCells || [])) {
+      const [c, r] = key.split(',').map(Number);
+      const x = offsetX + c * cellSize;
+      const y = offsetY + r * cellSize;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(201, 162, 39, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+      ctx.fillStyle = '#C9A227';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('高', x + 8, y + 12);
+      ctx.restore();
+    }
+
+    for (const key of (ss.ironcladCells || [])) {
+      const [c, r] = key.split(',').map(Number);
+      const x = offsetX + c * cellSize;
+      const y = offsetY + r * cellSize;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(110, 145, 180, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+      ctx.fillStyle = '#4A6FA5';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('鉄', x + 8, y + 12);
+      ctx.restore();
+    }
+
+    for (const tg of (ss.telegraphs || [])) {
+      const pulse = 0.45 + 0.35 * Math.sin(time * 14);
+      ctx.save();
+      if (tg.cells && tg.cells.length > 0) {
+        for (const [c, r] of tg.cells) {
+          const x = offsetX + c * cellSize;
+          const y = offsetY + r * cellSize;
+          ctx.fillStyle = `rgba(210, 38, 42, ${pulse * 0.55})`;
+          ctx.fillRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+          ctx.strokeStyle = `rgba(235, 45, 45, ${0.7 + pulse * 0.3})`;
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+        }
+      } else {
+        const px = offsetX + tg.x * cellSize;
+        const py = offsetY + tg.y * cellSize;
+        ctx.strokeStyle = `rgba(235, 45, 45, ${0.7 + pulse * 0.3})`;
+        ctx.fillStyle = `rgba(210, 38, 42, ${pulse * 0.3})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(px, py, cellSize * 0.95, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (ss.siegeGate?.active && !ss.siegeGate.destroyed) {
+      const sg = ss.siegeGate;
+      const gx = offsetX + sg.x * cellSize;
+      const gy = offsetY + sg.y * cellSize;
+      ctx.save();
+      ctx.fillStyle = sg.vulnerable ? '#B3262A' : '#4A433D';
+      ctx.strokeStyle = sg.vulnerable ? '#F2C94C' : '#1A1714';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(gx - cellSize * 0.38, gy - cellSize * 0.38, cellSize * 0.76, cellSize * 0.52);
+      ctx.strokeRect(gx - cellSize * 0.38, gy - cellSize * 0.38, cellSize * 0.76, cellSize * 0.52);
+      ctx.fillStyle = '#F7EFE0';
+      ctx.font = `bold ${Math.round(cellSize * 0.3)}px "Yuji Syuku", serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('城', gx, gy - cellSize * 0.12);
+      const pct = Math.max(0, sg.hp / Math.max(1, sg.maxHp));
+      ctx.fillStyle = '#1A1714';
+      ctx.fillRect(gx - 18, gy + 10, 36, 5);
+      ctx.fillStyle = sg.vulnerable ? '#E8742A' : '#8A7E72';
+      ctx.fillRect(gx - 18, gy + 10, 36 * pct, 5);
+      ctx.restore();
+    }
+
+    if (ss.convoy?.active) {
+      const cv = ss.convoy;
+      const cx = offsetX + cv.x * cellSize;
+      const cy = offsetY + cv.y * cellSize;
+      ctx.save();
+      ctx.fillStyle = '#C9A227';
+      ctx.strokeStyle = '#1A1714';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, cellSize * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#1A1714';
+      ctx.font = `bold ${Math.round(cellSize * 0.28)}px "Yuji Syuku", serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('車', cx, cy);
+      ctx.restore();
+    }
+  }
 }

@@ -42,6 +42,8 @@ export function findCandidateMatches(board, activeGroupIds) {
     if (grp) {
       allowedGenerals.add(grp.mainId);
       allowedGenerals.add(grp.juniorId);
+    } else if (GENERAL_MAP[gid]) {
+      allowedGenerals.add(gid);
     }
   }
 

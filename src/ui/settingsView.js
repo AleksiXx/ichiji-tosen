@@ -71,6 +71,13 @@ export function renderSettingsView(container, app) {
             { val: 'false', label: t(lang, 'settings.off') },
           ])}
         </div>
+        <div class="setting-row">
+          <span>${t(lang, 'story.bossIntroToggle')}</span>
+          ${seg('bossIntro', String(s.bossIntro !== false), [
+            { val: 'true', label: t(lang, 'settings.on') },
+            { val: 'false', label: t(lang, 'settings.off') },
+          ])}
+        </div>
       </div>
 
       <div class="card-ink settings-save-box">
@@ -92,7 +99,7 @@ export function renderSettingsView(container, app) {
         const val = btn.dataset.val;
         if (key === 'language') {
           save.language = val;
-        } else if (key === 'bgm' || key === 'sfx' || key === 'shake') {
+        } else if (key === 'bgm' || key === 'sfx' || key === 'shake' || key === 'bossIntro') {
           save.settings[key] = val === 'true';
         } else {
           save.settings[key] = val;

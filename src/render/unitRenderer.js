@@ -1361,6 +1361,7 @@ function _drawBossSprite(ctx, bossId, isMidBoss, scale, bodyCol, hitFlash, bossF
 
 function _drawEnemy(ctx, e, px, py, cellSize, campColor, time, mapFaction = 'sg') {
   ctx.save();
+  if (e.stealthTimer > 0) ctx.globalAlpha = 0.35;
   const isBoss = e.type === 'boss';
   const isMidBoss = e.type === 'midboss';
   const isElite = e.type === 'elite' || e.role === 'guard';
@@ -1529,6 +1530,16 @@ function _drawEnemy(ctx, e, px, py, cellSize, campColor, time, mapFaction = 'sg'
         ctx.textAlign = 'center';
         ctx.fillText('将', 0, -20.5);
       }
+    } else if (e.type === 'crossbow') {
+      // Crossbowman headband & bow icon
+      ctx.fillStyle = '#4A3A5A';
+      ctx.fillRect(-7 * scale, -17 * scale, 14 * scale, 4.5 * scale);
+      ctx.strokeRect(-7 * scale, -17 * scale, 14 * scale, 4.5 * scale);
+      ctx.strokeStyle = '#C9A227';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(8 * scale, -6 * scale, 6 * scale, -0.8, 0.8);
+      ctx.stroke();
     } else {
       // Base zoku / cav
       if (era === 'sk') {

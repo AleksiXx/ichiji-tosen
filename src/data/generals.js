@@ -250,19 +250,89 @@ export const GENERALS = [
   },
 ];
 
+export const STORY_GENERALS = [
+  {
+    id: 'weiyan', faction: 'sg', kingdom: 'shu', pairId: null, isMain: true, isStory: true,
+    glyphs: ['魏', '延'], troop: 'blade', power: 100, range: 1.5, ultCd: 15,
+    colors: ['#6E3B3B', '#2C2A29', '#E6C29F'],
+    visual: { hat: 'iron_helm', weapon: 'guandao', beard: 'short', cloak: true },
+  },
+  {
+    id: 'jiangwei', faction: 'sg', kingdom: 'shu', pairId: null, isMain: true, isStory: true,
+    glyphs: ['姜', '維'], troop: 'spear', power: 100, range: 2.5, ultCd: 16,
+    colors: ['#3E7B6E', '#1F463E', '#EED3B2'],
+    visual: { hat: 'white_plume', weapon: 'silver_spear', cloak: true },
+  },
+  {
+    id: 'pangtong', faction: 'sg', kingdom: 'shu', pairId: null, isMain: true, isStory: true,
+    glyphs: ['龐', '統'], troop: 'bow', power: 100, range: 4.0, ultCd: 18,
+    colors: ['#4B3F6E', '#C49A45', '#DFC09C'],
+    visual: { hat: 'lunjin', weapon: 'feather_fan', beard: 'short', robe: 'noble' },
+    exclusiveAtk: 'fire_feather',
+  },
+  {
+    id: 'katsuie', faction: 'sk', kingdom: 'oda', pairId: null, isMain: true, isStory: true,
+    glyphs: ['勝', '家'], troop: 'blade', power: 100, range: 2.0, ultCd: 16,
+    colors: ['#8B2626', '#2B2320', '#E2BA92'],
+    visual: { hat: 'iron_helm', weapon: 'dual_swords', beard: 'wild', bulk: 1.15 },
+  },
+  {
+    id: 'toshiie', faction: 'sk', kingdom: 'oda', pairId: null, isMain: true, isStory: true,
+    glyphs: ['利', '家'], troop: 'spear', power: 100, range: 2.5, ultCd: 14,
+    colors: ['#B32E2E', '#D4A543', '#EED1AE'],
+    visual: { hat: 'gold_crown', weapon: 'wide_spear', cloak: true },
+  },
+  {
+    id: 'nagahide', faction: 'sk', kingdom: 'oda', pairId: null, isMain: true, isStory: true,
+    glyphs: ['長', '秀'], troop: 'cannon', power: 100, range: 3.0, ultCd: 20,
+    colors: ['#4C5B42', '#A88A4F', '#E8CCB0'],
+    visual: { hat: 'kabuto', weapon: 'matchlock', beard: 'short', robe: 'noble' },
+    exclusiveAtk: 'matchlock',
+  },
+  {
+    id: 'ranmaru', faction: 'sk', kingdom: 'oda', pairId: null, isMain: false, isStory: true,
+    glyphs: ['蘭', '丸'], troop: 'blade', power: 65, range: 1.5, ultCd: 0,
+    colors: ['#C96B84', '#2F2630', '#F5DEC8'],
+    visual: { hat: 'headband', weapon: 'katana', cloak: false },
+  },
+  {
+    id: 'zhangliao', faction: 'sg', kingdom: 'wei', pairId: null, isMain: true, isStory: true, isGuest: true,
+    glyphs: ['張', '遼'], troop: 'spear', power: 100, range: 2.5, ultCd: 15,
+    colors: ['#2C4D7A', '#A8B8CC', '#EAD0B0'],
+    visual: { hat: 'iron_helm', weapon: 'wide_spear', beard: 'short', cloak: true },
+  },
+  {
+    id: 'yoshitaka', faction: 'sk', kingdom: 'oda', pairId: null, isMain: true, isStory: true, isGuest: true,
+    glyphs: ['嘉', '隆'], troop: 'cannon', power: 100, range: 3.5, ultCd: 18,
+    colors: ['#274B6E', '#C49A45', '#E8CAA6'],
+    visual: { hat: 'kabuto', weapon: 'matchlock', beard: 'short', cloak: true },
+    exclusiveAtk: 'matchlock',
+  },
+  {
+    id: 'kazumasu', faction: 'sk', kingdom: 'oda', pairId: null, isMain: true, isStory: true, isGuest: true,
+    glyphs: ['一', '益'], troop: 'cannon', power: 100, range: 3.5, ultCd: 16,
+    colors: ['#3C3A4E', '#9C4238', '#E9CEAE'],
+    visual: { hat: 'kabuto', weapon: 'matchlock', beard: 'short' },
+    exclusiveAtk: 'matchlock',
+  },
+];
+
+export const ALL_GENERALS = [...GENERALS, ...STORY_GENERALS];
+
 export function getGeneralWeaponClass(gen) {
   if (!gen) return 'blade';
   if (gen.weaponClass) return gen.weaponClass;
   if (gen.troop === 'blade') return 'blade';
   if (gen.troop === 'spear') return 'spear';
+  if (gen.troop === 'cannon') return 'cannon';
   return 'bow';
 }
 
-for (const g of GENERALS) {
+for (const g of ALL_GENERALS) {
   g.weaponClass = getGeneralWeaponClass(g);
 }
 
-export const GENERAL_MAP = Object.fromEntries(GENERALS.map(g => [g.id, g]));
+export const GENERAL_MAP = Object.fromEntries(ALL_GENERALS.map(g => [g.id, g]));
 
 // Groups: 18 pairs (1 main + 1 junior)
 export const GROUPS = GENERALS.filter(g => g.isMain).map(main => ({

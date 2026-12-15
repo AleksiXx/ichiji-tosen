@@ -151,5 +151,10 @@ window.addEventListener('DOMContentLoaded', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  app.navigate('menu');
+  const fontReady = (document.fonts && document.fonts.ready)
+    ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))])
+    : Promise.resolve();
+  fontReady.finally(() => {
+    app.navigate('menu');
+  });
 });

@@ -235,7 +235,76 @@ export const MAPS = [
   },
 ];
 
-export const MAP_DATA = Object.fromEntries(MAPS.map(m => [m.id, m]));
+export const STORY_MAPS = [
+  {
+    id: '08_siege',
+    index: 7,
+    faction: 'mix',
+    hidden: false,
+    protectBadge: '城',
+    enemyColor: '#7A3B2E',
+    groundColor: '#E6DAC2',
+    roadColor: '#6D6256',
+    allowedEnemies: ['zoku', 'shield', 'cav', 'crossbow'],
+    unlockGroups: [],
+    famedIds: [],
+    midBossId: 'zhanghe',
+    bossId: 'lubu',
+    gimmick: 'siege',
+    grid: [
+      'S######',
+      '......#',
+      '.####.#',
+      '.#..#.#',
+      '.#Z##.#',
+      '.#....#',
+      '.######',
+      '.......',
+      '.......',
+      'x.....x',
+    ],
+    routes: [
+      [[0, 0], [6, 0], [6, 6], [1, 6], [1, 2], [4, 2], [4, 4], [2, 4]],
+    ],
+    worldPos: { x: 50, y: 50 },
+  },
+  {
+    id: '09_escort',
+    index: 8,
+    faction: 'mix',
+    hidden: false,
+    protectBadge: '車',
+    enemyColor: '#4A5D7A',
+    groundColor: '#EBE0CA',
+    roadColor: '#8B7755',
+    allowedEnemies: ['zoku', 'shield', 'cav', 'crossbow'],
+    unlockGroups: [],
+    famedIds: [],
+    midBossId: 'zhanghe',
+    bossId: 'caocao',
+    gimmick: 'escort',
+    grid: [
+      'S####.x',
+      '....#.x',
+      '.####..',
+      '.#.....',
+      '.#####.',
+      '.....#.',
+      '.#####.',
+      '.#.....',
+      '.#####Z',
+      'x.....x',
+    ],
+    routes: [
+      [[0, 0], [4, 0], [4, 2], [1, 2], [1, 4], [5, 4], [5, 6], [1, 6], [1, 8], [6, 8]],
+    ],
+    worldPos: { x: 50, y: 50 },
+  },
+];
+
+export const ALL_MAPS = [...MAPS, ...STORY_MAPS];
+
+export const MAP_DATA = Object.fromEntries(ALL_MAPS.map(m => [m.id, m]));
 
 export const MID_BOSSES = {
   zhangbao_boss: { id: 'zhangbao_boss', mapId: '01_kokin', hp: 32000, speed: 0.56, color: '#D9B13A' },

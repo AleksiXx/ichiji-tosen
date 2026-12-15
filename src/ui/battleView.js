@@ -3,6 +3,8 @@ import { GENERAL_MAP, GROUP_MAP } from '../data/generals.js';
 import { BONDS } from '../data/bonds.js';
 import { KITS } from '../data/kits.js';
 import { t } from '../data/i18n.js';
+import { STORY_DIALOGUES } from '../data/storyDialogues.js';
+import { STORY_BOSSES } from '../data/storyBosses.js';
 import { BattleEngine } from '../engine/battle.js';
 import { canMergeTiles, canFeedTileToGeneral } from '../engine/formation.js';
 import { writeSave, getGeneralEquippedWeapon } from '../engine/save.js';
@@ -33,6 +35,15 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
     else if (type === 'boss_spawn' || type === 'midboss_spawn') {
       audio.playSfx('boss');
       audio.playBgm('boss');
+      if (payload.isStory && save.settings.bossIntro !== false) {
+        _showStoryBossIntro(payload.bossId);
+      }
+    } else if (type === 'story_dialogue') {
+      _showStoryDialogue(payload.key, { midWave: !!payload.midWave });
+    } else if (type === 'boss_phase_quote') {
+      const bSpec = STORY_BOSSES[payload.bossId];
+      const line = bSpec?.lines?.[payload.lineKey];
+      if (line) app.toast(`${bSpec.name[lang] || bSpec.name.zh}：${line[lang] || line.zh}`);
     } else if (type === 'wave_start') {
       audio.playSfx('wave_start');
       if (audio.currentTheme === 'boss' && payload.wave !== CONSTANTS.MID_BOSS_WAVE && payload.wave !== CONSTANTS.GRAND_BOSS_WAVE) {
@@ -51,7 +62,18 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
     else if (type === 'kit_pick_char') _openPickCharModal();
     else if (type === 'battle_end') {
       audio.playSfx(payload.result === 'win' ? 'win' : 'lose');
-      _openSettlementModal(payload);
+      if (engine.mode === 'story' && engine.chapterId) {
+        const endKey = payload.result === 'win'
+          ? (payload.isIfEnding && STORY_DIALOGUES[engine.chapterId]?.win_if ? 'win_if' : 'win')
+          : 'lose';
+        _showStoryDialogue(endKey, {
+          midWave: false,
+          forceShow: true,
+          onDone: () => _openSettlementModal(payload),
+        });
+      } else {
+        _openSettlementModal(payload);
+      }
     }
   };
 
@@ -93,7 +115,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
           <div class="food-pill">糧 <strong id="hud-food">0</strong></div>
         </div>
         <div class="top-mid">
-          <div class="map-title-sm">${t(lang, `maps.${engine.mapId}.name`)}</div>
+          <div class="map-title-sm">${engine.mode === 'story' && engine.chapter ? (engine.chapter.title[lang] || engine.chapter.title.zh) : t(lang, `maps.${engine.mapId}.name`)}</div>
           <div class="wave-label" id="hud-wave"></div>
         </div>
         <div class="top-right">
@@ -107,12 +129,19 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
         <div id="drag-ghost" class="drag-ghost hidden"><canvas width="56" height="56"></canvas></div>
         <div class="bonds-float-strip" id="hud-bonds"></div>
         <div class="ults-float-strip" id="hud-ults"></div>
+        <div class="story-obj-pill hidden" id="hud-story-obj"></div>
         <div id="bond-popover-slot"></div>
+        <div id="story-dialogue-slot"></div>
+        <div id="story-boss-intro-slot"></div>
       </div>
 
       <div class="battle-bottombar">
         <div class="bench-row" id="hud-bench"></div>
         <div class="bottom-actions">
+          <div id="temp-tile-wrap" class="temp-tile-wrap hidden">
+            <small>${t(lang, 'story.tempTileLabel')}</small>
+            <canvas id="temp-tile-cv" width="38" height="38"></canvas>
+          </div>
           <div id="preview-wrap" class="preview-wrap hidden">
             <small>${t(lang, 'battle.nextTile')}</small>
             <canvas id="preview-tile-cv" width="34" height="34"></canvas>
@@ -124,7 +153,8 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
           <button class="btn-secondary auto-recruit-btn" id="btn-auto-recruit">${t(lang, 'battle.autoRecruit')}</button>
           <button class="btn-secondary hoe-btn" id="btn-hoe"></button>
           <button class="btn-secondary start-wave-btn" id="btn-start-wave">${t(lang, 'battle.startWave')}</button>
-          ${engine.map.gimmick === 'fence' ? `<button class="btn-secondary fence-btn" id="btn-fence">${t(lang, 'battle.placeFence', { left: 3 })}</button>` : ''}
+          <button class="btn-primary story-act-btn hidden" id="btn-story-action"></button>
+          ${(engine.map.gimmick === 'fence' || engine.chapter?.mechanics?.fences) ? `<button class="btn-secondary fence-btn" id="btn-fence">${t(lang, 'battle.placeFence', { left: 3 })}</button>` : ''}
         </div>
       </div>
 
@@ -272,6 +302,57 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
       const costEl = container.querySelector('#hud-recruit-cost');
       if (costEl) costEl.textContent = engine.mode === 'training' ? t(lang, 'battle.freeCost') : `${cost} 糧`;
       recBtn.disabled = engine.isBenchFull() || engine.food < cost || engine.phase === 'ended' || engine.phase === 'kit';
+    }
+
+    // Story objective pill, tempTile, & special action button
+    const storyObjEl = container.querySelector('#hud-story-obj');
+    if (storyObjEl && engine.mode === 'story' && engine.storyState) {
+      const ss = engine.storyState;
+      const parts = [];
+      if (ss.siegeGate?.active) {
+        const pct = Math.max(0, Math.ceil((ss.siegeGate.hp / Math.max(1, ss.siegeGate.maxHp)) * 100));
+        parts.push(`${t(lang, 'story.siegeGateHp')} ${pct}%${ss.siegeGate.vulnerable ? ` (${t(lang, 'story.siegeGateVulnerable')})` : ''}`);
+      }
+      if (ss.convoy?.active) {
+        parts.push(`${t(lang, 'story.convoyHp')} ${ss.convoy.hp}/${ss.convoy.maxHp}`);
+      }
+      if (ss.sevenStarLamp?.active && engine.wave >= 21) {
+        parts.push(t(lang, 'story.lampProgress', { n: ss.sevenStarLamp.litCount }));
+      }
+      if (ss.escapePath?.active && engine.wave >= 21) {
+        parts.push(t(lang, 'story.escapeProgress', { n: ss.escapePath.segments }));
+      }
+      if (parts.length > 0) {
+        storyObjEl.classList.remove('hidden');
+        storyObjEl.textContent = parts.join(' · ');
+      } else {
+        storyObjEl.classList.add('hidden');
+      }
+    }
+
+    const tempWrap = container.querySelector('#temp-tile-wrap');
+    if (tempWrap) {
+      if (engine.storyState?.tempTile) {
+        tempWrap.classList.remove('hidden');
+        const tCv = container.querySelector('#temp-tile-cv');
+        const tCtx = tCv.getContext('2d');
+        tCtx.clearRect(0, 0, 38, 38);
+        drawSingleTile(tCtx, engine.storyState.tempTile, 0, 0, 38, { pad: 2, skinId: save.activeSkin });
+      } else {
+        tempWrap.classList.add('hidden');
+      }
+    }
+
+    const actBtn = container.querySelector('#btn-story-action');
+    if (actBtn) {
+      const act = engine.storyState?.specialAction;
+      if (act && !act.used) {
+        actBtn.classList.remove('hidden');
+        actBtn.textContent = act.label?.[lang] || act.label?.zh || act.id;
+        actBtn.disabled = act.cost > 0 && engine.food < act.cost;
+      } else {
+        actBtn.classList.add('hidden');
+      }
     }
 
     // Zhuge Liang next preview
@@ -475,6 +556,11 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
     const bIdx = getBenchIdxFromClient(e.clientX, e.clientY);
     if (bIdx >= 0 && engine.bench[bIdx]) {
       startDragCandidate({ type: 'bench', index: bIdx }, engine.bench[bIdx], e);
+      return;
+    }
+
+    if (e.target?.closest?.('#temp-tile-wrap') && engine.storyState?.tempTile) {
+      startDragCandidate({ type: 'temp' }, engine.storyState.tempTile, e);
       return;
     }
 
@@ -754,6 +840,15 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
     syncHud();
   });
 
+  container.querySelector('#btn-story-action')?.addEventListener('click', () => {
+    if (engine.triggerStoryAction()) {
+      audio.playSfx('ult');
+      syncHud();
+    } else {
+      app.toast(t(lang, 'battle.noFood'));
+    }
+  });
+
   container.querySelector('#btn-hoe')?.addEventListener('click', () => {
     if (uiState.placingHoe) {
       uiState.placingHoe = false;
@@ -893,6 +988,105 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
     });
   };
 
+  const _showStoryDialogue = (key, { midWave = false, forceShow = false, onDone = null } = {}) => {
+    if (engine.mode !== 'story' || !engine.chapterId) {
+      if (onDone) onDone();
+      return;
+    }
+    const lines = STORY_DIALOGUES[engine.chapterId]?.[key];
+    if (!lines || !lines.length) {
+      if (onDone) onDone();
+      return;
+    }
+    const alreadySeen = Boolean(save.storyProgress?.[engine.chapterId]?.cleared);
+    if (alreadySeen && !forceShow) {
+      if (onDone) onDone();
+      return;
+    }
+
+    const slot = container.querySelector('#story-dialogue-slot');
+    if (!slot) { if (onDone) onDone(); return; }
+
+    let idx = 0;
+    const prevPaused = paused;
+    if (!midWave) paused = true;
+
+    const closeDialogue = () => {
+      slot.innerHTML = '';
+      if (!midWave) paused = prevPaused;
+      if (onDone) onDone();
+    };
+
+    const renderLine = () => {
+      const ln = lines[idx];
+      if (!ln) { closeDialogue(); return; }
+      const spName = ln.name?.[lang] || ln.name?.zh || '';
+      const spText = ln.text?.[lang] || ln.text?.zh || '';
+      const eraLoc = (idx === 0 && key === 'start' && engine.chapter?.eraLoc)
+        ? `<div class="dlg-eraloc">${engine.chapter.eraLoc[lang] || engine.chapter.eraLoc.zh}</div>`
+        : '';
+
+      if (midWave) {
+        slot.innerHTML = `
+          <div class="story-dlg-banner">
+            <div class="dlg-speaker">${spName}</div>
+            <div class="dlg-text">${spText}</div>
+          </div>
+        `;
+        setTimeout(() => {
+          if (destroyed) return;
+          idx++;
+          if (idx < lines.length) renderLine();
+          else closeDialogue();
+        }, 3000);
+      } else {
+        slot.innerHTML = `
+          <div class="story-dlg-backdrop">
+            ${eraLoc}
+            <div class="story-dlg-box side-${ln.side || 'left'}">
+              <div class="dlg-head-row">
+                <div class="dlg-portrait-badge">${spName.slice(0, 1) || '将'}</div>
+                <div class="dlg-speaker">${spName}</div>
+                <button class="dlg-skip-btn" id="btn-dlg-skip">${t(lang, 'story.skipDialogue')}</button>
+              </div>
+              <div class="dlg-text">${spText}</div>
+              <div class="dlg-next-hint">${t(lang, 'story.nextDialogue')} ▸</div>
+            </div>
+          </div>
+        `;
+        slot.querySelector('#btn-dlg-skip')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeDialogue();
+        });
+        slot.querySelector('.story-dlg-backdrop')?.addEventListener('click', () => {
+          idx++;
+          if (idx < lines.length) renderLine();
+          else closeDialogue();
+        });
+      }
+    };
+
+    renderLine();
+  };
+
+  const _showStoryBossIntro = (bossId) => {
+    const bSpec = STORY_BOSSES[bossId];
+    if (!bSpec) return;
+    const slot = container.querySelector('#story-boss-intro-slot');
+    if (!slot) return;
+    const bTitle = bSpec.title?.[lang] || bSpec.title?.zh || '';
+    const bName = bSpec.name?.[lang] || bSpec.name?.zh || '';
+    slot.innerHTML = `
+      <div class="story-boss-curtain">
+        <div class="boss-curtain-title">${bTitle}</div>
+        <div class="boss-curtain-name">${bName}</div>
+      </div>
+    `;
+    setTimeout(() => {
+      if (!destroyed) slot.innerHTML = '';
+    }, 1450);
+  };
+
   const _openSettlementModal = (summary) => {
     paused = true;
     const slot = container.querySelector('#battle-modal-slot');
@@ -923,6 +1117,20 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
         </div>
       ` : '';
 
+      const storyBonusHtml = (engine.mode === 'story' && isWin) ? `
+        ${summary.isIfEnding && engine.chapter?.ifEnding ? `
+          <div class="stage-section story-if-banner">
+            <strong>✦ ${t(lang, 'story.ifEndingTitle', { title: engine.chapter.ifEnding.title[lang] || engine.chapter.ifEnding.title.zh })}</strong>
+            <div>${t(lang, 'story.ifRewardNote', { title: engine.chapter.ifEnding.rewardTitle[lang] || engine.chapter.ifEnding.rewardTitle.zh })}</div>
+          </div>
+        ` : ''}
+        ${summary.storyClear?.firstClear && summary.storyClear.reward ? `
+          <div class="stage-section">
+            <strong>${t(lang, 'story.firstClearReward', { iron: summary.storyClear.reward.iron, frag: summary.storyClear.reward.fragments })}</strong>
+          </div>
+        ` : ''}
+      ` : '';
+
       slot.innerHTML = `
         <div class="modal-backdrop dark">
           <div class="scroll-modal">
@@ -931,6 +1139,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
               <div class="settle-stamp ${isWin ? 'stamp-win' : 'stamp-lose'}">${isWin ? t(lang, 'battle.victory') : t(lang, 'battle.defeat')}</div>
               <p class="muted">${isWin ? t(lang, 'battle.victorySub') : t(lang, 'battle.defeatSub')}</p>
               ${starsHtml}
+              ${storyBonusHtml}
               ${famedPickHtml}
               ${(dropsHtml || fragHtml) ? `<div class="stage-section"><strong>${t(lang, 'battle.drops')}</strong><div class="drop-wrap">${dropsHtml}</div>${fragHtml}${skinHtml}</div>` : ''}
               ${unlocksHtml ? `<div class="stage-section"><strong>${t(lang, 'battle.newUnlocks')}</strong><div class="drop-wrap">${unlocksHtml}</div></div>` : ''}
@@ -957,7 +1166,11 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
 
       slot.querySelector('#btn-settle-map').addEventListener('click', () => {
         slot.innerHTML = '';
-        app.navigate('campaign');
+        if (engine.mode === 'story' && engine.chapter) {
+          app.navigate('campaign', { openMode: 'story', storyLine: engine.chapter.line });
+        } else {
+          app.navigate('campaign');
+        }
       });
       slot.querySelector('#btn-settle-menu').addEventListener('click', () => {
         slot.innerHTML = '';
@@ -972,6 +1185,8 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
   if (engine.phase === 'kit') {
     if (engine.pickingCharModal) _openPickCharModal();
     else _openKitModal();
+  } else if (engine.mode === 'story' && engine.wave === 1 && !engineSnapshot) {
+    _showStoryDialogue('start', { midWave: false });
   } else if (!save.tutorialSeen && engine.mode === 'campaign') {
     paused = true;
     const slot = container.querySelector('#battle-modal-slot');

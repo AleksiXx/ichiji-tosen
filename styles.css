@@ -2010,3 +2010,306 @@ ruby rt { font-size: 9.5px; color: var(--ink-light); font-weight: normal; letter
   color: #1f634f;
   background: rgba(47, 111, 94, 0.12);
 }
+
+/* ==================== STORY MODE STYLES ==================== */
+.story-mode-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 16px;
+}
+.story-line-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.story-line-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid #8A7E72;
+  background: rgba(244, 236, 220, 0.9);
+  color: #2B2622;
+  font-weight: 700;
+  cursor: pointer;
+}
+.story-line-btn.active.shu {
+  border-color: #2F6F5E;
+  background: linear-gradient(135deg, #2F6F5E, #1D4A3E);
+  color: #F7EFE0;
+}
+.story-line-btn.active.oda {
+  border-color: #B3262A;
+  background: linear-gradient(135deg, #B3262A, #7E191C);
+  color: #F7EFE0;
+}
+.story-volume-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.story-volume-title {
+  font-family: "Yuji Syuku", serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #2B2622;
+  padding-left: 6px;
+  border-left: 3px solid #B3262A;
+}
+.story-chapter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.story-ch-card {
+  display: flex;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1.5px solid #B5A68E;
+  background: rgba(250, 245, 235, 0.94);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.story-ch-card.locked {
+  opacity: 0.6;
+  filter: grayscale(0.4);
+}
+.story-ch-art {
+  width: 64px;
+  min-height: 78px;
+  border-radius: 6px;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid #8A7E72;
+  flex-shrink: 0;
+}
+.story-ch-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.story-ch-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.story-ch-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: #1A1714;
+}
+.story-ch-waves {
+  font-size: 11px;
+  color: #6B5E52;
+  white-space: nowrap;
+}
+.story-ch-eraloc {
+  font-size: 11px;
+  color: #8A4A2A;
+}
+.story-ch-obj {
+  font-size: 12px;
+  color: #3E362E;
+}
+.story-ch-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2px;
+}
+.story-ch-stars {
+  font-size: 13px;
+}
+.story-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.story-tag.loss {
+  background: #4A3A5A;
+  color: #F7EFE0;
+}
+.story-tag.if-tag {
+  background: #C9A227;
+  color: #1A1714;
+}
+.story-reward-tag {
+  font-size: 11px;
+  color: #2F6F5E;
+  font-weight: 600;
+}
+.story-obj-pill {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(26, 23, 20, 0.84);
+  color: #F7EFE0;
+  border: 1px solid #C9A227;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  z-index: 12;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.temp-tile-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 6px;
+  border: 1.5px dashed #C9A227;
+  border-radius: 8px;
+  background: rgba(250, 245, 235, 0.9);
+  cursor: grab;
+}
+.temp-tile-wrap small {
+  font-size: 9px;
+  color: #8A4A2A;
+  font-weight: 700;
+}
+.story-act-btn {
+  background: #C9A227 !important;
+  color: #1A1714 !important;
+  border-color: #1A1714 !important;
+  font-weight: 700;
+}
+.story-dlg-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 16, 14, 0.45);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 12px;
+  z-index: 40;
+}
+.dlg-eraloc {
+  align-self: center;
+  margin-bottom: auto;
+  margin-top: 24px;
+  background: rgba(26, 23, 20, 0.88);
+  color: #EFE4CC;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid #C9A227;
+  font-family: "Yuji Syuku", serif;
+  font-size: 14px;
+}
+.story-dlg-box {
+  background: #F6EFE0;
+  border: 2px solid #2B2622;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.dlg-head-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.dlg-portrait-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #2B2622;
+  color: #F6EFE0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Yuji Syuku", serif;
+  font-size: 16px;
+  border: 1.5px solid #C9A227;
+}
+.dlg-speaker {
+  font-weight: 700;
+  color: #8A2A2A;
+  font-size: 14px;
+  flex: 1;
+}
+.dlg-skip-btn {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #8A7E72;
+  background: transparent;
+  color: #2B2622;
+  font-size: 11px;
+  cursor: pointer;
+}
+.dlg-text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #1A1714;
+}
+.dlg-next-hint {
+  text-align: right;
+  font-size: 11px;
+  color: #8A7E72;
+  margin-top: 4px;
+}
+.story-dlg-banner {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  background: rgba(246, 239, 224, 0.95);
+  border: 2px solid #2B2622;
+  border-radius: 10px;
+  padding: 8px 12px;
+  z-index: 30;
+  pointer-events: none;
+}
+.story-boss-curtain {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 14, 12, 0.84);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 45;
+  pointer-events: none;
+}
+.boss-curtain-title {
+  color: #C9A227;
+  font-size: 16px;
+  letter-spacing: 3px;
+  margin-bottom: 6px;
+}
+.boss-curtain-name {
+  color: #F6EFE0;
+  font-family: "Yuji Syuku", serif;
+  font-size: 40px;
+  text-shadow: 0 2px 12px rgba(179, 38, 42, 0.8);
+}
+.story-if-banner {
+  background: rgba(201, 162, 39, 0.16);
+  border: 1.5px solid #C9A227;
+  border-radius: 8px;
+  padding: 8px;
+  color: #6E4A10;
+}
+.story-replay-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 55vh;
+  overflow-y: auto;
+  margin-top: 10px;
+}
+.replay-line {
+  font-size: 13px;
+  line-height: 1.45;
+  border-bottom: 1px dashed #D6C7AE;
+  padding-bottom: 4px;
+}

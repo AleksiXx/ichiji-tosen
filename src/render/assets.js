@@ -19,12 +19,16 @@ const MAP_FILES = {
   '05_nagashino': 'map_05_nagashino.jpg',
   '06_sekigahara': 'map_06_sekigahara.jpg',
   '07_ranse': 'map_07_ranse.jpg',
+  '08_siege': 'map_08_siege.jpg',
+  '09_escort': 'map_09_escort.jpg',
 };
 
 const UI_FILES = {
   menuBg: 'ui_menu_bg.jpg',
   worldMap: 'ui_worldmap.jpg',
   paperTex: 'ui_paper_tex.jpg',
+  zhugeliang_if: 'portrait_zhugeliang_if.jpg',
+  nobunaga_if: 'portrait_nobunaga_if.jpg',
 };
 
 function loadInto(bucket, key, filename) {

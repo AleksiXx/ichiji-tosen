@@ -121,8 +121,18 @@ export const CONSTANTS = {
     shield: { id: 'shield', hp: 220, speed: 0.40, food: 3, exp: 1, block: 7, dodge: 0, leakDmg: 1 },
     cav: { id: 'cav', hp: 115, speed: 0.98, food: 2, exp: 1, block: 0, dodge: 0, leakDmg: 1 },
     ninja: { id: 'ninja', hp: 105, speed: 0.70, food: 3, exp: 1, block: 0, dodge: 0.25, leakDmg: 1 },
+    crossbow: { id: 'crossbow', hp: 126, speed: 0.45, food: 3, exp: 2, block: 0, dodge: 0, leakDmg: 1, stunOnPass: 1.0 },
     elite: { id: 'elite', hp: 1400, speed: 0.40, food: 15, exp: 5, block: 0, dodge: 0, leakDmg: 1, immuneKnockback: true },
   },
+
+  // Story Mode Scaling (tuned for 20/30-wave restricted-pool playability)
+  STORY_WAVE_HP_GROWTH: 1.10,
+  STORY_CHAPTER_HP_INC: 0.04,
+  STORY_MIDBOSS_MULT: 8,
+  STORY_BOSS_MULT: 24,
+  STORY_FINAL_BOSS_MULT: 32,
+  STORY_PITY_HALF_MULT: 4,
+  STORY_PITY_NO_NAME_STREAK: 8,
 
   // Difficulty
   DIFFICULTY: {
