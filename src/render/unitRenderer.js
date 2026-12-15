@@ -1,5 +1,7 @@
 import { GENERAL_MAP } from '../data/generals.js';
 import { BOSSES, MID_BOSSES } from '../data/maps.js';
+import { STORY_BOSSES } from '../data/storyBosses.js';
+import { t } from '../data/i18n.js';
 
 /**
  * Draw historical Japanese Kamon (家纹) centered at (cx, cy) with radius r.
@@ -1641,9 +1643,12 @@ function _drawEnemy(ctx, e, px, py, cellSize, campColor, time, mapFaction = 'sg'
     const bh = (isBoss || isMidBoss) ? 5.5 : 4;
     const by = -21 * scale;
     if (isBoss || isMidBoss) {
-      const bTitle = e.storyBoss?.title?.[lang] || e.storyBoss?.title?.zh || t(lang, `bosses.${e.bossId}.title`);
-      const bName = e.storyBoss?.name?.[lang] || e.storyBoss?.name?.zh || t(lang, `bosses.${e.bossId}.name`);
-      const label = (bTitle && !bTitle.startsWith('bosses.')) ? `${bTitle}·${bName}` : bName;
+      const sb = e.storyBoss || STORY_BOSSES[e.bossId];
+      const rawTitle = sb?.title?.[lang] || sb?.title?.zh || t(lang, `bosses.${e.bossId}.title`);
+      const rawName = sb?.name?.[lang] || sb?.name?.zh || t(lang, `bosses.${e.bossId}.name`);
+      const bTitle = (rawTitle && !String(rawTitle).startsWith('bosses.')) ? rawTitle : '';
+      const bName = (rawName && !String(rawName).startsWith('bosses.')) ? rawName : (lang === 'ja' ? '敵将' : '敌将');
+      const label = bTitle ? `${bTitle}·${bName}` : bName;
       const phaseKanji = ['壱', '弐', '参', '肆'][(e.bossForm ? e.bossForm - 1 : (e.storyPhaseIdx || 0))] || '壱';
       ctx.font = 'bold 8.5px "LXGW WenKai", sans-serif';
       const tw = ctx.measureText(label).width;

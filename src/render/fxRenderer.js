@@ -1,6 +1,19 @@
 import { GENERAL_MAP } from '../data/generals.js';
 import { BOSSES } from '../data/maps.js';
+import { STORY_BOSSES } from '../data/storyBosses.js';
 import { t } from '../data/i18n.js';
+
+function _getBossInfo(bossId, lang) {
+  const sb = STORY_BOSSES[bossId];
+  const rawName = sb?.name?.[lang] || sb?.name?.zh || t(lang, `bosses.${bossId}.name`);
+  const rawTitle = sb?.title?.[lang] || sb?.title?.zh || t(lang, `bosses.${bossId}.title`);
+  const rawQuote = sb?.lines?.intro?.[lang] || sb?.lines?.intro?.zh || t(lang, `bosses.${bossId}.quote`);
+  return {
+    name: (rawName && !String(rawName).startsWith('bosses.')) ? rawName : (lang === 'ja' ? '敵将' : '敌将'),
+    title: (rawTitle && !String(rawTitle).startsWith('bosses.')) ? rawTitle : '',
+    quote: (rawQuote && !String(rawQuote).startsWith('bosses.')) ? rawQuote : '',
+  };
+}
 
 export class FXManager {
   constructor() {
@@ -109,8 +122,9 @@ export class FXManager {
       this.effects.push({ kind: 'ink_splat', x: payload.x, y: payload.y, count, life: 0, maxLife: 0.45 });
     } else if (type === 'boss_spawn' || type === 'midboss_spawn') {
       const isMid = type === 'midboss_spawn';
-      const bName = t(lang, `bosses.${payload.bossId}.name`);
-      const bTitle = t(lang, `bosses.${payload.bossId}.title`);
+      const info = _getBossInfo(payload.bossId, lang);
+      const bName = info.name;
+      const bTitle = info.title;
       const sub = lang === 'ja'
         ? (isMid ? '【中ボス襲来】' : '【大ボス襲来】')
         : (isMid ? '【小BOSS来袭】' : '【大BOSS来袭】');
@@ -119,18 +133,17 @@ export class FXManager {
         this.shakeTime = 0.22;
         this.shakeAmp = isMid ? 3.5 : 5;
       }
-      const quote = t(lang, `bosses.${payload.bossId}.quote`);
-      const hasQuote = quote && !quote.startsWith('bosses.');
+      const head = bTitle ? `${bTitle} ${bName}` : bName;
       this.bossIntro = {
         bossId: payload.bossId,
         isMidBoss: isMid,
-        sub: hasQuote ? `${sub} · 「${quote}」` : sub,
-        text: lang === 'ja' ? `${bTitle} ${bName} 襲来！` : `${bTitle} ${bName} 来袭！`,
+        sub: info.quote ? `${sub} · 「${info.quote}」` : sub,
+        text: lang === 'ja' ? `${head} 襲来！` : `${head} 来袭！`,
         timer: dur,
         maxTimer: dur,
       };
     } else if (type === 'boss_defeat') {
-      const bName = t(lang, `bosses.${payload.bossId}.name`);
+      const { name: bName } = _getBossInfo(payload.bossId, lang);
       const suffix = payload.defeatAnim === 'retreat'
         ? (lang === 'ja' ? '敗走！' : '败走！')
         : (lang === 'ja' ? '撃破！' : '阵斩！');
@@ -144,7 +157,7 @@ export class FXManager {
         maxLife: 1.0,
       });
     } else if (type === 'boss_phase_quote') {
-      const bName = t(lang, `bosses.${payload.bossId}.name`);
+      const { name: bName } = _getBossInfo(payload.bossId, lang);
       this.banners.push({
         kind: 'calligraphy',
         text: `${bName} · ${lang === 'ja' ? '本気' : '怒涛阶段'}`,
