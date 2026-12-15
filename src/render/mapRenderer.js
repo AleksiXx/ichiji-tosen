@@ -251,6 +251,9 @@ export function renderMapAndGrid(ctx, engine, layout, uiState) {
     }
   }
 
+  // 2.5 Flowing route direction chevrons (shows enemy march direction S -> Z)
+  _drawRouteDirectionChevrons(ctx, map, offsetX, offsetY, cellSize, time);
+
   // 3. Nagashino fences & fence placement hints
   if (map.gimmick === 'fence') {
     if (uiState.placingFence) {
@@ -491,10 +494,127 @@ function _drawSpawnGate(ctx, x, y, s, color) {
   ctx.restore();
 }
 
+function _getHQEntryDirs(routes, zCol, zRow) {
+  const dirs = new Set();
+  for (const rt of routes || []) {
+    if (!rt || rt.length < 2) continue;
+    const [pc, pr] = rt[rt.length - 2];
+    const [ec, er] = rt[rt.length - 1];
+    if (ec !== zCol || er !== zRow) continue;
+    const dx = ec - pc;
+    const dy = er - pr;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      dirs.add(dx > 0 ? 'left' : 'right');
+    } else {
+      dirs.add(dy > 0 ? 'top' : 'bottom');
+    }
+  }
+  return dirs;
+}
+
+function _drawRouteDirectionChevrons(ctx, map, offsetX, offsetY, cellSize, time) {
+  if (!map.routes || !map.routes.length) return;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const spacing = 2.0;
+  const phase = (time * 0.65) % spacing;
+
+  for (const rt of map.routes) {
+    if (!rt || rt.length < 2) continue;
+    let total = 0;
+    const segs = [];
+    for (let i = 0; i < rt.length - 1; i++) {
+      const [c1, r1] = rt[i];
+      const [c2, r2] = rt[i + 1];
+      const len = Math.hypot(c2 - c1, r2 - r1);
+      if (len > 0) segs.push({ c1, r1, c2, r2, len, start: total });
+      total += len;
+    }
+    for (let d = 0.6 + phase; d < total - 0.55; d += spacing) {
+      const seg = segs.find(s => d >= s.start && d <= s.start + s.len);
+      if (!seg) continue;
+      const tPos = (d - seg.start) / seg.len;
+      const gc = seg.c1 + (seg.c2 - seg.c1) * tPos;
+      const gr = seg.r1 + (seg.r2 - seg.r1) * tPos;
+      const px = offsetX + (gc + 0.5) * cellSize;
+      const py = offsetY + (gr + 0.5) * cellSize;
+      const ang = Math.atan2(seg.r2 - seg.r1, seg.c2 - seg.c1);
+      const sz = Math.max(4.5, cellSize * 0.13);
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(ang);
+      ctx.strokeStyle = 'rgba(24, 21, 18, 0.72)';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(-sz * 0.55, -sz * 0.75);
+      ctx.lineTo(sz * 0.55, 0);
+      ctx.lineTo(-sz * 0.55, sz * 0.75);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(244, 232, 200, 0.78)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
 function _drawHQ(ctx, x, y, s, engine) {
   ctx.save();
   const cx = x + s * 0.5;
   const factionColor = engine.map.faction === 'sg' ? '#2F6F5E' : (engine.map.faction === 'sk' ? '#1F2A44' : '#8A1F1F');
+
+  // Stone parapet walls on non-entry sides & stone entry steps on route entry side(s)
+  let zCol = -1, zRow = -1;
+  for (let r = 0; r < engine.map.grid.length; r++) {
+    const c = engine.map.grid[r].indexOf('Z');
+    if (c >= 0) { zCol = c; zRow = r; break; }
+  }
+  const entryDirs = _getHQEntryDirs(engine.map.routes, zCol, zRow);
+  if (entryDirs.size > 0) {
+    const sides = [
+      { dir: 'top', x1: x + 1, y1: y + 2, x2: x + s - 1, y2: y + 2, nx: 0, ny: 1 },
+      { dir: 'bottom', x1: x + 1, y1: y + s - 2, x2: x + s - 1, y2: y + s - 2, nx: 0, ny: -1 },
+      { dir: 'left', x1: x + 2, y1: y + 1, x2: x + 2, y2: y + s - 1, nx: 1, ny: 0 },
+      { dir: 'right', x1: x + s - 2, y1: y + 1, x2: x + s - 2, y2: y + s - 1, nx: -1, ny: 0 },
+    ];
+    for (const sd of sides) {
+      if (entryDirs.has(sd.dir)) {
+        // Stone entry steps / gate threshold on incoming route edge
+        const mx = (sd.x1 + sd.x2) / 2;
+        const my = (sd.y1 + sd.y2) / 2;
+        ctx.fillStyle = '#D7CCB4';
+        ctx.strokeStyle = '#2B2622';
+        ctx.lineWidth = 1.4;
+        for (let k = 0; k < 2; k++) {
+          const off = k * 4;
+          if (sd.dir === 'left' || sd.dir === 'right') {
+            ctx.fillRect(mx + sd.nx * off - 2, my - s * 0.26, 4, s * 0.52);
+            ctx.strokeRect(mx + sd.nx * off - 2, my - s * 0.26, 4, s * 0.52);
+          } else {
+            ctx.fillRect(mx - s * 0.26, my + sd.ny * off - 2, s * 0.52, 4);
+            ctx.strokeRect(mx - s * 0.26, my + sd.ny * off - 2, s * 0.52, 4);
+          }
+        }
+      } else {
+        // Sturdy castle parapet wall sealing off non-entry edges
+        ctx.strokeStyle = '#1E1A16';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(sd.x1, sd.y1);
+        ctx.lineTo(sd.x2, sd.y2);
+        ctx.stroke();
+        ctx.strokeStyle = '#B8AF9B';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+  }
 
   // Ground shadow
   ctx.fillStyle = 'rgba(26, 23, 20, 0.25)';
