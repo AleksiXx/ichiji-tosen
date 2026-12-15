@@ -176,9 +176,11 @@
       blade: '刀将',
       spear: '枪将',
       bow: '弓将',
+      cannon: '炮将',
       bladeWeapon: '刀类',
       spearWeapon: '枪类',
       bowWeapon: '弓类',
+      cannonWeapon: '炮类',
     },
     campaign: {
       title: '天下大势',
@@ -274,52 +276,52 @@
       copied: '存档文本已复制到剪贴板',
     },
     generals: {
-      liubei: { name: '刘备', bio: '仁德之主，以双股剑号令三军，桃园一诺永世不移。', passive: '相邻其他武将攻击 +15%', ultName: '桃园誓', ultDesc: '全军攻速 +50%，持续 6 秒（名器：9 秒且全军攻击 +20%）' },
-      guanyu: { name: '关羽', bio: '美髯公威震华夏，青龙偃月刀下不留敌酋。', passive: '对 Boss 伤害 ×1.3', ultName: '青龙斩', ultDesc: '以敌最密处半径 2.2 格内造成 8 倍攻击伤害（名器：半径翻倍为 4.4 格）' },
-      zhangfei: { name: '张飞', bio: '万夫不当之勇，当阳桥头一声断喝震慑千军。', passive: '每次攻击攻速 +5%（最多 +50%，2 秒未攻清零）', ultName: '当阳喝', ultDesc: '敌最密处半径 3 格眩晕 2 秒并造成 2 倍攻击伤害（名器：眩晕 +1 秒）' },
-      zhaoyun: { name: '赵云', bio: '一身是胆的白马银枪，长坂坡七进七出救主于危难。', passive: '主公剩 1 血时伤害 ×2', ultName: '七进出', ultDesc: '每条路白龙残影往返突刺 1 次，经过造成 3 倍伤害（名器：多往返 1 次）' },
-      huangzhong: { name: '黄忠', bio: '老当益壮的神射手，百步穿杨定鼎定军山。', passive: '在场每过一波攻击 +3%', ultName: '穿杨', ultDesc: '对当前血最高敌人造成 15 倍攻击伤害并定格 0.5 秒（名器：同时射穿前两名）' },
-      zhugeliang: { name: '诸葛亮', bio: '卧龙先生羽扇纶巾，运筹帷幄而借东风破敌。', passive: '在场时募兵按钮预显示下一字', ultName: '借东风', ultDesc: '全场敌人灼烧 4 秒，每秒 1.5 倍攻击（名器：伤害 +30%，持续 6 秒）' },
-      machao: { name: '马超', bio: '西凉锦马超，铁骑奔腾无视敌阵盾牌。', passive: '普攻无视盾兵格挡', ultName: '西凉突骑', ultDesc: '白马骑兵从主公端冲向出生点，经过造成 6 倍伤害（名器：附带击退 1 格）' },
-      zhouyu: { name: '周瑜', bio: '曲有误周郎顾，谈笑间赤壁火海连天。', passive: '普攻附带灼烧 3 秒（每秒本次伤害 30%）', ultName: '业火', ultDesc: '敌最密处路段起火 5 格持续 5 秒，每秒 2 倍伤害（名器：7 格 7 秒）' },
-      simayi: { name: '司马懿', bio: '冢虎隐忍老谋深算，狼顾之相令全军凝滞。', passive: '在场每过一波攻击 +4%', ultName: '狼顾', ultDesc: '全场定身 3 秒（名器：4.5 秒，期间敌人受伤 +20%）' },
-      nobunaga: { name: '织田信长', bio: '第六天魔王革新铁炮战法，三段齐射焚尽旧时代。', passive: '每击杀 1 敌攻击 +1%（最多 +50%）', ultName: '三段击', ultDesc: '每 0.45 秒全场齐射 1 次共 3 轮，每轮 3 倍伤害（名器：4 轮）' },
-      shingen: { name: '武田信玄', bio: '甲斐之虎旗帜如林，风林火山随战局流转。', passive: '风林火山按波轮换：攻速+30%/射程+1/攻击+30%/防首漏', ultName: '骑马军', ultDesc: '全场敌人受 5 倍攻击伤害并击退 1.2 格（名器：伤害×1.4，击退 1.8 格）' },
-      kenshin: { name: '上杉谦信', bio: '越后军神披毘字旗，车悬之阵寒光凛冽。', passive: '暴击率 +20%', ultName: '车悬阵', ultDesc: '敌最密处半径 2.5 格旋转斩 5 次，每次 2 倍伤害并减速 30%（名器：7 次，减速 50%）' },
-      yukimura: { name: '真田幸村', bio: '日本第一兵披挂赤备，敌人越近主公战意越炽。', passive: '敌人已走路程越远伤害越高（最多 +60%）', ultName: '赤备突击', ultDesc: '对最强敌人造成 12 倍攻击伤害（名器：同时打击最强的两个）' },
-      masamune: { name: '伊达政宗', bio: '奥州独眼龙持双枪纵横，龙雷链击如疾风骤雨。', passive: '连攻同一目标每次 +10%（最多 +80%）且不换目标', ultName: '龙雷', ultDesc: '闪电连锁跳 6 次，首跳 5 倍后每跳 ×0.9（名器：连锁 9 次）' },
+      liubei: { name: '刘备', bio: '仁德之主，以双股剑号令三军，桃园一诺永世不移。', passive: '相邻其他武将攻击 +15%', ultName: '桃園誓', ultDesc: '全军攻速 +50%，持续 6 秒（名器：9 秒且全军攻击 +20%）' },
+      guanyu: { name: '关羽', bio: '美髯公威震华夏，青龙偃月刀下不留敌酋。', passive: '对 Boss 伤害 ×1.3', ultName: '青龍斬', ultDesc: '以敌最密处半径 2.2 格内造成 8 倍攻击伤害（名器：半径翻倍为 4.4 格）' },
+      zhangfei: { name: '张飞', bio: '万夫不当之勇，当阳桥头一声断喝震慑千军。', passive: '每次攻击攻速 +5%（最多 +50%，2 秒未攻清零）', ultName: '當陽喝', ultDesc: '敌最密处半径 3 格眩晕 2 秒并造成 2 倍攻击伤害（名器：眩晕 +1 秒）' },
+      zhaoyun: { name: '赵云', bio: '一身是胆的白马银枪，长坂坡七进七出救主于危难。', passive: '主公剩 1 血时伤害 ×2', ultName: '七進出', ultDesc: '每条路白龙残影往返突刺 1 次，经过造成 3 倍伤害（名器：多往返 1 次）' },
+      huangzhong: { name: '黄忠', bio: '老当益壮的神射手，百步穿杨定鼎定军山。', passive: '在场每过一波攻击 +3%', ultName: '穿楊', ultDesc: '对当前血最高敌人造成 15 倍攻击伤害并定格 0.5 秒（名器：同时射穿前两名）' },
+      zhugeliang: { name: '诸葛亮', bio: '卧龙先生羽扇纶巾，运筹帷幄而借东风破敌。', passive: '在场时募兵按钮预显示下一字', ultName: '借東風', ultDesc: '全场敌人灼烧 4 秒，每秒 1.5 倍攻击（名器：伤害 +30%，持续 6 秒）' },
+      machao: { name: '马超', bio: '西凉锦马超，铁骑奔腾无视敌阵盾牌。', passive: '普攻无视盾兵格挡', ultName: '西涼突騎', ultDesc: '白马骑兵从主公端冲向出生点，经过造成 6 倍伤害（名器：附带击退 1 格）' },
+      zhouyu: { name: '周瑜', bio: '曲有误周郎顾，谈笑间赤壁火海连天。', passive: '普攻附带灼烧 3 秒（每秒本次伤害 30%）', ultName: '業火', ultDesc: '敌最密处路段起火 5 格持续 5 秒，每秒 2 倍伤害（名器：7 格 7 秒）' },
+      simayi: { name: '司马懿', bio: '冢虎隐忍老谋深算，狼顾之相令全军凝滞。', passive: '在场每过一波攻击 +4%', ultName: '狼顧', ultDesc: '全场定身 3 秒（名器：4.5 秒，期间敌人受伤 +20%）' },
+      nobunaga: { name: '织田信长', bio: '第六天魔王革新铁炮战法，三段齐射焚尽旧时代。', passive: '每击杀 1 敌攻击 +1%（最多 +50%）', ultName: '三段撃', ultDesc: '每 0.45 秒全场齐射 1 次共 3 轮，每轮 3 倍伤害（名器：4 轮）' },
+      shingen: { name: '武田信玄', bio: '甲斐之虎旗帜如林，风林火山随战局流转。', passive: '风林火山按波轮换：攻速+30%/射程+1/攻击+30%/防首漏', ultName: '騎馬軍', ultDesc: '全场敌人受 5 倍攻击伤害并击退 1.2 格（名器：伤害×1.4，击退 1.8 格）' },
+      kenshin: { name: '上杉谦信', bio: '越后军神披毘字旗，车悬之阵寒光凛冽。', passive: '暴击率 +20%', ultName: '車懸陣', ultDesc: '敌最密处半径 2.5 格旋转斩 5 次，每次 2 倍伤害并减速 30%（名器：7 次，减速 50%）' },
+      yukimura: { name: '真田幸村', bio: '日本第一兵披挂赤备，敌人越近主公战意越炽。', passive: '敌人已走路程越远伤害越高（最多 +60%）', ultName: '赤備突撃', ultDesc: '对最强敌人造成 12 倍攻击伤害（名器：同时打击最强的两个）' },
+      masamune: { name: '伊达政宗', bio: '奥州独眼龙持双枪纵横，龙雷链击如疾风骤雨。', passive: '连攻同一目标每次 +10%（最多 +80%）且不换目标', ultName: '龍雷', ultDesc: '闪电连锁跳 6 次，首跳 5 倍后每跳 ×0.9（名器：连锁 9 次）' },
       tadakatsu: { name: '本多忠胜', bio: '东国无双身经百战未尝负伤，名枪蜻蛉切所向披靡。', passive: '所占格子免疫落雷、定字与妖雾', ultName: '蜻蛉切', ultDesc: '整行或整列 6 倍伤害并斩杀 15% 以下非 Boss（名器：斩杀线 25%）' },
       hideyoshi: { name: '丰臣秀吉', bio: '墨俣一夜筑城立奇功，巧取军粮稳固后方。', passive: '每波结束额外获得 5 军粮', ultName: '一夜城', ultDesc: '每条路最前敌人前筑墙挡敌 4 秒（名器：6 秒且撞墙每秒受 1 倍伤害）' },
-      ieyasu: { name: '德川家康', bio: '隐忍待时而成大器，葵纹铁壁守护本阵。', passive: '主公掉过血后全军攻击 +10%', ultName: '铁壁', ultDesc: '主公获得护盾挡下本波下 1 次漏敌（名器：挡 2 次）' },
-      yoshihiro: { name: '岛津义弘', bio: '鬼石曼子善用钓野伏，聚敌歼灭震慑敌胆。', passive: '击杀时吓退 1.2 格内敌人 0.5 格并减速 40%', ultName: '钓野伏', ultDesc: '聚拢 2.5 格内同路敌人后齐射造成 6 倍伤害（名器：伤害 ×2）' },
-      liufeng: { name: '刘封', bio: '刘备义子随军征战，勤恳筹粮补给前线。', passive: '每次击杀额外 +1 军粮', ultName: '弱·桃园誓', ultDesc: '5 级解锁弱化版终结技' },
-      guanping: { name: '关平', bio: '关羽长子稳重勇毅，刀法承自青龙余威。', passive: '每第 5 击横扫周围 1.6 格造成 1 倍伤害', ultName: '弱·青龙斩', ultDesc: '5 级解锁弱化版终结技' },
-      zhangbao: { name: '张苞', bio: '张飞之子继承蛇矛神威，怒吼亦能震晕敌军。', passive: '每次命中 12% 概率眩晕 1 秒', ultName: '弱·当阳喝', ultDesc: '5 级解锁弱化版终结技' },
-      zhaoguang: { name: '赵广', bio: '赵云次子枪法沉稳，刺击附带寒霜减速。', passive: '命中使敌人减速 30%，持续 1.5 秒', ultName: '弱·七进出', ultDesc: '5 级解锁弱化版终结技' },
-      huangxu: { name: '黄叙', bio: '黄忠之子目光如炬，远距狙射尤为致命。', passive: '目标距离超过 2.5 格时伤害 +20%', ultName: '弱·穿杨', ultDesc: '5 级解锁弱化版终结技' },
-      zhugezhan: { name: '诸葛瞻', bio: '诸葛亮之子饱读兵书，借火攻余韵克敌。', passive: '普攻附带灼烧 3 秒（每秒本次伤害 30%）', ultName: '弱·借东风', ultDesc: '5 级解锁弱化版终结技' },
-      madai: { name: '马岱', bio: '马超从弟机警果敢，专斩敌方强将。', passive: '对精英和 Boss 伤害 +20%', ultName: '弱·西凉突骑', ultDesc: '5 级解锁弱化版终结技' },
-      huanggai: { name: '黄盖', bio: '东吴老将忠烈无双，火攻之中鞭影如龙。', passive: '对正在灼烧的敌人伤害 +30%', ultName: '弱·业火', ultDesc: '5 级解锁弱化版终结技' },
-      dengai: { name: '邓艾', bio: '奇袭高手善观地形，长枪探刺射程远超常人。', passive: '射程 +1（射程 3 格）', ultName: '弱·狼顾', ultDesc: '5 级解锁弱化版终结技' },
-      nobutada: { name: '织田信忠', bio: '信长嫡子沉稳继志，短炮轰击范围更广。', passive: '炮击爆炸半径增至 1.5 格', ultName: '弱·三段击', ultDesc: '5 级解锁弱化版终结技' },
-      masakage: { name: '山县昌景', bio: '武田赤备勇猛先锋，长枪突刺可击退敌军。', passive: '命中击退敌人 0.25 格', ultName: '弱·骑马军', ultDesc: '5 级解锁弱化版终结技' },
-      kagekatsu: { name: '上杉景胜', bio: '谦信养子寡言刚毅，刀锋凌厉暴击频出。', passive: '暴击率 +10%', ultName: '弱·车悬阵', ultDesc: '5 级解锁弱化版终结技' },
-      nobuyuki: { name: '真田信之', bio: '幸村之兄顾全大局，危急时刻箭如雨下。', passive: '主公掉过血后攻速 +30%', ultName: '弱·赤备突击', ultDesc: '5 级解锁弱化版终结技' },
-      kagetsuna: { name: '片仓景纲', bio: '政宗股肱良臣，运筹帷幄助友军屡出奇击。', passive: '相邻武将暴击率 +10%', ultName: '弱·龙雷', ultDesc: '5 级解锁弱化版终结技' },
+      ieyasu: { name: '德川家康', bio: '隐忍待时而成大器，葵纹铁壁守护本阵。', passive: '主公掉过血后全军攻击 +10%', ultName: '鐵壁', ultDesc: '主公获得护盾挡下本波下 1 次漏敌（名器：挡 2 次）' },
+      yoshihiro: { name: '岛津义弘', bio: '鬼石曼子善用钓野伏，聚敌歼灭震慑敌胆。', passive: '击杀时吓退 1.2 格内敌人 0.5 格并减速 40%', ultName: '釣野伏', ultDesc: '聚拢 2.5 格内同路敌人后齐射造成 6 倍伤害（名器：伤害 ×2）' },
+      liufeng: { name: '刘封', bio: '刘备义子随军征战，勤恳筹粮补给前线。', passive: '每次击杀额外 +1 军粮', ultName: '弱·桃園誓', ultDesc: '5 级解锁弱化版终结技' },
+      guanping: { name: '关平', bio: '关羽长子稳重勇毅，刀法承自青龙余威。', passive: '每第 5 击横扫周围 1.6 格造成 1 倍伤害', ultName: '弱·青龍斬', ultDesc: '5 级解锁弱化版终结技' },
+      zhangbao: { name: '张苞', bio: '张飞之子继承蛇矛神威，怒吼亦能震晕敌军。', passive: '每次命中 12% 概率眩晕 1 秒', ultName: '弱·當陽喝', ultDesc: '5 级解锁弱化版终结技' },
+      zhaoguang: { name: '赵广', bio: '赵云次子枪法沉稳，刺击附带寒霜减速。', passive: '命中使敌人减速 30%，持续 1.5 秒', ultName: '弱·七進出', ultDesc: '5 级解锁弱化版终结技' },
+      huangxu: { name: '黄叙', bio: '黄忠之子目光如炬，远距狙射尤为致命。', passive: '目标距离超过 2.5 格时伤害 +20%', ultName: '弱·穿楊', ultDesc: '5 级解锁弱化版终结技' },
+      zhugezhan: { name: '诸葛瞻', bio: '诸葛亮之子饱读兵书，借火攻余韵克敌。', passive: '普攻附带灼烧 3 秒（每秒本次伤害 30%）', ultName: '弱·借東風', ultDesc: '5 级解锁弱化版终结技' },
+      madai: { name: '马岱', bio: '马超从弟机警果敢，专斩敌方强将。', passive: '对精英和 Boss 伤害 +20%', ultName: '弱·西涼突騎', ultDesc: '5 级解锁弱化版终结技' },
+      huanggai: { name: '黄盖', bio: '东吴老将忠烈无双，火攻之中鞭影如龙。', passive: '对正在灼烧的敌人伤害 +30%', ultName: '弱·業火', ultDesc: '5 级解锁弱化版终结技' },
+      dengai: { name: '邓艾', bio: '奇袭高手善观地形，长枪探刺射程远超常人。', passive: '射程 +1（射程 3 格）', ultName: '弱·狼顧', ultDesc: '5 级解锁弱化版终结技' },
+      nobutada: { name: '织田信忠', bio: '信长嫡子沉稳继志，短炮轰击范围更广。', passive: '炮击爆炸半径增至 1.5 格', ultName: '弱·三段撃', ultDesc: '5 级解锁弱化版终结技' },
+      masakage: { name: '山县昌景', bio: '武田赤备勇猛先锋，长枪突刺可击退敌军。', passive: '命中击退敌人 0.25 格', ultName: '弱·騎馬軍', ultDesc: '5 级解锁弱化版终结技' },
+      kagekatsu: { name: '上杉景胜', bio: '谦信养子寡言刚毅，刀锋凌厉暴击频出。', passive: '暴击率 +10%', ultName: '弱·車懸陣', ultDesc: '5 级解锁弱化版终结技' },
+      nobuyuki: { name: '真田信之', bio: '幸村之兄顾全大局，危急时刻箭如雨下。', passive: '主公掉过血后攻速 +30%', ultName: '弱·赤備突撃', ultDesc: '5 级解锁弱化版终结技' },
+      kagetsuna: { name: '片仓景纲', bio: '政宗股肱良臣，运筹帷幄助友军屡出奇击。', passive: '相邻武将暴击率 +10%', ultName: '弱·龍雷', ultDesc: '5 级解锁弱化版终结技' },
       tadamasa: { name: '本多忠政', bio: '忠胜嫡子刚猛朴实，长枪一刺粉碎敌盾。', passive: '命中清空目标格挡层数和护盾', ultName: '弱·蜻蛉切', ultDesc: '5 级解锁弱化版终结技' },
       kiyomasa: { name: '加藤清正', bio: '秀吉麾下名将，片镰长枪专克敌方骑兵。', passive: '对骑兵伤害 +30%', ultName: '弱·一夜城', ultDesc: '5 级解锁弱化版终结技' },
-      naomasa: { name: '井伊直政', bio: '德川赤鬼锐不可当，迎敌首击势如破竹。', passive: '对每个敌人的第一击伤害 ×2', ultName: '弱·铁壁', ultDesc: '5 级解锁弱化版终结技' },
-      toyohisa: { name: '岛津丰久', bio: '岛津猛将舍生忘死，绝境之中火力倍增。', passive: '主公剩 1 血时攻速 +100%', ultName: '弱·钓野伏', ultDesc: '5 级解锁弱化版终结技' },
+      naomasa: { name: '井伊直政', bio: '德川赤鬼锐不可当，迎敌首击势如破竹。', passive: '对每个敌人的第一击伤害 ×2', ultName: '弱·鐵壁', ultDesc: '5 级解锁弱化版终结技' },
+      toyohisa: { name: '岛津丰久', bio: '岛津猛将舍生忘死，绝境之中火力倍增。', passive: '主公剩 1 血时攻速 +100%', ultName: '弱·釣野伏', ultDesc: '5 级解锁弱化版终结技' },
       weiyan: { name: '魏延', bio: '蜀汉猛将勇猛善战，奇兵突袭敌军后阵。', passive: '对落单敌人伤害 +30%', ultName: '子午奇兵', ultDesc: '突入敌队末尾连斩' },
       jiangwei: { name: '姜维', bio: '天水麒麟儿继承卧龙遗志，九伐中原。', passive: '场上有诸葛亮时攻击 +20%', ultName: '九伐', ultDesc: '连续 9 次突刺，逐次增伤' },
-      pangtong: { name: '庞统', bio: '凤雏先生巧施连环之计，聚敌而歼。', passive: '敌人聚集时伤害 +25%', ultName: '连环计', ultDesc: '5 名敌人锁链分担伤害 6 秒' },
-      katsuie: { name: '柴田胜家', bio: '鬼柴田勇冠三军，破釜沉舟冲阵退敌。', passive: '主公掉血后攻击 +30%', ultName: '破瓶突击', ultDesc: '冲锋击退一整段路' },
-      toshiie: { name: '前田利家', bio: '枪之又左忠勇无双，专挑敌将刺杀。', passive: '对敌将与 Boss 伤害 +25%', ultName: '枪之又左', ultDesc: '单体高伤连刺' },
+      pangtong: { name: '庞统', bio: '凤雏先生巧施连环之计，聚敌而歼。', passive: '敌人聚集时伤害 +25%', ultName: '連環計', ultDesc: '5 名敌人锁链分担伤害 6 秒' },
+      katsuie: { name: '柴田胜家', bio: '鬼柴田勇冠三军，破釜沉舟冲阵退敌。', passive: '主公掉血后攻击 +30%', ultName: '破瓶突撃', ultDesc: '冲锋击退一整段路' },
+      toshiie: { name: '前田利家', bio: '枪之又左忠勇无双，专挑敌将刺杀。', passive: '对敌将与 Boss 伤害 +25%', ultName: '槍之又左', ultDesc: '单体高伤连刺' },
       nagahide: { name: '丹羽长秀', bio: '米五郎左稳重善守，军需后勤无虞。', passive: '路障和城墙耐久 +50%', ultName: '米五郎左', ultDesc: '军粮 +30，解除全军停手状态' },
-      ranmaru: { name: '森兰丸', bio: '信长近侍少年英才，誓死守卫本能寺。', passive: '与信长相邻时攻速 +25%', ultName: '无', ultDesc: '低级近战辅助' },
-      zhangliao: { name: '张辽', bio: '威震逍遥津的名将，白马之围暂助关羽。', passive: '对敌将与 Boss 伤害 +20%', ultName: '突阵', ultDesc: '蓝色枪风冲退一段路' },
-      yoshitaka: { name: '九鬼嘉隆', bio: '统领铁甲大船的水军名将。', passive: '水上地图攻击 +25%', ultName: '大筒齐射', ultDesc: '船炮水柱轰击一段路' },
-      kazumasu: { name: '泷川一益', bio: '织田四天王之一，善使火绳狙击。', passive: '对残血敌人伤害 +30%', ultName: '狙击', ultDesc: '火绳细线重创一名敌将' },
+      ranmaru: { name: '森兰丸', bio: '信长近侍少年英才，誓死守卫本能寺。', passive: '与信长相邻时攻速 +25%', ultName: '無', ultDesc: '低级近战辅助' },
+      zhangliao: { name: '张辽', bio: '威震逍遥津的名将，白马之围暂助关羽。', passive: '对敌将与 Boss 伤害 +20%', ultName: '突陣', ultDesc: '蓝色枪风冲退一段路' },
+      yoshitaka: { name: '九鬼嘉隆', bio: '统领铁甲大船的水军名将。', passive: '水上地图攻击 +25%', ultName: '大筒斉射', ultDesc: '船炮水柱轰击一段路' },
+      kazumasu: { name: '泷川一益', bio: '织田四天王之一，善使火绳狙击。', passive: '对残血敌人伤害 +30%', ultName: '狙撃', ultDesc: '火绳细线重创一名敌将' },
     },
     bonds: {
       taoyuan: { name: '桃园结义', effect: '全军攻击 +20%', story: '桃花盛开的园中，三人焚香结拜：不求同年同月同日生，但愿同年同月同日死。' },
@@ -354,6 +356,12 @@
       '07_ranse': { name: '乱世交汇', shape: '时空交错', feature: '三国与战国混战，跨时代羁绊于此激活', enemyName: '乱军', eliteName: '乱世魔将', protectName: '乱世苍生', protectDesc: '三国与战国时空交错，守护天下苍生免遭涂炭。' },
       '08_siege': { name: '攻城', shape: '回字坚城', feature: '每 5 波城门可被攻击，打破城门方为大胜', enemyName: '守军', eliteName: '城门守将', protectName: '本阵', protectDesc: '攻破敌军坚城门阙。' },
       '09_escort': { name: '护送', shape: '长折险道', feature: '车队沿路移动，敌人靠近车队会造成伤害', enemyName: '追兵', eliteName: '追击猛将', protectName: '护送车队', protectDesc: '护送车队安全抵达终点。' },
+      '10_shu_mountain': { name: '蜀道险隘', shape: '盘山栈道', feature: '山险林密，依仗地势阻击来敌', enemyName: '敌军', eliteName: '敌方猛将', protectName: '蜀汉中军', protectDesc: '凭险据守栈道关隘，护卫蜀汉中军。' },
+      '11_shu_wuzhang': { name: '五丈秋原', shape: '双道合营', feature: '秋风肃杀，双路齐进汇于中军大营', enemyName: '魏军', eliteName: '魏军大将', protectName: '蜀汉大营', protectDesc: '稳守五丈原大营，抗击魏军来袭。' },
+      '12_jp_castle': { name: '山城天守', shape: '石垣曲轮', feature: '攻克山城外廓与大手门', enemyName: '守军', eliteName: '城代猛将', protectName: '织田前阵', protectDesc: '强攻敌军山城要塞，夺取天守本丸。' },
+      '13_jp_honnoji': { name: '本能古刹', shape: '回廊夜战', feature: '星夜火起，死守佛殿回廊', enemyName: '叛军', eliteName: '叛军大将', protectName: '本能寺', protectDesc: '于火光冲天之中护卫织田信长本阵。' },
+      '14_jp_river': { name: '急流浅滩', shape: '渡河险道', feature: '川流湍急，扼守渡口木桥', enemyName: '联军', eliteName: '联军猛将', protectName: '织田本阵', protectDesc: '列阵河畔阻击敌军强渡。' },
+      '15_jp_retreat': { name: '密林退路', shape: '杉林山道', feature: '掩护本阵沿林间山道突围撤退', enemyName: '追兵', eliteName: '追击精锐', protectName: '殿后军列', protectDesc: '死战断后，护送织田军撤离险境。' },
     },
     bosses: {
       zhangbao_boss: { name: '张宝', title: '地公将军', skill: '每 6 秒召唤 2 名黄巾兵，并用妖雾遮蔽 1 个字块 4 秒' },
@@ -646,9 +654,11 @@
       blade: '刀将',
       spear: '槍将',
       bow: '弓将',
+      cannon: '鉄砲将',
       bladeWeapon: '刀系',
       spearWeapon: '槍系',
       bowWeapon: '弓系',
+      cannonWeapon: '鉄砲系',
     },
     campaign: {
       title: '天下戦役',
@@ -824,6 +834,12 @@
       '07_ranse': { name: '乱世交錯', shape: '時空交差', feature: '三国と戦国が入り乱れ、超時代絆が発動する', enemyName: '乱軍', eliteName: '乱世魔将', protectName: '乱世の民', protectDesc: '三国と戦国の時空が交錯する乱世にて、戦火に苦しむ天下の民を守る。' },
       '08_siege': { name: '攻城', shape: '回字堅城', feature: '5波毎に城門が攻撃可能となり、破壊で勝利', enemyName: '守兵', eliteName: '城門守将', protectName: '本陣', protectDesc: '敵の堅城を攻め落とす。' },
       '09_escort': { name: '護送', shape: '長折険道', feature: '車列が道を進み、敵が接近すると被害を受ける', enemyName: '追手', eliteName: '追撃猛将', protectName: '護送車列', protectDesc: '車列を終点まで護衛し抜く。' },
+      '10_shu_mountain': { name: '蜀道険隘', shape: '九十九折', feature: '険しい山道に布陣し、敵の進軍を食い止める', enemyName: '敵軍', eliteName: '敵猛将', protectName: '蜀漢本陣', protectDesc: '険阻な山道で敵を迎え撃ち、本陣を守る。' },
+      '11_shu_wuzhang': { name: '五丈秋原', shape: '二道合流', feature: '秋風の吹く高原で二方向からの敵を迎え撃つ', enemyName: '魏軍', eliteName: '魏大将', protectName: '蜀漢大営', protectDesc: '五丈原の本営を守り抜き、魏軍を退ける。' },
+      '12_jp_castle': { name: '山城天守', shape: '石垣曲輪', feature: '山城の城門と石垣を突破する攻城戦', enemyName: '城兵', eliteName: '城代武将', protectName: '織田先鋒', protectDesc: '堅固な山城の城門を打ち破る。' },
+      '13_jp_honnoji': { name: '本能古刹', shape: '回廊夜戦', feature: '炎上する境内の回廊で叛軍を迎え撃つ', enemyName: '叛軍', eliteName: '叛軍大将', protectName: '本能寺', protectDesc: '炎に包まれた本能寺で織田信長を守り抜く。' },
+      '14_jp_river': { name: '急流浅瀬', shape: '渡河険路', feature: '川辺の渡河点を抑え、敵の突破を許さない', enemyName: '連合軍', eliteName: '連合猛将', protectName: '織田本陣', protectDesc: '河畔に布陣し、敵の渡河を阻止する。' },
+      '15_jp_retreat': { name: '杉林退路', shape: '山林退路', feature: '森の山道を進む撤退軍列を敵の追撃から守る', enemyName: '追撃兵', eliteName: '追撃精鋭', protectName: '殿軍本隊', protectDesc: '杉林の山道で追手を食い止め、本隊を逃がす。' },
     },
     bosses: {
       zhangbao_boss: { name: '張宝', title: '地公将軍', skill: '6秒毎に黄巾兵2体召喚、1マスを4秒間妖霧で覆う' },
@@ -1827,6 +1843,200 @@ for (const g of ALL_GENERALS) {
     ],
     worldPos: { x: 50, y: 50 },
   },
+  {
+    id: '10_shu_mountain',
+    index: 9,
+    faction: 'sg',
+    hidden: false,
+    protectBadge: '蜀',
+    enemyColor: '#5B6B46',
+    groundColor: '#E4D8BC',
+    roadColor: '#8B7654',
+    allowedEnemies: ['zoku', 'shield', 'cav', 'crossbow'],
+    unlockGroups: [],
+    famedIds: [],
+    midBossId: 'zhanghe',
+    bossId: 'caocao',
+    gimmick: null,
+    grid: [
+      'x.S###.',
+      'x....#.',
+      '.#####.',
+      '.#.....',
+      '.#####.',
+      '.....#.',
+      '.#####.',
+      '.#....x',
+      '.####Z.',
+      'x.....x',
+    ],
+    routes: [
+      [[2, 0], [5, 0], [5, 2], [1, 2], [1, 4], [5, 4], [5, 6], [1, 6], [1, 8], [5, 8]],
+    ],
+    worldPos: { x: 50, y: 50 },
+  },
+  {
+    id: '11_shu_wuzhang',
+    index: 10,
+    faction: 'sg',
+    hidden: false,
+    protectBadge: '漢',
+    enemyColor: '#485A7C',
+    groundColor: '#E7DAC0',
+    roadColor: '#917C5A',
+    allowedEnemies: ['zoku', 'shield', 'cav', 'crossbow'],
+    unlockGroups: [],
+    famedIds: [],
+    midBossId: 'zhanghe',
+    bossId: 'caocao',
+    gimmick: null,
+    grid: [
+      'S.....S',
+      '#.....#',
+      '#.###.#',
+      '#######',
+      '...#...',
+      '.#####.',
+      '.#.....',
+      '.#####.',
+      '.....#.',
+      'x..Z##.',
+    ],
+    routes: [
+      [[0, 0], [0, 3], [3, 3], [3, 5], [1, 5], [1, 7], [5, 7], [5, 9], [3, 9]],
+      [[6, 0], [6, 3], [3, 3], [3, 5], [1, 5], [1, 7], [5, 7], [5, 9], [3, 9]],
+    ],
+    worldPos: { x: 50, y: 50 },
+  },
+  {
+    id: '12_jp_castle',
+    index: 11,
+    faction: 'sk',
+    hidden: false,
+    protectBadge: '織',
+    enemyColor: '#6C5646',
+    groundColor: '#E3D7BF',
+    roadColor: '#766A5E',
+    allowedEnemies: ['zoku', 'shield', 'cav', 'crossbow'],
+    unlockGroups: [],
+    famedIds: [],
+    midBossId: 'asahina',
+    bossId: 'yoshimoto',
+    gimmick: 'siege',
+    grid: [
+      'S#####x',
+      '.....#.',
+      '.###.#.',
+      '.#.#.#.',
+      '.#Z#.#.',
+      '.#...#.',
+      '.#####.',
+      '.......',
+      'x.....x',
+      'x.....x',
+    ],
+    routes: [
+      [[0, 0], [5, 0], [5, 6], [1, 6], [1, 2], [3, 2], [3, 4], [2, 4]],
+    ],
+    worldPos: { x: 50, y: 50 },
+  },
+  {
+    id: '13_jp_honnoji',
+    index: 12,
+    faction: 'sk',
+    hidden: false,
+    protectBadge: '信',
+    enemyColor: '#7B342C',
+    groundColor: '#DBD0BA',
+    roadColor: '#685E54',
+    allowedEnemies: ['zoku', 'shield', 'cav', 'crossbow'],
+    unlockGroups: [],
+    famedIds: [],
+    midBossId: 'otani',
+    bossId: 'mitsunari',
+    gimmick: null,
+    grid: [
+      'S#####x',
+      '.....#.',
+      '.#####.',
+      '.#.....',
+      '.#####.',
+      '.....#.',
+      '.#####.',
+      '.#.....',
+      '.####Z.',
+      'x.....x',
+    ],
+    routes: [
+      [[0, 0], [5, 0], [5, 2], [1, 2], [1, 4], [5, 4], [5, 6], [1, 6], [1, 8], [5, 8]],
+    ],
+    worldPos: { x: 50, y: 50 },
+  },
+  {
+    id: '14_jp_river',
+    index: 13,
+    faction: 'sk',
+    hidden: false,
+    protectBadge: '織',
+    enemyColor: '#3F607A',
+    groundColor: '#DFDAC8',
+    roadColor: '#877960',
+    waterColor: '#2E5470',
+    allowedEnemies: ['zoku', 'shield', 'cav', 'crossbow'],
+    unlockGroups: [],
+    famedIds: [],
+    midBossId: 'baba',
+    bossId: 'katsuyori',
+    gimmick: null,
+    grid: [
+      '~S####.',
+      '~....#.',
+      '~#####.',
+      '.#....~',
+      '.#####~',
+      '.....#~',
+      '.#####.',
+      '.#....~',
+      '.####Z~',
+      'x.....~',
+    ],
+    routes: [
+      [[1, 0], [5, 0], [5, 2], [1, 2], [1, 4], [5, 4], [5, 6], [1, 6], [1, 8], [5, 8]],
+    ],
+    worldPos: { x: 50, y: 50 },
+  },
+  {
+    id: '15_jp_retreat',
+    index: 14,
+    faction: 'sk',
+    hidden: false,
+    protectBadge: '織',
+    enemyColor: '#5B4968',
+    groundColor: '#DDD3BC',
+    roadColor: '#7D6E55',
+    allowedEnemies: ['zoku', 'shield', 'cav', 'crossbow'],
+    unlockGroups: [],
+    famedIds: [],
+    midBossId: 'baba',
+    bossId: 'katsuyori',
+    gimmick: 'escort',
+    grid: [
+      'S####.x',
+      '....#..',
+      '.####..',
+      '.#.....',
+      '.#####.',
+      '.....#.',
+      '.#####.',
+      '.#.....',
+      '.####Z.',
+      'x.....x',
+    ],
+    routes: [
+      [[0, 0], [4, 0], [4, 2], [1, 2], [1, 4], [5, 4], [5, 6], [1, 6], [1, 8], [5, 8]],
+    ],
+    worldPos: { x: 50, y: 50 },
+  },
 ];const ALL_MAPS = [...MAPS, ...STORY_MAPS];const MAP_DATA = Object.fromEntries(ALL_MAPS.map(m => [m.id, m]));const MID_BOSSES = {
   zhangbao_boss: { id: 'zhangbao_boss', mapId: '01_kokin', hp: 32000, speed: 0.56, color: '#D9B13A' },
   zhanghe: { id: 'zhanghe', mapId: '02_kanto', hp: 44000, speed: 0.62, color: '#3B5A9A', initBlock: 18 },
@@ -1909,7 +2119,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_01', line: 'shu', volume: 1, chapterNum: 1,
     lat: 39.49, lng: 115.97,
-    mapId: '01_kokin', maxWaves: 20,
+    mapId: '01_kokin', protectBadge: '民', protectName: { zh: '汉室百姓', ja: '領民' }, maxWaves: 20,
     eraLoc: { zh: '184年 · 幽州涿郡', ja: '184年・幽州涿郡' },
     title: { zh: '蜀1 · 黄巾之乱', ja: '蜀1・黄巾の乱' },
     objective: { type: 'defend', desc: { zh: '守住乡里百姓，击退张角', ja: '民を守り、張角を退けよ' } },
@@ -1931,7 +2141,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_02', line: 'shu', volume: 1, chapterNum: 2,
     lat: 34.85, lng: 113.20,
-    mapId: '08_siege', maxWaves: 20,
+    mapId: '08_siege', protectBadge: '盟', protectName: { zh: '联军大营', ja: '連合本陣' }, maxWaves: 20,
     eraLoc: { zh: '190年 · 司隶虎牢关', ja: '190年・司隷虎牢関' },
     title: { zh: '蜀2 · 虎牢关', ja: '蜀2・虎牢関' },
     objective: { type: 'siege', desc: { zh: '攻破虎牢关门，击退吕布', ja: '虎牢関の城門を破り、呂布を退けよ' } },
@@ -1953,7 +2163,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_03', line: 'shu', volume: 1, chapterNum: 3,
     lat: 34.26, lng: 117.19,
-    mapId: '02_kanto', maxWaves: 20,
+    mapId: '02_kanto', protectBadge: '徐', protectName: { zh: '徐州军民', ja: '徐州軍民' }, maxWaves: 20,
     eraLoc: { zh: '200年 · 徐州', ja: '200年・徐州' },
     title: { zh: '蜀3 · 徐州离散', ja: '蜀3・徐州離散' },
     objective: { type: 'defend', desc: { zh: '撑过20波，掩护三人突围', ja: '20波を耐え抜き、三人の脱出を援護せよ' } },
@@ -1975,7 +2185,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_04', line: 'shu', volume: 1, chapterNum: 4,
     lat: 35.57, lng: 114.55,
-    mapId: '01_kokin', maxWaves: 20,
+    mapId: '11_shu_wuzhang', protectBadge: '關', protectName: { zh: '白马营寨', ja: '白馬陣営' }, maxWaves: 20,
     eraLoc: { zh: '200年 · 白马、延津', ja: '200年・白馬・延津' },
     title: { zh: '蜀4 · 白马之围', ja: '蜀4・白馬の囲み' },
     objective: { type: 'defend', desc: { zh: '关羽单骑解围，斩颜良诛文丑', ja: '関羽単騎で囲みを解き、顔良・文丑を討て' } },
@@ -1999,7 +2209,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_05', line: 'shu', volume: 2, chapterNum: 5,
     lat: 33.20, lng: 112.80,
-    mapId: '04_okehazama', maxWaves: 20,
+    mapId: '10_shu_mountain', protectBadge: '劉', protectName: { zh: '新野军民', ja: '新野軍民' }, maxWaves: 20,
     eraLoc: { zh: '207年 · 南阳博望', ja: '207年・南陽博望坡' },
     title: { zh: '蜀5 · 博望坡', ja: '蜀5・博望坡' },
     objective: { type: 'defend', desc: { zh: '诱敌入谷，举火破曹军', ja: '敵を谷に誘い込み、火計で撃破せよ' } },
@@ -2021,7 +2231,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_06', line: 'shu', volume: 2, chapterNum: 6,
     lat: 30.82, lng: 111.79,
-    mapId: '09_escort', maxWaves: 20,
+    mapId: '09_escort', protectBadge: '民', protectName: { zh: '南迁百姓', ja: '避難民' }, maxWaves: 20,
     eraLoc: { zh: '208年 · 当阳长坂', ja: '208年・当陽長坂' },
     title: { zh: '蜀6 · 长坂坡', ja: '蜀6・長坂坡' },
     objective: { type: 'escort', desc: { zh: '护送百姓车队抵达汉津', ja: '民の車列を漢津まで護衛せよ' } },
@@ -2044,7 +2254,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_07', line: 'shu', volume: 2, chapterNum: 7,
     lat: 29.87, lng: 113.62,
-    mapId: '03_sekiheki', maxWaves: 20,
+    mapId: '03_sekiheki', protectBadge: '盟', protectName: { zh: '江东水寨', ja: '江東水軍' }, maxWaves: 20,
     eraLoc: { zh: '208年 · 长江赤壁', ja: '208年・長江赤壁' },
     title: { zh: '蜀7 · 赤壁', ja: '蜀7・赤壁' },
     objective: { type: 'defend', desc: { zh: '借东风火烧连营，败曹操', ja: '東南の風を借り、火計で曹操を破れ' } },
@@ -2066,7 +2276,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_08', line: 'shu', volume: 2, chapterNum: 8,
     lat: 28.23, lng: 112.94,
-    mapId: '08_siege', maxWaves: 20,
+    mapId: '08_siege', protectBadge: '蜀', protectName: { zh: '荆南前锋', ja: '荊南先鋒' }, maxWaves: 20,
     eraLoc: { zh: '209年 · 荆南长沙', ja: '209年・荊南長沙' },
     title: { zh: '蜀8 · 长沙', ja: '蜀8・長沙' },
     objective: { type: 'siege', desc: { zh: '破长沙城门，收服黄忠', ja: '長沙の城門を破り、黄忠を迎え入れよ' } },
@@ -2090,7 +2300,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_09', line: 'shu', volume: 3, chapterNum: 9,
     lat: 30.98, lng: 104.28,
-    mapId: '04_okehazama', maxWaves: 20,
+    mapId: '10_shu_mountain', protectBadge: '蜀', protectName: { zh: '涪城大营', ja: '涪城本陣' }, maxWaves: 20,
     eraLoc: { zh: '214年 · 益州雒城', ja: '214年・益州雒城' },
     title: { zh: '蜀9 · 落凤坡', ja: '蜀9・落鳳坡' },
     objective: { type: 'defend', desc: { zh: '攻破伏兵，夺取雒城', ja: '伏兵を撃破し、雒城を奪取せよ' } },
@@ -2113,7 +2323,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_10', line: 'shu', volume: 3, chapterNum: 10,
     lat: 32.32, lng: 105.69,
-    mapId: '08_siege', maxWaves: 20,
+    mapId: '08_siege', protectBadge: '蜀', protectName: { zh: '葭萌关', ja: '葭萌関' }, maxWaves: 20,
     eraLoc: { zh: '214年 · 葭萌关', ja: '214年・葭萌関' },
     title: { zh: '蜀10 · 葭萌关', ja: '蜀10・葭萌関' },
     objective: { type: 'siege', desc: { zh: '挑灯夜战，收服马超', ja: '夜戦を制し、馬超を帰順させよ' } },
@@ -2135,7 +2345,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_11', line: 'shu', volume: 3, chapterNum: 11,
     lat: 33.12, lng: 106.67,
-    mapId: '04_okehazama', maxWaves: 20,
+    mapId: '10_shu_mountain', protectBadge: '蜀', protectName: { zh: '定军大营', ja: '定軍本陣' }, maxWaves: 20,
     eraLoc: { zh: '219年 · 汉中定军山', ja: '219年・漢中定軍山' },
     title: { zh: '蜀11 · 定军山', ja: '蜀11・定軍山' },
     objective: { type: 'defend', desc: { zh: '占领高地，斩杀夏侯渊', ja: '高地を確保し、夏侯淵を討ち取れ' } },
@@ -2157,7 +2367,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_12', line: 'shu', volume: 3, chapterNum: 12,
     lat: 33.16, lng: 106.75,
-    mapId: '02_kanto', maxWaves: 20,
+    mapId: '02_kanto', protectBadge: '漢', protectName: { zh: '汉水空营', ja: '漢水陣営' }, maxWaves: 20,
     eraLoc: { zh: '219年 · 汉水', ja: '219年・漢水' },
     title: { zh: '蜀12 · 汉水空营', ja: '蜀12・漢水空営' },
     objective: { type: 'defend', desc: { zh: '救回黄忠，空营退徐晃', ja: '黄忠を救出し、空営の計で徐晃を退けよ' } },
@@ -2181,7 +2391,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_13', line: 'shu', volume: 4, chapterNum: 13,
     lat: 30.70, lng: 111.75,
-    mapId: '09_escort', maxWaves: 20,
+    mapId: '09_escort', protectBadge: '關', protectName: { zh: '麦城残部', ja: '麦城残兵' }, maxWaves: 20,
     eraLoc: { zh: '219年冬 · 荆州麦城', ja: '219年冬・荊州麦城' },
     title: { zh: '蜀13 · 麦城', ja: '蜀13・麦城' },
     objective: { type: 'escort', desc: { zh: '护送廖化突围求援（必败之局，护送成功即过）', ja: '廖化の脱出を護衛せよ（必敗の戦、護送成功で突破）' } },
@@ -2203,7 +2413,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_14', line: 'shu', volume: 4, chapterNum: 14,
     lat: 30.53, lng: 111.43,
-    mapId: '05_nagashino', maxWaves: 20,
+    mapId: '03_sekiheki', protectBadge: '蜀', protectName: { zh: '夷陵连营', ja: '夷陵連営' }, maxWaves: 20,
     eraLoc: { zh: '222年 · 猇亭夷陵', ja: '222年・猇亭夷陵' },
     title: { zh: '蜀14 · 夷陵', ja: '蜀14・夷陵' },
     objective: { type: 'survive', desc: { zh: '撑过20波，退至白帝城', ja: '20波を耐え抜き、白帝城へ退却せよ' } },
@@ -2226,7 +2436,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_15', line: 'shu', volume: 4, chapterNum: 15,
     lat: 35.00, lng: 105.95,
-    mapId: '06_sekigahara', maxWaves: 20,
+    mapId: '10_shu_mountain', protectBadge: '漢', protectName: { zh: '街亭粮道', ja: '街亭糧道' }, maxWaves: 20,
     eraLoc: { zh: '228年 · 陇西街亭', ja: '228年・隴西街亭' },
     title: { zh: '蜀15 · 街亭', ja: '蜀15・街亭' },
     objective: { type: 'defend', desc: { zh: '守住要道，全军退回汉中', ja: '要衝を守り、全軍を漢中へ撤退させよ' } },
@@ -2249,7 +2459,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'shu_16', line: 'shu', volume: 4, chapterNum: 16,
     lat: 34.27, lng: 107.62,
-    mapId: '06_sekigahara', maxWaves: 30,
+    mapId: '11_shu_wuzhang', protectBadge: '漢', protectName: { zh: '五丈大营', ja: '五丈大営' }, maxWaves: 30,
     eraLoc: { zh: '234年秋 · 渭南五丈原', ja: '234年秋・渭南五丈原' },
     title: { zh: '蜀16 · 五丈原（终章）', ja: '蜀16・五丈原（終章）' },
     objective: { type: 'defend', desc: { zh: '死守30波，守护七星灯', ja: '30波を守り抜き、七星灯を護れ' } },
@@ -2283,7 +2493,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_01', line: 'oda', volume: 1, chapterNum: 1,
     lat: 34.98, lng: 136.97,
-    mapId: '08_siege', maxWaves: 20,
+    mapId: '12_jp_castle', protectBadge: '織', protectName: { zh: '那古野城', ja: '那古野城' }, maxWaves: 20,
     eraLoc: { zh: '1554年 · 尾张知多', ja: '1554年・尾張知多' },
     title: { zh: '织1 · 村木砦', ja: '織1・村木砦' },
     objective: { type: 'siege', desc: { zh: '打破今川寨门，攻克村木砦', ja: '今川の砦門を破り、村木砦を攻略せよ' } },
@@ -2305,7 +2515,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_02', line: 'oda', volume: 1, chapterNum: 2,
     lat: 35.21, lng: 136.90,
-    mapId: '01_kokin', maxWaves: 20,
+    mapId: '14_jp_river', protectBadge: '織', protectName: { zh: '清洲城', ja: '清洲城' }, maxWaves: 20,
     eraLoc: { zh: '1556年 · 尾张稻生', ja: '1556年・尾張稲生' },
     title: { zh: '织2 · 稻生', ja: '織2・稲生' },
     objective: { type: 'defend', desc: { zh: '平定信胜叛乱，击败柴田胜家', ja: '信勝の謀反を鎮め、柴田勝家を退けよ' } },
@@ -2327,7 +2537,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_03', line: 'oda', volume: 1, chapterNum: 3,
     lat: 35.33, lng: 136.85,
-    mapId: '06_sekigahara', maxWaves: 20,
+    mapId: '15_jp_retreat', protectBadge: '織', protectName: { zh: '清洲本阵', ja: '清洲本陣' }, maxWaves: 20,
     eraLoc: { zh: '1558年 · 尾张浮野', ja: '1558年・尾張浮野' },
     title: { zh: '织3 · 浮野', ja: '織3・浮野' },
     objective: { type: 'defend', desc: { zh: '击破岩仓织田家，统一尾张', ja: '岩倉織田家を破り、尾張を統一せよ' } },
@@ -2349,7 +2559,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_04', line: 'oda', volume: 1, chapterNum: 4,
     lat: 35.05, lng: 136.97,
-    mapId: '04_okehazama', maxWaves: 20,
+    mapId: '04_okehazama', protectBadge: '織', protectName: { zh: '善照寺砦', ja: '善照寺砦' }, maxWaves: 20,
     eraLoc: { zh: '1560年 · 尾张桶狭间', ja: '1560年・尾張桶狭間' },
     title: { zh: '织4 · 桶狭间', ja: '織4・桶狭間' },
     objective: { type: 'defend', desc: { zh: '突袭本阵，讨取今川义元', ja: '本陣を急襲し、今川義元を討ち取れ' } },
@@ -2373,7 +2583,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_05', line: 'oda', volume: 2, chapterNum: 5,
     lat: 35.34, lng: 136.66,
-    mapId: '02_kanto', maxWaves: 20,
+    mapId: '14_jp_river', protectBadge: '織', protectName: { zh: '墨俣前阵', ja: '墨俣先鋒' }, maxWaves: 20,
     eraLoc: { zh: '1561年 · 美浓森部', ja: '1561年・美濃森部' },
     title: { zh: '织5 · 森部', ja: '織5・森部' },
     objective: { type: 'defend', desc: { zh: '让利家立功归参，破斋藤军', ja: '利家に功を立てさせ帰参を果たし、斎藤軍を破れ' } },
@@ -2395,7 +2605,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_06', line: 'oda', volume: 2, chapterNum: 6,
     lat: 35.43, lng: 136.78,
-    mapId: '08_siege', maxWaves: 20,
+    mapId: '12_jp_castle', protectBadge: '織', protectName: { zh: '美浓阵地', ja: '美濃陣地' }, maxWaves: 20,
     eraLoc: { zh: '1567年 · 美浓稻叶山', ja: '1567年・美濃稲葉山' },
     title: { zh: '织6 · 稻叶山城', ja: '織6・稲葉山城' },
     objective: { type: 'siege', desc: { zh: '攻破天下险城稻叶山', ja: '難攻不落の稲葉山城を攻略せよ' } },
@@ -2417,7 +2627,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_07', line: 'oda', volume: 2, chapterNum: 7,
     lat: 35.15, lng: 136.16,
-    mapId: '05_nagashino', maxWaves: 20,
+    mapId: '06_sekigahara', protectBadge: '織', protectName: { zh: '上洛本阵', ja: '上洛本陣' }, maxWaves: 20,
     eraLoc: { zh: '1568年 · 近江', ja: '1568年・近江' },
     title: { zh: '织7 · 观音寺城', ja: '織7・観音寺城' },
     objective: { type: 'defend', desc: { zh: '攻破六角军，打通上洛之路', ja: '六角軍を破り、上洛の道を開け' } },
@@ -2439,7 +2649,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_08', line: 'oda', volume: 2, chapterNum: 8,
     lat: 35.66, lng: 136.08,
-    mapId: '09_escort', maxWaves: 20,
+    mapId: '15_jp_retreat', protectBadge: '織', protectName: { zh: '撤退本阵', ja: '撤退本隊' }, maxWaves: 20,
     eraLoc: { zh: '1570年 · 越前金崎', ja: '1570年・越前金ヶ崎' },
     title: { zh: '织8 · 金崎', ja: '織8・金ヶ崎' },
     objective: { type: 'escort', desc: { zh: '护送信长撤回京都', ja: '信長の京都撤退を護衛せよ' } },
@@ -2463,7 +2673,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_09', line: 'oda', volume: 3, chapterNum: 9,
     lat: 35.43, lng: 136.32,
-    mapId: '02_kanto', maxWaves: 20,
+    mapId: '14_jp_river', protectBadge: '織', protectName: { zh: '织田本阵', ja: '織田本陣' }, maxWaves: 20,
     eraLoc: { zh: '1570年 · 近江姊川', ja: '1570年・近江姉川' },
     title: { zh: '织9 · 姊川', ja: '織9・姉川' },
     objective: { type: 'defend', desc: { zh: '击破浅井、朝仓联军', ja: '浅井・朝倉連合軍を撃破せよ' } },
@@ -2485,7 +2695,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_10', line: 'oda', volume: 3, chapterNum: 10,
     lat: 34.77, lng: 137.72,
-    mapId: '09_escort', maxWaves: 20,
+    mapId: '15_jp_retreat', protectBadge: '徳', protectName: { zh: '滨松城', ja: '浜松城' }, maxWaves: 20,
     eraLoc: { zh: '1572年 · 远江三方原', ja: '1572年・遠江三方ヶ原' },
     title: { zh: '织10 · 三方原', ja: '織10・三方ヶ原' },
     objective: { type: 'escort', desc: { zh: '护送家康退回滨松城', ja: '家康を浜松城まで護衛せよ' } },
@@ -2507,7 +2717,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_11', line: 'oda', volume: 3, chapterNum: 11,
     lat: 35.46, lng: 136.28,
-    mapId: '08_siege', maxWaves: 20,
+    mapId: '12_jp_castle', protectBadge: '織', protectName: { zh: '虎御前山', ja: '虎御前山' }, maxWaves: 20,
     eraLoc: { zh: '1573年 · 近江小谷', ja: '1573年・近江小谷城' },
     title: { zh: '织11 · 小谷城', ja: '織11・小谷城' },
     objective: { type: 'siege', desc: { zh: '攻破小谷城，接出阿市母女', ja: '小谷城を落とし、お市の方を救出せよ' } },
@@ -2529,7 +2739,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_12', line: 'oda', volume: 3, chapterNum: 12,
     lat: 34.92, lng: 137.52,
-    mapId: '05_nagashino', maxWaves: 20,
+    mapId: '05_nagashino', protectBadge: '織', protectName: { zh: '长篠设乐原', ja: '設楽原本陣' }, maxWaves: 20,
     eraLoc: { zh: '1575年 · 三河设乐原', ja: '1575年・三河設楽原' },
     title: { zh: '织12 · 长篠', ja: '織12・長篠' },
     objective: { type: 'defend', desc: { zh: '设马防栅，破武田骑马队', ja: '馬防柵を築き、武田騎馬隊を撃破せよ' } },
@@ -2553,7 +2763,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_13', line: 'oda', volume: 4, chapterNum: 13,
     lat: 36.49, lng: 136.50,
-    mapId: '02_kanto', maxWaves: 20,
+    mapId: '14_jp_river', protectBadge: '織', protectName: { zh: '北陆前线', ja: '北陸前線' }, maxWaves: 20,
     eraLoc: { zh: '1577年 · 加贺手取川', ja: '1577年・加賀手取川' },
     title: { zh: '织13 · 手取川', ja: '織13・手取川' },
     objective: { type: 'survive', desc: { zh: '撑过20波，渡河撤退（必败之局，撑过即过）', ja: '20波を耐え抜き、渡河撤退せよ（必敗の戦、生存で突破）' } },
@@ -2575,7 +2785,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_14', line: 'oda', volume: 4, chapterNum: 14,
     lat: 34.65, lng: 135.46,
-    mapId: '03_sekiheki', maxWaves: 20,
+    mapId: '06_sekigahara', protectBadge: '織', protectName: { zh: '堺港水寨', ja: '堺港水軍' }, maxWaves: 20,
     eraLoc: { zh: '1578年 · 摄津木津川口', ja: '1578年・摂津木津川口' },
     title: { zh: '织14 · 木津川口', ja: '織14・木津川口' },
     objective: { type: 'defend', desc: { zh: '封锁本愿寺海路，破毛利水军', ja: '本願寺の海路を封鎖し、毛利水軍を破れ' } },
@@ -2597,7 +2807,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_15', line: 'oda', volume: 4, chapterNum: 15,
     lat: 35.65, lng: 138.78,
-    mapId: '04_okehazama', maxWaves: 20,
+    mapId: '04_okehazama', protectBadge: '織', protectName: { zh: '甲斐前阵', ja: '甲斐先鋒' }, maxWaves: 20,
     eraLoc: { zh: '1582年 · 甲斐天目山', ja: '1582年・甲斐天目山' },
     title: { zh: '织15 · 天目山', ja: '織15・天目山' },
     objective: { type: 'defend', desc: { zh: '信忠独当一面，终结武田氏', ja: '信忠の初陣で武田氏を滅ぼせ' } },
@@ -2619,7 +2829,7 @@ for (const g of ALL_GENERALS) {
   {
     id: 'oda_16', line: 'oda', volume: 4, chapterNum: 16,
     lat: 35.01, lng: 135.75,
-    mapId: '06_sekigahara', maxWaves: 30,
+    mapId: '13_jp_honnoji', protectBadge: '信', protectName: { zh: '本能寺', ja: '本能寺' }, maxWaves: 30,
     eraLoc: { zh: '1582年6月2日 · 京都', ja: '1582年6月2日・京都' },
     title: { zh: '织16 · 本能寺（终章）', ja: '織16・本能寺（終章）' },
     objective: { type: 'defend', desc: { zh: '死守寺门30波，打通后路', ja: '30波を耐え抜き、本能寺の活路を開け' } },
@@ -3069,6 +3279,12 @@ const MAP_FILES = {
   '07_ranse': 'map_07_ranse.jpg',
   '08_siege': 'map_08_siege.jpg',
   '09_escort': 'map_09_escort.jpg',
+  '10_shu_mountain': 'map_10_shu_mountain.jpg',
+  '11_shu_wuzhang': 'map_11_shu_wuzhang.jpg',
+  '12_jp_castle': 'map_12_jp_castle.jpg',
+  '13_jp_honnoji': 'map_13_jp_honnoji.jpg',
+  '14_jp_river': 'map_14_jp_river.jpg',
+  '15_jp_retreat': 'map_15_jp_retreat.jpg',
 };
 
 const UI_FILES = {
@@ -9873,12 +10089,17 @@ function sampleRoute(routeData, progressDist) {
     }
 
     if (this.mode === 'story' && this.storyState) {
-      if (nameChars.length > 0 && this.storyState.noNameStreak >= CONSTANTS.STORY_PITY_NO_NAME_STREAK) {
+      const removed = this.storyState.removedGenerals || [];
+      const activeGenCount = this.storyState.activePool.filter(gid => !removed.includes(gid)).length;
+      const smallPool = activeGenCount < 6;
+      const storyTroopRate = smallPool ? 0.80 : 0.62;
+      const pityStreak = smallPool ? 4 : CONSTANTS.STORY_PITY_NO_NAME_STREAK;
+      if (nameChars.length > 0 && this.storyState.noNameStreak >= pityStreak) {
         this.storyState.noNameStreak = 0;
         const ch = this.rng.weightedPick(nameChars, c => charWeights[c] || 1);
         return { char: ch, kind: 'name' };
       }
-      if (this.rng.next() < 0.62 || nameChars.length === 0) {
+      if (this.rng.next() < storyTroopRate || nameChars.length === 0) {
         const troopType = this.rng.pick(TROOP_KEYS);
         this.storyState.noNameStreak++;
         return { char: CONSTANTS.TROOPS[troopType].glyph, kind: 'troop', troopType };
@@ -12985,7 +13206,7 @@ function sampleRoute(routeData, progressDist) {
 
     // Kit selection every 4 waves (after waves 4, 8, 12, 16)
     if ((this.wave - 1) % 4 === 0) {
-      const available = KITS.filter(k => !(k.id === 'pick' && this.isBenchFull()));
+      const available = KITS.filter(k => !(k.id === 'pick' && this.isBenchFull()) && !(this.mode === 'story' && k.id === 'seek'));
       const pool = [...available];
       const picks = [];
       for (let i = 0; i < 3 && pool.length > 0; i++) {
@@ -13757,7 +13978,10 @@ function _drawHQ(ctx, x, y, s, engine) {
   }
 
   // Vermilion historical target seal
-  const badge = engine.map.protectBadge || '主';
+  const isStory = engine.mode === 'story' && engine.chapter;
+  const badge = (isStory && engine.chapter.protectBadge)
+    ? engine.chapter.protectBadge
+    : (isStory ? (engine.chapter.line === 'oda' ? '織' : '蜀') : (engine.map.protectBadge || '主'));
   ctx.fillStyle = '#B3262A';
   ctx.font = `bold ${Math.round(s * 0.34)}px "Yuji Syuku", serif`;
   ctx.textAlign = 'center';
@@ -13766,7 +13990,9 @@ function _drawHQ(ctx, x, y, s, engine) {
 
   // Compact historical nameplate at platform base
   const lang = engine.metaSave?.language || 'zh';
-  const protectName = t(lang, `maps.${engine.map.id}.protectName`);
+  const protectName = (isStory && engine.chapter.protectName)
+    ? (engine.chapter.protectName[lang] || engine.chapter.protectName.zh)
+    : t(lang, `maps.${engine.map.id}.protectName`);
   if (protectName) {
     ctx.font = `bold ${Math.max(8, Math.round(s * 0.19))}px "LXGW WenKai", sans-serif`;
     const padW = Math.min(s + 10, Math.max(s - 4, ctx.measureText(protectName).width + 8));
@@ -16406,15 +16632,27 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
         infoLine = t(lang, 'battle.feedHint');
         const candidates = [];
         const seenIds = new Set();
-        for (const gid of engine.formationGroups) {
-          const grp = GROUP_MAP[gid];
-          if (!grp) continue;
-          for (const genId of [grp.mainId, grp.juniorId]) {
-            if (seenIds.has(genId)) continue;
-            seenIds.add(genId);
-            const g = GENERAL_MAP[genId];
+        if (engine.mode === 'story' && engine.storyState) {
+          const removed = new Set(engine.storyState.removedGenerals || []);
+          for (const gid of engine.storyState.activePool) {
+            if (removed.has(gid) || seenIds.has(gid)) continue;
+            seenIds.add(gid);
+            const g = GENERAL_MAP[gid];
             if (g && g.glyphs.includes(singleTile.char)) {
               candidates.push(g);
+            }
+          }
+        } else {
+          for (const gid of engine.formationGroups) {
+            const grp = GROUP_MAP[gid];
+            if (!grp) continue;
+            for (const genId of [grp.mainId, grp.juniorId]) {
+              if (seenIds.has(genId)) continue;
+              seenIds.add(genId);
+              const g = GENERAL_MAP[genId];
+              if (g && g.glyphs.includes(singleTile.char)) {
+                candidates.push(g);
+              }
             }
           }
         }

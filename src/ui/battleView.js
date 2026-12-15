@@ -766,15 +766,27 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
         infoLine = t(lang, 'battle.feedHint');
         const candidates = [];
         const seenIds = new Set();
-        for (const gid of engine.formationGroups) {
-          const grp = GROUP_MAP[gid];
-          if (!grp) continue;
-          for (const genId of [grp.mainId, grp.juniorId]) {
-            if (seenIds.has(genId)) continue;
-            seenIds.add(genId);
-            const g = GENERAL_MAP[genId];
+        if (engine.mode === 'story' && engine.storyState) {
+          const removed = new Set(engine.storyState.removedGenerals || []);
+          for (const gid of engine.storyState.activePool) {
+            if (removed.has(gid) || seenIds.has(gid)) continue;
+            seenIds.add(gid);
+            const g = GENERAL_MAP[gid];
             if (g && g.glyphs.includes(singleTile.char)) {
               candidates.push(g);
+            }
+          }
+        } else {
+          for (const gid of engine.formationGroups) {
+            const grp = GROUP_MAP[gid];
+            if (!grp) continue;
+            for (const genId of [grp.mainId, grp.juniorId]) {
+              if (seenIds.has(genId)) continue;
+              seenIds.add(genId);
+              const g = GENERAL_MAP[genId];
+              if (g && g.glyphs.includes(singleTile.char)) {
+                candidates.push(g);
+              }
             }
           }
         }

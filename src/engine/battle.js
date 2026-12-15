@@ -743,12 +743,17 @@ export class BattleEngine {
     }
 
     if (this.mode === 'story' && this.storyState) {
-      if (nameChars.length > 0 && this.storyState.noNameStreak >= CONSTANTS.STORY_PITY_NO_NAME_STREAK) {
+      const removed = this.storyState.removedGenerals || [];
+      const activeGenCount = this.storyState.activePool.filter(gid => !removed.includes(gid)).length;
+      const smallPool = activeGenCount < 6;
+      const storyTroopRate = smallPool ? 0.80 : 0.62;
+      const pityStreak = smallPool ? 4 : CONSTANTS.STORY_PITY_NO_NAME_STREAK;
+      if (nameChars.length > 0 && this.storyState.noNameStreak >= pityStreak) {
         this.storyState.noNameStreak = 0;
         const ch = this.rng.weightedPick(nameChars, c => charWeights[c] || 1);
         return { char: ch, kind: 'name' };
       }
-      if (this.rng.next() < 0.62 || nameChars.length === 0) {
+      if (this.rng.next() < storyTroopRate || nameChars.length === 0) {
         const troopType = this.rng.pick(TROOP_KEYS);
         this.storyState.noNameStreak++;
         return { char: CONSTANTS.TROOPS[troopType].glyph, kind: 'troop', troopType };
@@ -3855,7 +3860,7 @@ export class BattleEngine {
 
     // Kit selection every 4 waves (after waves 4, 8, 12, 16)
     if ((this.wave - 1) % 4 === 0) {
-      const available = KITS.filter(k => !(k.id === 'pick' && this.isBenchFull()));
+      const available = KITS.filter(k => !(k.id === 'pick' && this.isBenchFull()) && !(this.mode === 'story' && k.id === 'seek'));
       const pool = [...available];
       const picks = [];
       for (let i = 0; i < 3 && pool.length > 0; i++) {

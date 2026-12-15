@@ -17,7 +17,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_01', line: 'shu', volume: 1, chapterNum: 1,
     lat: 39.49, lng: 115.97,
-    mapId: '01_kokin', maxWaves: 20,
+    mapId: '01_kokin', protectBadge: '民', protectName: { zh: '汉室百姓', ja: '領民' }, maxWaves: 20,
     eraLoc: { zh: '184年 · 幽州涿郡', ja: '184年・幽州涿郡' },
     title: { zh: '蜀1 · 黄巾之乱', ja: '蜀1・黄巾の乱' },
     objective: { type: 'defend', desc: { zh: '守住乡里百姓，击退张角', ja: '民を守り、張角を退けよ' } },
@@ -39,7 +39,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_02', line: 'shu', volume: 1, chapterNum: 2,
     lat: 34.85, lng: 113.20,
-    mapId: '08_siege', maxWaves: 20,
+    mapId: '08_siege', protectBadge: '盟', protectName: { zh: '联军大营', ja: '連合本陣' }, maxWaves: 20,
     eraLoc: { zh: '190年 · 司隶虎牢关', ja: '190年・司隷虎牢関' },
     title: { zh: '蜀2 · 虎牢关', ja: '蜀2・虎牢関' },
     objective: { type: 'siege', desc: { zh: '攻破虎牢关门，击退吕布', ja: '虎牢関の城門を破り、呂布を退けよ' } },
@@ -61,7 +61,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_03', line: 'shu', volume: 1, chapterNum: 3,
     lat: 34.26, lng: 117.19,
-    mapId: '02_kanto', maxWaves: 20,
+    mapId: '02_kanto', protectBadge: '徐', protectName: { zh: '徐州军民', ja: '徐州軍民' }, maxWaves: 20,
     eraLoc: { zh: '200年 · 徐州', ja: '200年・徐州' },
     title: { zh: '蜀3 · 徐州离散', ja: '蜀3・徐州離散' },
     objective: { type: 'defend', desc: { zh: '撑过20波，掩护三人突围', ja: '20波を耐え抜き、三人の脱出を援護せよ' } },
@@ -83,7 +83,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_04', line: 'shu', volume: 1, chapterNum: 4,
     lat: 35.57, lng: 114.55,
-    mapId: '01_kokin', maxWaves: 20,
+    mapId: '11_shu_wuzhang', protectBadge: '關', protectName: { zh: '白马营寨', ja: '白馬陣営' }, maxWaves: 20,
     eraLoc: { zh: '200年 · 白马、延津', ja: '200年・白馬・延津' },
     title: { zh: '蜀4 · 白马之围', ja: '蜀4・白馬の囲み' },
     objective: { type: 'defend', desc: { zh: '关羽单骑解围，斩颜良诛文丑', ja: '関羽単騎で囲みを解き、顔良・文丑を討て' } },
@@ -107,7 +107,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_05', line: 'shu', volume: 2, chapterNum: 5,
     lat: 33.20, lng: 112.80,
-    mapId: '04_okehazama', maxWaves: 20,
+    mapId: '10_shu_mountain', protectBadge: '劉', protectName: { zh: '新野军民', ja: '新野軍民' }, maxWaves: 20,
     eraLoc: { zh: '207年 · 南阳博望', ja: '207年・南陽博望坡' },
     title: { zh: '蜀5 · 博望坡', ja: '蜀5・博望坡' },
     objective: { type: 'defend', desc: { zh: '诱敌入谷，举火破曹军', ja: '敵を谷に誘い込み、火計で撃破せよ' } },
@@ -129,7 +129,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_06', line: 'shu', volume: 2, chapterNum: 6,
     lat: 30.82, lng: 111.79,
-    mapId: '09_escort', maxWaves: 20,
+    mapId: '09_escort', protectBadge: '民', protectName: { zh: '南迁百姓', ja: '避難民' }, maxWaves: 20,
     eraLoc: { zh: '208年 · 当阳长坂', ja: '208年・当陽長坂' },
     title: { zh: '蜀6 · 长坂坡', ja: '蜀6・長坂坡' },
     objective: { type: 'escort', desc: { zh: '护送百姓车队抵达汉津', ja: '民の車列を漢津まで護衛せよ' } },
@@ -152,7 +152,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_07', line: 'shu', volume: 2, chapterNum: 7,
     lat: 29.87, lng: 113.62,
-    mapId: '03_sekiheki', maxWaves: 20,
+    mapId: '03_sekiheki', protectBadge: '盟', protectName: { zh: '江东水寨', ja: '江東水軍' }, maxWaves: 20,
     eraLoc: { zh: '208年 · 长江赤壁', ja: '208年・長江赤壁' },
     title: { zh: '蜀7 · 赤壁', ja: '蜀7・赤壁' },
     objective: { type: 'defend', desc: { zh: '借东风火烧连营，败曹操', ja: '東南の風を借り、火計で曹操を破れ' } },
@@ -174,7 +174,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_08', line: 'shu', volume: 2, chapterNum: 8,
     lat: 28.23, lng: 112.94,
-    mapId: '08_siege', maxWaves: 20,
+    mapId: '08_siege', protectBadge: '蜀', protectName: { zh: '荆南前锋', ja: '荊南先鋒' }, maxWaves: 20,
     eraLoc: { zh: '209年 · 荆南长沙', ja: '209年・荊南長沙' },
     title: { zh: '蜀8 · 长沙', ja: '蜀8・長沙' },
     objective: { type: 'siege', desc: { zh: '破长沙城门，收服黄忠', ja: '長沙の城門を破り、黄忠を迎え入れよ' } },
@@ -198,7 +198,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_09', line: 'shu', volume: 3, chapterNum: 9,
     lat: 30.98, lng: 104.28,
-    mapId: '04_okehazama', maxWaves: 20,
+    mapId: '10_shu_mountain', protectBadge: '蜀', protectName: { zh: '涪城大营', ja: '涪城本陣' }, maxWaves: 20,
     eraLoc: { zh: '214年 · 益州雒城', ja: '214年・益州雒城' },
     title: { zh: '蜀9 · 落凤坡', ja: '蜀9・落鳳坡' },
     objective: { type: 'defend', desc: { zh: '攻破伏兵，夺取雒城', ja: '伏兵を撃破し、雒城を奪取せよ' } },
@@ -221,7 +221,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_10', line: 'shu', volume: 3, chapterNum: 10,
     lat: 32.32, lng: 105.69,
-    mapId: '08_siege', maxWaves: 20,
+    mapId: '08_siege', protectBadge: '蜀', protectName: { zh: '葭萌关', ja: '葭萌関' }, maxWaves: 20,
     eraLoc: { zh: '214年 · 葭萌关', ja: '214年・葭萌関' },
     title: { zh: '蜀10 · 葭萌关', ja: '蜀10・葭萌関' },
     objective: { type: 'siege', desc: { zh: '挑灯夜战，收服马超', ja: '夜戦を制し、馬超を帰順させよ' } },
@@ -243,7 +243,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_11', line: 'shu', volume: 3, chapterNum: 11,
     lat: 33.12, lng: 106.67,
-    mapId: '04_okehazama', maxWaves: 20,
+    mapId: '10_shu_mountain', protectBadge: '蜀', protectName: { zh: '定军大营', ja: '定軍本陣' }, maxWaves: 20,
     eraLoc: { zh: '219年 · 汉中定军山', ja: '219年・漢中定軍山' },
     title: { zh: '蜀11 · 定军山', ja: '蜀11・定軍山' },
     objective: { type: 'defend', desc: { zh: '占领高地，斩杀夏侯渊', ja: '高地を確保し、夏侯淵を討ち取れ' } },
@@ -265,7 +265,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_12', line: 'shu', volume: 3, chapterNum: 12,
     lat: 33.16, lng: 106.75,
-    mapId: '02_kanto', maxWaves: 20,
+    mapId: '02_kanto', protectBadge: '漢', protectName: { zh: '汉水空营', ja: '漢水陣営' }, maxWaves: 20,
     eraLoc: { zh: '219年 · 汉水', ja: '219年・漢水' },
     title: { zh: '蜀12 · 汉水空营', ja: '蜀12・漢水空営' },
     objective: { type: 'defend', desc: { zh: '救回黄忠，空营退徐晃', ja: '黄忠を救出し、空営の計で徐晃を退けよ' } },
@@ -289,7 +289,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_13', line: 'shu', volume: 4, chapterNum: 13,
     lat: 30.70, lng: 111.75,
-    mapId: '09_escort', maxWaves: 20,
+    mapId: '09_escort', protectBadge: '關', protectName: { zh: '麦城残部', ja: '麦城残兵' }, maxWaves: 20,
     eraLoc: { zh: '219年冬 · 荆州麦城', ja: '219年冬・荊州麦城' },
     title: { zh: '蜀13 · 麦城', ja: '蜀13・麦城' },
     objective: { type: 'escort', desc: { zh: '护送廖化突围求援（必败之局，护送成功即过）', ja: '廖化の脱出を護衛せよ（必敗の戦、護送成功で突破）' } },
@@ -311,7 +311,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_14', line: 'shu', volume: 4, chapterNum: 14,
     lat: 30.53, lng: 111.43,
-    mapId: '05_nagashino', maxWaves: 20,
+    mapId: '03_sekiheki', protectBadge: '蜀', protectName: { zh: '夷陵连营', ja: '夷陵連営' }, maxWaves: 20,
     eraLoc: { zh: '222年 · 猇亭夷陵', ja: '222年・猇亭夷陵' },
     title: { zh: '蜀14 · 夷陵', ja: '蜀14・夷陵' },
     objective: { type: 'survive', desc: { zh: '撑过20波，退至白帝城', ja: '20波を耐え抜き、白帝城へ退却せよ' } },
@@ -334,7 +334,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_15', line: 'shu', volume: 4, chapterNum: 15,
     lat: 35.00, lng: 105.95,
-    mapId: '06_sekigahara', maxWaves: 20,
+    mapId: '10_shu_mountain', protectBadge: '漢', protectName: { zh: '街亭粮道', ja: '街亭糧道' }, maxWaves: 20,
     eraLoc: { zh: '228年 · 陇西街亭', ja: '228年・隴西街亭' },
     title: { zh: '蜀15 · 街亭', ja: '蜀15・街亭' },
     objective: { type: 'defend', desc: { zh: '守住要道，全军退回汉中', ja: '要衝を守り、全軍を漢中へ撤退させよ' } },
@@ -357,7 +357,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'shu_16', line: 'shu', volume: 4, chapterNum: 16,
     lat: 34.27, lng: 107.62,
-    mapId: '06_sekigahara', maxWaves: 30,
+    mapId: '11_shu_wuzhang', protectBadge: '漢', protectName: { zh: '五丈大营', ja: '五丈大営' }, maxWaves: 30,
     eraLoc: { zh: '234年秋 · 渭南五丈原', ja: '234年秋・渭南五丈原' },
     title: { zh: '蜀16 · 五丈原（终章）', ja: '蜀16・五丈原（終章）' },
     objective: { type: 'defend', desc: { zh: '死守30波，守护七星灯', ja: '30波を守り抜き、七星灯を護れ' } },
@@ -391,7 +391,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_01', line: 'oda', volume: 1, chapterNum: 1,
     lat: 34.98, lng: 136.97,
-    mapId: '08_siege', maxWaves: 20,
+    mapId: '12_jp_castle', protectBadge: '織', protectName: { zh: '那古野城', ja: '那古野城' }, maxWaves: 20,
     eraLoc: { zh: '1554年 · 尾张知多', ja: '1554年・尾張知多' },
     title: { zh: '织1 · 村木砦', ja: '織1・村木砦' },
     objective: { type: 'siege', desc: { zh: '打破今川寨门，攻克村木砦', ja: '今川の砦門を破り、村木砦を攻略せよ' } },
@@ -413,7 +413,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_02', line: 'oda', volume: 1, chapterNum: 2,
     lat: 35.21, lng: 136.90,
-    mapId: '01_kokin', maxWaves: 20,
+    mapId: '14_jp_river', protectBadge: '織', protectName: { zh: '清洲城', ja: '清洲城' }, maxWaves: 20,
     eraLoc: { zh: '1556年 · 尾张稻生', ja: '1556年・尾張稲生' },
     title: { zh: '织2 · 稻生', ja: '織2・稲生' },
     objective: { type: 'defend', desc: { zh: '平定信胜叛乱，击败柴田胜家', ja: '信勝の謀反を鎮め、柴田勝家を退けよ' } },
@@ -435,7 +435,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_03', line: 'oda', volume: 1, chapterNum: 3,
     lat: 35.33, lng: 136.85,
-    mapId: '06_sekigahara', maxWaves: 20,
+    mapId: '15_jp_retreat', protectBadge: '織', protectName: { zh: '清洲本阵', ja: '清洲本陣' }, maxWaves: 20,
     eraLoc: { zh: '1558年 · 尾张浮野', ja: '1558年・尾張浮野' },
     title: { zh: '织3 · 浮野', ja: '織3・浮野' },
     objective: { type: 'defend', desc: { zh: '击破岩仓织田家，统一尾张', ja: '岩倉織田家を破り、尾張を統一せよ' } },
@@ -457,7 +457,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_04', line: 'oda', volume: 1, chapterNum: 4,
     lat: 35.05, lng: 136.97,
-    mapId: '04_okehazama', maxWaves: 20,
+    mapId: '04_okehazama', protectBadge: '織', protectName: { zh: '善照寺砦', ja: '善照寺砦' }, maxWaves: 20,
     eraLoc: { zh: '1560年 · 尾张桶狭间', ja: '1560年・尾張桶狭間' },
     title: { zh: '织4 · 桶狭间', ja: '織4・桶狭間' },
     objective: { type: 'defend', desc: { zh: '突袭本阵，讨取今川义元', ja: '本陣を急襲し、今川義元を討ち取れ' } },
@@ -481,7 +481,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_05', line: 'oda', volume: 2, chapterNum: 5,
     lat: 35.34, lng: 136.66,
-    mapId: '02_kanto', maxWaves: 20,
+    mapId: '14_jp_river', protectBadge: '織', protectName: { zh: '墨俣前阵', ja: '墨俣先鋒' }, maxWaves: 20,
     eraLoc: { zh: '1561年 · 美浓森部', ja: '1561年・美濃森部' },
     title: { zh: '织5 · 森部', ja: '織5・森部' },
     objective: { type: 'defend', desc: { zh: '让利家立功归参，破斋藤军', ja: '利家に功を立てさせ帰参を果たし、斎藤軍を破れ' } },
@@ -503,7 +503,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_06', line: 'oda', volume: 2, chapterNum: 6,
     lat: 35.43, lng: 136.78,
-    mapId: '08_siege', maxWaves: 20,
+    mapId: '12_jp_castle', protectBadge: '織', protectName: { zh: '美浓阵地', ja: '美濃陣地' }, maxWaves: 20,
     eraLoc: { zh: '1567年 · 美浓稻叶山', ja: '1567年・美濃稲葉山' },
     title: { zh: '织6 · 稻叶山城', ja: '織6・稲葉山城' },
     objective: { type: 'siege', desc: { zh: '攻破天下险城稻叶山', ja: '難攻不落の稲葉山城を攻略せよ' } },
@@ -525,7 +525,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_07', line: 'oda', volume: 2, chapterNum: 7,
     lat: 35.15, lng: 136.16,
-    mapId: '05_nagashino', maxWaves: 20,
+    mapId: '06_sekigahara', protectBadge: '織', protectName: { zh: '上洛本阵', ja: '上洛本陣' }, maxWaves: 20,
     eraLoc: { zh: '1568年 · 近江', ja: '1568年・近江' },
     title: { zh: '织7 · 观音寺城', ja: '織7・観音寺城' },
     objective: { type: 'defend', desc: { zh: '攻破六角军，打通上洛之路', ja: '六角軍を破り、上洛の道を開け' } },
@@ -547,7 +547,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_08', line: 'oda', volume: 2, chapterNum: 8,
     lat: 35.66, lng: 136.08,
-    mapId: '09_escort', maxWaves: 20,
+    mapId: '15_jp_retreat', protectBadge: '織', protectName: { zh: '撤退本阵', ja: '撤退本隊' }, maxWaves: 20,
     eraLoc: { zh: '1570年 · 越前金崎', ja: '1570年・越前金ヶ崎' },
     title: { zh: '织8 · 金崎', ja: '織8・金ヶ崎' },
     objective: { type: 'escort', desc: { zh: '护送信长撤回京都', ja: '信長の京都撤退を護衛せよ' } },
@@ -571,7 +571,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_09', line: 'oda', volume: 3, chapterNum: 9,
     lat: 35.43, lng: 136.32,
-    mapId: '02_kanto', maxWaves: 20,
+    mapId: '14_jp_river', protectBadge: '織', protectName: { zh: '织田本阵', ja: '織田本陣' }, maxWaves: 20,
     eraLoc: { zh: '1570年 · 近江姊川', ja: '1570年・近江姉川' },
     title: { zh: '织9 · 姊川', ja: '織9・姉川' },
     objective: { type: 'defend', desc: { zh: '击破浅井、朝仓联军', ja: '浅井・朝倉連合軍を撃破せよ' } },
@@ -593,7 +593,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_10', line: 'oda', volume: 3, chapterNum: 10,
     lat: 34.77, lng: 137.72,
-    mapId: '09_escort', maxWaves: 20,
+    mapId: '15_jp_retreat', protectBadge: '徳', protectName: { zh: '滨松城', ja: '浜松城' }, maxWaves: 20,
     eraLoc: { zh: '1572年 · 远江三方原', ja: '1572年・遠江三方ヶ原' },
     title: { zh: '织10 · 三方原', ja: '織10・三方ヶ原' },
     objective: { type: 'escort', desc: { zh: '护送家康退回滨松城', ja: '家康を浜松城まで護衛せよ' } },
@@ -615,7 +615,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_11', line: 'oda', volume: 3, chapterNum: 11,
     lat: 35.46, lng: 136.28,
-    mapId: '08_siege', maxWaves: 20,
+    mapId: '12_jp_castle', protectBadge: '織', protectName: { zh: '虎御前山', ja: '虎御前山' }, maxWaves: 20,
     eraLoc: { zh: '1573年 · 近江小谷', ja: '1573年・近江小谷城' },
     title: { zh: '织11 · 小谷城', ja: '織11・小谷城' },
     objective: { type: 'siege', desc: { zh: '攻破小谷城，接出阿市母女', ja: '小谷城を落とし、お市の方を救出せよ' } },
@@ -637,7 +637,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_12', line: 'oda', volume: 3, chapterNum: 12,
     lat: 34.92, lng: 137.52,
-    mapId: '05_nagashino', maxWaves: 20,
+    mapId: '05_nagashino', protectBadge: '織', protectName: { zh: '长篠设乐原', ja: '設楽原本陣' }, maxWaves: 20,
     eraLoc: { zh: '1575年 · 三河设乐原', ja: '1575年・三河設楽原' },
     title: { zh: '织12 · 长篠', ja: '織12・長篠' },
     objective: { type: 'defend', desc: { zh: '设马防栅，破武田骑马队', ja: '馬防柵を築き、武田騎馬隊を撃破せよ' } },
@@ -661,7 +661,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_13', line: 'oda', volume: 4, chapterNum: 13,
     lat: 36.49, lng: 136.50,
-    mapId: '02_kanto', maxWaves: 20,
+    mapId: '14_jp_river', protectBadge: '織', protectName: { zh: '北陆前线', ja: '北陸前線' }, maxWaves: 20,
     eraLoc: { zh: '1577年 · 加贺手取川', ja: '1577年・加賀手取川' },
     title: { zh: '织13 · 手取川', ja: '織13・手取川' },
     objective: { type: 'survive', desc: { zh: '撑过20波，渡河撤退（必败之局，撑过即过）', ja: '20波を耐え抜き、渡河撤退せよ（必敗の戦、生存で突破）' } },
@@ -683,7 +683,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_14', line: 'oda', volume: 4, chapterNum: 14,
     lat: 34.65, lng: 135.46,
-    mapId: '03_sekiheki', maxWaves: 20,
+    mapId: '06_sekigahara', protectBadge: '織', protectName: { zh: '堺港水寨', ja: '堺港水軍' }, maxWaves: 20,
     eraLoc: { zh: '1578年 · 摄津木津川口', ja: '1578年・摂津木津川口' },
     title: { zh: '织14 · 木津川口', ja: '織14・木津川口' },
     objective: { type: 'defend', desc: { zh: '封锁本愿寺海路，破毛利水军', ja: '本願寺の海路を封鎖し、毛利水軍を破れ' } },
@@ -705,7 +705,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_15', line: 'oda', volume: 4, chapterNum: 15,
     lat: 35.65, lng: 138.78,
-    mapId: '04_okehazama', maxWaves: 20,
+    mapId: '04_okehazama', protectBadge: '織', protectName: { zh: '甲斐前阵', ja: '甲斐先鋒' }, maxWaves: 20,
     eraLoc: { zh: '1582年 · 甲斐天目山', ja: '1582年・甲斐天目山' },
     title: { zh: '织15 · 天目山', ja: '織15・天目山' },
     objective: { type: 'defend', desc: { zh: '信忠独当一面，终结武田氏', ja: '信忠の初陣で武田氏を滅ぼせ' } },
@@ -727,7 +727,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'oda_16', line: 'oda', volume: 4, chapterNum: 16,
     lat: 35.01, lng: 135.75,
-    mapId: '06_sekigahara', maxWaves: 30,
+    mapId: '13_jp_honnoji', protectBadge: '信', protectName: { zh: '本能寺', ja: '本能寺' }, maxWaves: 30,
     eraLoc: { zh: '1582年6月2日 · 京都', ja: '1582年6月2日・京都' },
     title: { zh: '织16 · 本能寺（终章）', ja: '織16・本能寺（終章）' },
     objective: { type: 'defend', desc: { zh: '死守寺门30波，打通后路', ja: '30波を耐え抜き、本能寺の活路を開け' } },

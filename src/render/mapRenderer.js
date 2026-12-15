@@ -554,7 +554,10 @@ function _drawHQ(ctx, x, y, s, engine) {
   }
 
   // Vermilion historical target seal
-  const badge = engine.map.protectBadge || '主';
+  const isStory = engine.mode === 'story' && engine.chapter;
+  const badge = (isStory && engine.chapter.protectBadge)
+    ? engine.chapter.protectBadge
+    : (isStory ? (engine.chapter.line === 'oda' ? '織' : '蜀') : (engine.map.protectBadge || '主'));
   ctx.fillStyle = '#B3262A';
   ctx.font = `bold ${Math.round(s * 0.34)}px "Yuji Syuku", serif`;
   ctx.textAlign = 'center';
@@ -563,7 +566,9 @@ function _drawHQ(ctx, x, y, s, engine) {
 
   // Compact historical nameplate at platform base
   const lang = engine.metaSave?.language || 'zh';
-  const protectName = t(lang, `maps.${engine.map.id}.protectName`);
+  const protectName = (isStory && engine.chapter.protectName)
+    ? (engine.chapter.protectName[lang] || engine.chapter.protectName.zh)
+    : t(lang, `maps.${engine.map.id}.protectName`);
   if (protectName) {
     ctx.font = `bold ${Math.max(8, Math.round(s * 0.19))}px "LXGW WenKai", sans-serif`;
     const padW = Math.min(s + 10, Math.max(s - 4, ctx.measureText(protectName).width + 8));

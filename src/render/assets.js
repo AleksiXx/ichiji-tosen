@@ -21,6 +21,12 @@ const MAP_FILES = {
   '07_ranse': 'map_07_ranse.jpg',
   '08_siege': 'map_08_siege.jpg',
   '09_escort': 'map_09_escort.jpg',
+  '10_shu_mountain': 'map_10_shu_mountain.jpg',
+  '11_shu_wuzhang': 'map_11_shu_wuzhang.jpg',
+  '12_jp_castle': 'map_12_jp_castle.jpg',
+  '13_jp_honnoji': 'map_13_jp_honnoji.jpg',
+  '14_jp_river': 'map_14_jp_river.jpg',
+  '15_jp_retreat': 'map_15_jp_retreat.jpg',
 };
 
 const UI_FILES = {
