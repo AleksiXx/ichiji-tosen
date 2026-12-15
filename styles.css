@@ -2623,16 +2623,35 @@ ruby rt { font-size: 9.5px; color: var(--ink-light); font-weight: normal; letter
   0%, 100% { opacity: 0.92; transform: scale(1); }
   50% { opacity: 0.25; transform: scale(1.24); }
 }
+.story-sheet-backdrop {
+  position: fixed;
+  inset: 0 0 60px 0;
+  max-width: 430px;
+  margin: 0 auto;
+  z-index: 40;
+  background: rgba(20, 16, 12, 0.36);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
 .story-bottom-sheet {
   position: relative;
+  width: 100%;
+  max-width: 390px;
   background: #F6EFE0;
   border: 2px solid #2B2622;
   border-radius: 12px;
   padding: 12px 14px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
   display: flex;
   flex-direction: column;
   gap: 6px;
+  animation: sheetSlideUp 0.18s ease-out;
+}
+@keyframes sheetSlideUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .sheet-eraloc {
   font-size: 11px;

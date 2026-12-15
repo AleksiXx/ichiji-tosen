@@ -5838,33 +5838,35 @@ function renderStoryMapView(container, app, params = {}) {
     const starsHtml = [1, 2, 3].map(s => `<span class="${s <= (prog.stars || 0) ? 'star-on' : 'star-off'}">★</span>`).join('');
 
     sheetSlot.innerHTML = `
-      <div class="story-bottom-sheet">
-        <button class="modal-close" id="close-story-sheet">✕</button>
-        <div class="sheet-eraloc">${ch.eraLoc[lang] || ch.eraLoc.zh} · ${t(lang, 'story.wavesCount', { n: ch.maxWaves })}</div>
-        <div class="sheet-title-row">
-          <h3>${ch.title[lang] || ch.title.zh}</h3>
-          <div class="story-ch-stars">${starsHtml}</div>
+      <div class="story-sheet-backdrop" id="story-sheet-backdrop">
+        <div class="story-bottom-sheet">
+          <button class="modal-close" id="close-story-sheet">✕</button>
+          <div class="sheet-eraloc">${ch.eraLoc[lang] || ch.eraLoc.zh} · ${t(lang, 'story.wavesCount', { n: ch.maxWaves })}</div>
+          <div class="sheet-title-row">
+            <h3>${ch.title[lang] || ch.title.zh}</h3>
+            <div class="story-ch-stars">${starsHtml}</div>
+          </div>
+          <p class="sheet-obj">${ch.objective.desc[lang] || ch.objective.desc.zh}</p>
+          <div class="sheet-tags-row">
+            ${ch.mandatoryLoss ? `<span class="story-tag loss">${t(lang, 'story.mandatoryLossTag')}</span>` : ''}
+            ${prog.ifCleared ? `<span class="story-tag if-tag">${t(lang, 'story.ifClearedBadge')}</span>` : ''}
+            ${!prog.firstClearClaimed && reward ? `<span class="story-reward-tag">${t(lang, 'story.firstClearReward', { iron: reward.iron, frag: reward.fragments })}${reward.famedPick ? t(lang, 'story.famedPickBonus') : ''}</span>` : ''}
+          </div>
+          ${unlocked
+            ? `<button class="btn-primary btn-full" id="btn-story-sortie">${icon('swords')} ${t(lang, 'campaign.startSortie')}</button>`
+            : `<div class="sheet-locked-msg">${icon('lock')} ${t(lang, 'story.lockedHint')}</div>`}
         </div>
-        <p class="sheet-obj">${ch.objective.desc[lang] || ch.objective.desc.zh}</p>
-        <div class="sheet-tags-row">
-          ${ch.mandatoryLoss ? `<span class="story-tag loss">${t(lang, 'story.mandatoryLossTag')}</span>` : ''}
-          ${prog.ifCleared ? `<span class="story-tag if-tag">${t(lang, 'story.ifClearedBadge')}</span>` : ''}
-          ${!prog.firstClearClaimed && reward ? `<span class="story-reward-tag">${t(lang, 'story.firstClearReward', { iron: reward.iron, frag: reward.fragments })}${reward.famedPick ? t(lang, 'story.famedPickBonus') : ''}</span>` : ''}
-        </div>
-        ${unlocked
-          ? `<button class="btn-primary btn-full" id="btn-story-sortie">${icon('swords')} ${t(lang, 'campaign.startSortie')}</button>`
-          : `<div class="sheet-locked-msg">${icon('lock')} ${t(lang, 'story.lockedHint')}</div>`}
       </div>
     `;
     sheetSlot.querySelector('#close-story-sheet')?.addEventListener('click', () => {
       sheetSlot.innerHTML = '';
     });
+    sheetSlot.querySelector('#story-sheet-backdrop')?.addEventListener('click', (e) => {
+      if (e.target.id === 'story-sheet-backdrop') sheetSlot.innerHTML = '';
+    });
     sheetSlot.querySelector('#btn-story-sortie')?.addEventListener('click', () => {
       audio.playSfx('sortie');
       app.startBattle({ mapId: ch.mapId, mode: 'story', chapterId: ch.id, difficulty: 'normal' });
-    });
-    requestAnimationFrame(() => {
-      sheetSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
   };
 
