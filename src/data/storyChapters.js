@@ -16,6 +16,7 @@ export const STORY_CHAPTERS = [
   // ==================== SHU LINE (蜀1 - 蜀16) ====================
   {
     id: 'shu_01', line: 'shu', volume: 1, chapterNum: 1,
+    lat: 39.49, lng: 115.97,
     mapId: '01_kokin', maxWaves: 20,
     eraLoc: { zh: '184年 · 幽州涿郡', ja: '184年・幽州涿郡' },
     title: { zh: '蜀1 · 黄巾之乱', ja: '蜀1・黄巾の乱' },
@@ -37,6 +38,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'shu_02', line: 'shu', volume: 1, chapterNum: 2,
+    lat: 34.85, lng: 113.20,
     mapId: '08_siege', maxWaves: 20,
     eraLoc: { zh: '190年 · 司隶虎牢关', ja: '190年・司隷虎牢関' },
     title: { zh: '蜀2 · 虎牢关', ja: '蜀2・虎牢関' },
@@ -58,6 +60,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'shu_03', line: 'shu', volume: 1, chapterNum: 3,
+    lat: 34.26, lng: 117.19,
     mapId: '02_kanto', maxWaves: 20,
     eraLoc: { zh: '200年 · 徐州', ja: '200年・徐州' },
     title: { zh: '蜀3 · 徐州离散', ja: '蜀3・徐州離散' },
@@ -79,6 +82,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'shu_04', line: 'shu', volume: 1, chapterNum: 4,
+    lat: 35.57, lng: 114.55,
     mapId: '01_kokin', maxWaves: 20,
     eraLoc: { zh: '200年 · 白马、延津', ja: '200年・白馬・延津' },
     title: { zh: '蜀4 · 白马之围', ja: '蜀4・白馬の囲み' },
@@ -102,6 +106,7 @@ export const STORY_CHAPTERS = [
   // SHU VOL 2
   {
     id: 'shu_05', line: 'shu', volume: 2, chapterNum: 5,
+    lat: 33.20, lng: 112.80,
     mapId: '04_okehazama', maxWaves: 20,
     eraLoc: { zh: '207年 · 南阳博望', ja: '207年・南陽博望坡' },
     title: { zh: '蜀5 · 博望坡', ja: '蜀5・博望坡' },
@@ -123,6 +128,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'shu_06', line: 'shu', volume: 2, chapterNum: 6,
+    lat: 30.82, lng: 111.79,
     mapId: '09_escort', maxWaves: 20,
     eraLoc: { zh: '208年 · 当阳长坂', ja: '208年・当陽長坂' },
     title: { zh: '蜀6 · 长坂坡', ja: '蜀6・長坂坡' },
@@ -145,6 +151,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'shu_07', line: 'shu', volume: 2, chapterNum: 7,
+    lat: 29.87, lng: 113.62,
     mapId: '03_sekiheki', maxWaves: 20,
     eraLoc: { zh: '208年 · 长江赤壁', ja: '208年・長江赤壁' },
     title: { zh: '蜀7 · 赤壁', ja: '蜀7・赤壁' },
@@ -166,6 +173,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'shu_08', line: 'shu', volume: 2, chapterNum: 8,
+    lat: 28.23, lng: 112.94,
     mapId: '08_siege', maxWaves: 20,
     eraLoc: { zh: '209年 · 荆南长沙', ja: '209年・荊南長沙' },
     title: { zh: '蜀8 · 长沙', ja: '蜀8・長沙' },
@@ -189,6 +197,7 @@ export const STORY_CHAPTERS = [
   // SHU VOL 3
   {
     id: 'shu_09', line: 'shu', volume: 3, chapterNum: 9,
+    lat: 30.98, lng: 104.28,
     mapId: '04_okehazama', maxWaves: 20,
     eraLoc: { zh: '214年 · 益州雒城', ja: '214年・益州雒城' },
     title: { zh: '蜀9 · 落凤坡', ja: '蜀9・落鳳坡' },
@@ -211,6 +220,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'shu_10', line: 'shu', volume: 3, chapterNum: 10,
+    lat: 32.32, lng: 105.69,
     mapId: '08_siege', maxWaves: 20,
     eraLoc: { zh: '214年 · 葭萌关', ja: '214年・葭萌関' },
     title: { zh: '蜀10 · 葭萌关', ja: '蜀10・葭萌関' },
@@ -232,6 +242,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'shu_11', line: 'shu', volume: 3, chapterNum: 11,
+    lat: 33.12, lng: 106.67,
     mapId: '04_okehazama', maxWaves: 20,
     eraLoc: { zh: '219年 · 汉中定军山', ja: '219年・漢中定軍山' },
     title: { zh: '蜀11 · 定军山', ja: '蜀11・定軍山' },
@@ -253,6 +264,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'shu_12', line: 'shu', volume: 3, chapterNum: 12,
+    lat: 33.16, lng: 106.75,
     mapId: '02_kanto', maxWaves: 20,
     eraLoc: { zh: '219年 · 汉水', ja: '219年・漢水' },
     title: { zh: '蜀12 · 汉水空营', ja: '蜀12・漢水空営' },
@@ -276,6 +288,7 @@ export const STORY_CHAPTERS = [
   // SHU VOL 4
   {
     id: 'shu_13', line: 'shu', volume: 4, chapterNum: 13,
+    lat: 30.70, lng: 111.75,
     mapId: '09_escort', maxWaves: 20,
     eraLoc: { zh: '219年冬 · 荆州麦城', ja: '219年冬・荊州麦城' },
     title: { zh: '蜀13 · 麦城', ja: '蜀13・麦城' },
@@ -297,6 +310,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'shu_14', line: 'shu', volume: 4, chapterNum: 14,
+    lat: 30.53, lng: 111.43,
     mapId: '05_nagashino', maxWaves: 20,
     eraLoc: { zh: '222年 · 猇亭夷陵', ja: '222年・猇亭夷陵' },
     title: { zh: '蜀14 · 夷陵', ja: '蜀14・夷陵' },
@@ -319,6 +333,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'shu_15', line: 'shu', volume: 4, chapterNum: 15,
+    lat: 35.00, lng: 105.95,
     mapId: '06_sekigahara', maxWaves: 20,
     eraLoc: { zh: '228年 · 陇西街亭', ja: '228年・隴西街亭' },
     title: { zh: '蜀15 · 街亭', ja: '蜀15・街亭' },
@@ -341,6 +356,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'shu_16', line: 'shu', volume: 4, chapterNum: 16,
+    lat: 34.27, lng: 107.62,
     mapId: '06_sekigahara', maxWaves: 30,
     eraLoc: { zh: '234年秋 · 渭南五丈原', ja: '234年秋・渭南五丈原' },
     title: { zh: '蜀16 · 五丈原（终章）', ja: '蜀16・五丈原（終章）' },
@@ -374,6 +390,7 @@ export const STORY_CHAPTERS = [
   // ==================== ODA LINE (织1 - 织16) ====================
   {
     id: 'oda_01', line: 'oda', volume: 1, chapterNum: 1,
+    lat: 34.98, lng: 136.97,
     mapId: '08_siege', maxWaves: 20,
     eraLoc: { zh: '1554年 · 尾张知多', ja: '1554年・尾張知多' },
     title: { zh: '织1 · 村木砦', ja: '織1・村木砦' },
@@ -395,6 +412,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'oda_02', line: 'oda', volume: 1, chapterNum: 2,
+    lat: 35.21, lng: 136.90,
     mapId: '01_kokin', maxWaves: 20,
     eraLoc: { zh: '1556年 · 尾张稻生', ja: '1556年・尾張稲生' },
     title: { zh: '织2 · 稻生', ja: '織2・稲生' },
@@ -416,6 +434,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'oda_03', line: 'oda', volume: 1, chapterNum: 3,
+    lat: 35.33, lng: 136.85,
     mapId: '06_sekigahara', maxWaves: 20,
     eraLoc: { zh: '1558年 · 尾张浮野', ja: '1558年・尾張浮野' },
     title: { zh: '织3 · 浮野', ja: '織3・浮野' },
@@ -437,6 +456,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'oda_04', line: 'oda', volume: 1, chapterNum: 4,
+    lat: 35.05, lng: 136.97,
     mapId: '04_okehazama', maxWaves: 20,
     eraLoc: { zh: '1560年 · 尾张桶狭间', ja: '1560年・尾張桶狭間' },
     title: { zh: '织4 · 桶狭间', ja: '織4・桶狭間' },
@@ -460,6 +480,7 @@ export const STORY_CHAPTERS = [
   // ODA VOL 2
   {
     id: 'oda_05', line: 'oda', volume: 2, chapterNum: 5,
+    lat: 35.34, lng: 136.66,
     mapId: '02_kanto', maxWaves: 20,
     eraLoc: { zh: '1561年 · 美浓森部', ja: '1561年・美濃森部' },
     title: { zh: '织5 · 森部', ja: '織5・森部' },
@@ -481,6 +502,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'oda_06', line: 'oda', volume: 2, chapterNum: 6,
+    lat: 35.43, lng: 136.78,
     mapId: '08_siege', maxWaves: 20,
     eraLoc: { zh: '1567年 · 美浓稻叶山', ja: '1567年・美濃稲葉山' },
     title: { zh: '织6 · 稻叶山城', ja: '織6・稲葉山城' },
@@ -502,6 +524,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'oda_07', line: 'oda', volume: 2, chapterNum: 7,
+    lat: 35.15, lng: 136.16,
     mapId: '05_nagashino', maxWaves: 20,
     eraLoc: { zh: '1568年 · 近江', ja: '1568年・近江' },
     title: { zh: '织7 · 观音寺城', ja: '織7・観音寺城' },
@@ -523,6 +546,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'oda_08', line: 'oda', volume: 2, chapterNum: 8,
+    lat: 35.66, lng: 136.08,
     mapId: '09_escort', maxWaves: 20,
     eraLoc: { zh: '1570年 · 越前金崎', ja: '1570年・越前金ヶ崎' },
     title: { zh: '织8 · 金崎', ja: '織8・金ヶ崎' },
@@ -546,6 +570,7 @@ export const STORY_CHAPTERS = [
   // ODA VOL 3
   {
     id: 'oda_09', line: 'oda', volume: 3, chapterNum: 9,
+    lat: 35.43, lng: 136.32,
     mapId: '02_kanto', maxWaves: 20,
     eraLoc: { zh: '1570年 · 近江姊川', ja: '1570年・近江姉川' },
     title: { zh: '织9 · 姊川', ja: '織9・姉川' },
@@ -567,6 +592,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'oda_10', line: 'oda', volume: 3, chapterNum: 10,
+    lat: 34.77, lng: 137.72,
     mapId: '09_escort', maxWaves: 20,
     eraLoc: { zh: '1572年 · 远江三方原', ja: '1572年・遠江三方ヶ原' },
     title: { zh: '织10 · 三方原', ja: '織10・三方ヶ原' },
@@ -588,6 +614,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'oda_11', line: 'oda', volume: 3, chapterNum: 11,
+    lat: 35.46, lng: 136.28,
     mapId: '08_siege', maxWaves: 20,
     eraLoc: { zh: '1573年 · 近江小谷', ja: '1573年・近江小谷城' },
     title: { zh: '织11 · 小谷城', ja: '織11・小谷城' },
@@ -609,6 +636,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'oda_12', line: 'oda', volume: 3, chapterNum: 12,
+    lat: 34.92, lng: 137.52,
     mapId: '05_nagashino', maxWaves: 20,
     eraLoc: { zh: '1575年 · 三河设乐原', ja: '1575年・三河設楽原' },
     title: { zh: '织12 · 长篠', ja: '織12・長篠' },
@@ -632,6 +660,7 @@ export const STORY_CHAPTERS = [
   // ODA VOL 4
   {
     id: 'oda_13', line: 'oda', volume: 4, chapterNum: 13,
+    lat: 36.49, lng: 136.50,
     mapId: '02_kanto', maxWaves: 20,
     eraLoc: { zh: '1577年 · 加贺手取川', ja: '1577年・加賀手取川' },
     title: { zh: '织13 · 手取川', ja: '織13・手取川' },
@@ -653,6 +682,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'oda_14', line: 'oda', volume: 4, chapterNum: 14,
+    lat: 34.65, lng: 135.46,
     mapId: '03_sekiheki', maxWaves: 20,
     eraLoc: { zh: '1578年 · 摄津木津川口', ja: '1578年・摂津木津川口' },
     title: { zh: '织14 · 木津川口', ja: '織14・木津川口' },
@@ -674,6 +704,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'oda_15', line: 'oda', volume: 4, chapterNum: 15,
+    lat: 35.65, lng: 138.78,
     mapId: '04_okehazama', maxWaves: 20,
     eraLoc: { zh: '1582年 · 甲斐天目山', ja: '1582年・甲斐天目山' },
     title: { zh: '织15 · 天目山', ja: '織15・天目山' },
@@ -695,6 +726,7 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'oda_16', line: 'oda', volume: 4, chapterNum: 16,
+    lat: 35.01, lng: 135.75,
     mapId: '06_sekigahara', maxWaves: 30,
     eraLoc: { zh: '1582年6月2日 · 京都', ja: '1582年6月2日・京都' },
     title: { zh: '织16 · 本能寺（终章）', ja: '織16・本能寺（終章）' },

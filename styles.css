@@ -2323,3 +2323,152 @@ ruby rt { font-size: 9.5px; color: var(--ink-light); font-weight: normal; letter
   border-bottom: 1px dashed #D6C7AE;
   padding-bottom: 4px;
 }
+
+/* ==================== GEO MAP STAGE SELECTOR ==================== */
+.story-map-host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.story-map-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+.story-vol-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0;
+}
+.vol-pill {
+  flex: 1;
+  min-width: 52px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1.5px solid #8A7E72;
+  background: rgba(247, 239, 224, 0.88);
+  color: #2B2622;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.vol-pill.active {
+  background: #2B2622;
+  color: #EFE4CC;
+  border-color: #C9A227;
+}
+.story-svg-viewport {
+  position: relative;
+  width: 100%;
+  height: 54vh;
+  min-height: 360px;
+  max-height: 490px;
+  border: 2px solid #2B2622;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #C8D3D5;
+  box-shadow: inset 0 0 24px rgba(26, 23, 20, 0.16);
+  touch-action: none;
+}
+.story-geo-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+.story-geo-svg:active {
+  cursor: grabbing;
+}
+.story-geo-node {
+  cursor: pointer;
+}
+.geo-pulse-ring {
+  animation: geoPulse 1.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes geoPulse {
+  0%, 100% { opacity: 0.9; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(1.45); }
+}
+.map-zoom-controls {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 5;
+}
+.zoom-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1.5px solid #2B2622;
+  background: rgba(246, 239, 224, 0.92);
+  color: #1A1714;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.story-bottom-sheet {
+  position: relative;
+  background: #F6EFE0;
+  border: 2px solid #2B2622;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sheet-eraloc {
+  font-size: 11px;
+  color: #8A4A2A;
+  font-weight: 600;
+}
+.sheet-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-right: 24px;
+}
+.sheet-title-row h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #1A1714;
+}
+.sheet-obj {
+  margin: 0;
+  font-size: 13px;
+  color: #3E362E;
+}
+.sheet-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.sheet-locked-msg {
+  text-align: center;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(43, 38, 34, 0.08);
+  color: #55504A;
+  font-size: 13px;
+  font-weight: 700;
+}
+.campaign-geo-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}

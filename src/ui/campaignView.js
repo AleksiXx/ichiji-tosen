@@ -1,8 +1,9 @@
 import { MAPS } from '../data/maps.js';
-import { STORY_VOLUMES, STORY_CHAPTERS } from '../data/storyChapters.js';
+import { GEO_CAMPAIGN, projectLatLng } from '../data/geoData.js';
+import { renderStoryMapView } from './storyMapView.js';
 import { t } from '../data/i18n.js';
 import { getMapArtUrl } from '../render/assets.js';
-import { isMapUnlocked, isDifficultyUnlocked, isEndlessUnlocked, isStoryChapterUnlocked, getStoryLineStars } from '../engine/save.js';
+import { isMapUnlocked, isDifficultyUnlocked, isEndlessUnlocked } from '../engine/save.js';
 import { hydrateCanvasPortraits } from './helpers.js';
 import { audio } from '../audio/audio.js';
 
@@ -21,7 +22,20 @@ export function renderCampaignView(container, app, params = {}) {
     }
   }
 
-  const getPos = (id) => MAPS.find(m => m.id === id)?.worldPos || { x: 50, y: 50 };
+  const getPos = (id) => {
+    const m = MAPS.find(x => x.id === id);
+    if (m && m.lat != null && m.lng != null) {
+      const pt = projectLatLng(m.lat, m.lng, GEO_CAMPAIGN);
+      let x = (pt.x / GEO_CAMPAIGN.width) * 100;
+      let y = (pt.y / GEO_CAMPAIGN.height) * 100;
+      // Stagger dense Chubu Japan nodes on world-scale map so medallions don't overlap
+      if (id === '04_okehazama') { x += 4.5; y += 5.5; }
+      else if (id === '05_nagashino') { x += 8.5; y -= 2.5; }
+      else if (id === '06_sekigahara') { x -= 4.0; y -= 5.0; }
+      return { x, y };
+    }
+    return m?.worldPos || { x: 50, y: 50 };
+  };
   const p1 = getPos('01_kokin');
   const p2 = getPos('02_kanto');
   const p3 = getPos('03_sekiheki');
@@ -34,6 +48,7 @@ export function renderCampaignView(container, app, params = {}) {
     const unlocked = isMapUnlocked(save, m.id);
     const prog = save.mapProgress[m.id] || { cleared: false, bestStars: 0, bestDiff: null };
     const isCurrent = m.id === currentMapId;
+    const pos = getPos(m.id);
     const starsHtml = [1, 2, 3].map(s => `<span class="${s <= prog.bestStars ? 'star-on' : 'star-off'}">★</span>`).join('');
     const diffBadge = prog.bestDiff ? `<span class="diff-seal">${t(lang, `diff.short.${prog.bestDiff}`)}</span>` : '';
     const factionCls = m.faction === 'sg' ? 'node-sg' : (m.faction === 'sk' ? 'node-sk' : 'node-mix');
@@ -41,7 +56,7 @@ export function renderCampaignView(container, app, params = {}) {
 
     return `
       <button class="map-node ${factionCls} ${unlocked ? 'unlocked' : 'locked'} ${isCurrent ? 'current-pulse' : ''}"
-        style="left:${m.worldPos.x}%; top:${m.worldPos.y}%"
+        style="left:${pos.x.toFixed(2)}%; top:${pos.y.toFixed(2)}%"
         data-map-id="${m.id}">
         <div class="node-medallion">
           <span class="node-num">${unlocked ? numKanji : (m.hidden ? '？' : '🔒')}</span>
@@ -56,71 +71,18 @@ export function renderCampaignView(container, app, params = {}) {
 
   let bodyHtml = '';
   if (modeTab === 'story') {
-    const shuStars = getStoryLineStars(save, 'shu');
-    const odaStars = getStoryLineStars(save, 'oda');
-    const vols = STORY_VOLUMES.filter(v => v.line === storyLine);
-    bodyHtml = `
-      <div class="story-mode-panel">
-        <div class="story-line-switch">
-          <button class="story-line-btn ${storyLine === 'shu' ? 'active shu' : ''}" data-story-line="shu">
-            <span class="story-line-name">${t(lang, 'story.shuLine')}</span>
-            <span class="story-line-stars">★ ${shuStars.total}/${shuStars.max}</span>
-          </button>
-          <button class="story-line-btn ${storyLine === 'oda' ? 'active oda' : ''}" data-story-line="oda">
-            <span class="story-line-name">${t(lang, 'story.odaLine')}</span>
-            <span class="story-line-stars">★ ${odaStars.total}/${odaStars.max}</span>
-          </button>
-        </div>
-        <div class="story-volumes-wrap">
-          ${vols.map(v => {
-            const chs = STORY_CHAPTERS.filter(c => c.line === storyLine && c.volume === v.volume);
-            return `
-              <div class="story-volume-group">
-                <div class="story-volume-title">${v.title[lang] || v.title.zh}</div>
-                <div class="story-chapter-list">
-                  ${chs.map(ch => {
-                    const unlocked = isStoryChapterUnlocked(save, ch.id);
-                    const prog = save.storyProgress?.[ch.id] || { cleared: false, stars: 0, ifCleared: false, firstClearClaimed: false };
-                    const starsHtml = [1, 2, 3].map(s => `<span class="${s <= (prog.stars || 0) ? 'star-on' : 'star-off'}">★</span>`).join('');
-                    const reward = ch.firstClearReward;
-                    const rewardHtml = !prog.firstClearClaimed && reward
-                      ? `<div class="story-reward-tag">${t(lang, 'story.firstClearReward', { iron: reward.iron, frag: reward.fragments })}${reward.famedPick ? t(lang, 'story.famedPickBonus') : ''}</div>`
-                      : '';
-                    return `
-                      <div class="story-ch-card ${unlocked ? 'unlocked' : 'locked'} ${prog.cleared ? 'cleared' : ''}" data-story-ch="${ch.id}">
-                        <div class="story-ch-art" style="background-image:url('${getMapArtUrl(ch.mapId)}')"></div>
-                        <div class="story-ch-body">
-                          <div class="story-ch-top">
-                            <span class="story-ch-title">${unlocked ? (ch.title[lang] || ch.title.zh) : `🔒 ${ch.title[lang] || ch.title.zh}`}</span>
-                            <span class="story-ch-waves">${t(lang, 'story.wavesCount', { n: ch.maxWaves })}</span>
-                          </div>
-                          <div class="story-ch-eraloc">${ch.eraLoc[lang] || ch.eraLoc.zh}</div>
-                          <div class="story-ch-obj">${ch.objective.desc[lang] || ch.objective.desc.zh}</div>
-                          <div class="story-ch-meta">
-                            <div class="story-ch-stars">${starsHtml}</div>
-                            <div class="story-ch-tags">
-                              ${ch.mandatoryLoss ? `<span class="story-tag loss">${t(lang, 'story.mandatoryLossTag')}</span>` : ''}
-                              ${prog.ifCleared ? `<span class="story-tag if-tag">${t(lang, 'story.ifClearedBadge')}</span>` : ''}
-                            </div>
-                          </div>
-                          ${rewardHtml}
-                        </div>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-    `;
+    bodyHtml = `<div id="story-map-host" class="story-map-host"></div>`;
   } else if (modeTab === 'campaign') {
     bodyHtml = `
       <div class="campaign-scroll-frame scroll-unfold">
         <div class="scroll-rod-top"></div>
         <div class="world-scroll">
-          <div class="world-art-bg"></div>
+          <svg class="campaign-geo-bg" viewBox="0 0 ${GEO_CAMPAIGN.width} ${GEO_CAMPAIGN.height}" preserveAspectRatio="none">
+            <rect width="${GEO_CAMPAIGN.width}" height="${GEO_CAMPAIGN.height}" fill="#C8D3D5" />
+            ${GEO_CAMPAIGN.landPaths.map(d => `<path d="${d}" fill="#EFE4CC" stroke="#2B2622" stroke-width="1.8" stroke-linejoin="round" />`).join('')}
+            ${GEO_CAMPAIGN.lakePaths.map(d => `<path d="${d}" fill="#A7BFC4" stroke="#4A656E" stroke-width="1" />`).join('')}
+            ${GEO_CAMPAIGN.riverPaths.map(d => `<path d="${d}" fill="none" stroke="#5B7D8C" stroke-width="1.5" opacity="0.82" />`).join('')}
+          </svg>
           <div class="region-cartouche region-sg">
             <span>${t(lang, 'campaign.sgLine')}</span>
           </div>
@@ -228,25 +190,8 @@ export function renderCampaignView(container, app, params = {}) {
   });
 
   if (modeTab === 'story') {
-    container.querySelectorAll('[data-story-line]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        audio.playSfx('click');
-        renderCampaignView(container, app, { openMode: 'story', storyLine: btn.dataset.storyLine });
-      });
-    });
-    container.querySelectorAll('[data-story-ch]').forEach(card => {
-      card.addEventListener('click', () => {
-        const chId = card.dataset.storyCh;
-        if (!isStoryChapterUnlocked(save, chId)) {
-          app.toast(t(lang, 'story.lockedHint'));
-          return;
-        }
-        const ch = STORY_CHAPTERS.find(c => c.id === chId);
-        if (!ch) return;
-        audio.playSfx('sortie');
-        app.startBattle({ mapId: ch.mapId, mode: 'story', chapterId: ch.id, difficulty: 'normal' });
-      });
-    });
+    const host = container.querySelector('#story-map-host');
+    if (host) renderStoryMapView(host, app, { storyLine });
   } else if (modeTab === 'campaign') {
     container.querySelectorAll('.map-node').forEach(btn => {
       btn.addEventListener('click', () => {
