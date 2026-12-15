@@ -1,0 +1,155 @@
+import { t } from '../data/i18n.js';
+import { loadSave, loadBattleSave, writeSave } from '../engine/save.js';
+import { initAssets } from '../render/assets.js';
+import { audio } from '../audio/audio.js';
+import { showToast } from './helpers.js';
+import { renderMenuView } from './menuView.js';
+import { renderCampaignView } from './campaignView.js';
+import { renderFormationView } from './formationView.js';
+import { renderArmoryView } from './armoryView.js';
+import { renderCodexView } from './codexView.js';
+import { renderAchievementsView } from './achievementsView.js';
+import { renderSettingsView } from './settingsView.js';
+import { mountBattleView } from './battleView.js';
+
+class AppController {
+  constructor() {
+    this.save = loadSave();
+    this.currentView = 'menu';
+    this.battleCleanup = null;
+    this.mainEl = document.getElementById('app-main');
+    this.navEl = document.getElementById('app-nav');
+    audio.applySettings(this.save.settings);
+  }
+
+  reloadSave() {
+    this.save = loadSave();
+    audio.applySettings(this.save.settings);
+  }
+
+  toast(msg) {
+    showToast(msg);
+  }
+
+  renderNav() {
+    const lang = this.save.language;
+    const isBattle = this.currentView === 'battle';
+    document.getElementById('phone-shell')?.classList.toggle('in-battle', isBattle);
+    this.navEl.style.display = isBattle ? 'none' : 'flex';
+    if (isBattle) return;
+
+    const items = [
+      { id: 'formation', icon: '⚑', label: t(lang, 'nav.formation') },
+      { id: 'armory', icon: '⚔', label: t(lang, 'nav.armory') },
+      { id: 'campaign', icon: '🗺', label: t(lang, 'nav.campaign') },
+      { id: 'codex', icon: '📖', label: t(lang, 'nav.codex') },
+      { id: 'settings', icon: '⚙', label: t(lang, 'nav.settings') },
+    ];
+
+    this.navEl.innerHTML = items.map(it => `
+      <button class="nav-btn ${this.currentView === it.id ? 'active' : ''}" data-nav="${it.id}">
+        <span class="nav-icon">${it.icon}</span>
+        <span class="nav-label">${it.label}</span>
+      </button>
+    `).join('');
+
+    this.navEl.querySelectorAll('[data-nav]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        audio.playSfx('taiko');
+        const target = btn.dataset.nav;
+        if (target === this.currentView && target === 'menu') return;
+        this.navigate(target);
+      });
+    });
+  }
+
+  navigate(viewId, params = {}) {
+    if (this.battleCleanup) {
+      this.battleCleanup();
+      this.battleCleanup = null;
+    }
+    this.currentView = viewId;
+    this.renderNav();
+    this.mainEl.scrollTop = 0;
+    this.mainEl.innerHTML = '';
+
+    if (viewId === 'menu') {
+      audio.playBgm('menu');
+      renderMenuView(this.mainEl, this);
+    } else if (viewId === 'campaign') {
+      audio.playBgm('map');
+      renderCampaignView(this.mainEl, this, params);
+    } else if (viewId === 'formation') {
+      audio.playBgm('map');
+      renderFormationView(this.mainEl, this);
+    } else if (viewId === 'armory') {
+      audio.playBgm('map');
+      renderArmoryView(this.mainEl, this, params);
+    } else if (viewId === 'codex') {
+      audio.playBgm('codex');
+      renderCodexView(this.mainEl, this);
+    } else if (viewId === 'achievements') {
+      audio.playBgm('map');
+      renderAchievementsView(this.mainEl, this);
+    } else if (viewId === 'settings') {
+      audio.playBgm('menu');
+      renderSettingsView(this.mainEl, this);
+    }
+  }
+
+  startBattle(battleConfig) {
+    if (this.battleCleanup) {
+      this.battleCleanup();
+      this.battleCleanup = null;
+    }
+    this.currentView = 'battle';
+    this.renderNav();
+    this.mainEl.innerHTML = '';
+    this.battleCleanup = mountBattleView(this.mainEl, this, { battleConfig });
+  }
+
+  resumeSavedBattle() {
+    const snap = loadBattleSave();
+    if (!snap) {
+      this.navigate('menu');
+      return;
+    }
+    if (this.battleCleanup) {
+      this.battleCleanup();
+      this.battleCleanup = null;
+    }
+    this.currentView = 'battle';
+    this.renderNav();
+    this.mainEl.innerHTML = '';
+    this.battleCleanup = mountBattleView(this.mainEl, this, { engineSnapshot: snap });
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initAssets();
+  const unlockAudio = () => audio.unlock();
+  window.addEventListener('pointerdown', unlockAudio, { passive: true });
+  window.addEventListener('keydown', unlockAudio, { passive: true });
+
+  // Prevent mobile Safari/WebView pinch-zoom and double-tap zoom without swallowing rapid button clicks
+  const preventZoom = (e) => e.preventDefault();
+  document.addEventListener('gesturestart', preventZoom, { passive: false });
+  document.addEventListener('gesturechange', preventZoom, { passive: false });
+  document.addEventListener('gestureend', preventZoom, { passive: false });
+  document.addEventListener('dblclick', preventZoom, { passive: false });
+
+  const app = new AppController();
+  window.__ICHIJI_APP__ = app;
+
+  // Home button click on title header if desired
+  document.getElementById('app-home-btn')?.addEventListener('click', () => {
+    if (app.currentView !== 'battle') app.navigate('menu');
+  });
+
+  // Register Service Worker if served over http(s)
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  app.navigate('menu');
+});

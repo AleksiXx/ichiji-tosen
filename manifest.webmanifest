@@ -1,0 +1,17 @@
+{
+  "name": "一字當千",
+  "short_name": "一字當千",
+  "description": "三国 × 战国 单机水墨拼字塔防游戏",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EFE4CC",
+  "theme_color": "#2B2622",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><rect width='128' height='128' rx='20' fill='%23B3262A'/><text x='64' y='84' font-size='64' text-anchor='middle' fill='%23EFE4CC' font-family='serif'>將</text></svg>",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    }
+  ]
+}
