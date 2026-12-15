@@ -748,7 +748,7 @@ export class BattleEngine {
         const ch = this.rng.weightedPick(nameChars, c => charWeights[c] || 1);
         return { char: ch, kind: 'name' };
       }
-      if (this.rng.next() < 0.60 || nameChars.length === 0) {
+      if (this.rng.next() < 0.62 || nameChars.length === 0) {
         const troopType = this.rng.pick(TROOP_KEYS);
         this.storyState.noNameStreak++;
         return { char: CONSTANTS.TROOPS[troopType].glyph, kind: 'troop', troopType };
