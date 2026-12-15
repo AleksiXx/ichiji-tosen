@@ -1,4 +1,5 @@
 import { t } from '../data/i18n.js';
+import { ALL_GENERALS } from '../data/generals.js';
 import { loadSave, loadBattleSave, writeSave } from '../engine/save.js';
 import { initAssets } from '../render/assets.js';
 import { audio } from '../audio/audio.js';
@@ -151,8 +152,15 @@ window.addEventListener('DOMContentLoaded', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  const fontReady = (document.fonts && document.fonts.ready)
-    ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))])
+  const allGlyphs = Array.from(new Set(['刀', '槍', '弓', '砲', ...ALL_GENERALS.flatMap(g => g.glyphs)])).join('');
+  const fontReady = document.fonts
+    ? Promise.race([
+        Promise.all([
+          document.fonts.ready,
+          document.fonts.load('bold 24px "Yuji Syuku"', allGlyphs).catch(() => {}),
+        ]),
+        new Promise(r => setTimeout(r, 1500)),
+      ])
     : Promise.resolve();
   fontReady.finally(() => {
     app.navigate('menu');

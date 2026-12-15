@@ -78,7 +78,7 @@
       pausedTitle: '军议暂停',
       pausedNote: '战斗进度已自动保存，关闭页面下次也可继续。',
       tutorialTitle: '新手指引',
-      tutorialBody: '募兵抽字，拖到路边。刀槍弓砲会自动攻击；把武将名按顺序横排或竖排相邻，就能拼出武将。点字块可查看详情或切换重叠拼法，单字拖到已成将身上可喂字升级！',
+      tutorialBody: '募兵抽字，拖到亮框可放置格（暗色锁格可用锄头开垦）。刀槍弓砲会自动攻击；把武将名按顺序横排或竖排相邻，就能拼出武将。点字块可查看详情或切换重叠拼法，单字拖到已成将身上可喂字升级！',
       tutorialOk: '领命出阵',
       kitTitle: '锦囊妙计（三选一）',
       kitPickTitle: '选择一字放入备用栏',
@@ -547,7 +547,7 @@
       pausedTitle: '軍議中',
       pausedNote: '進行状況は自動保存されています。閉じても続きから遊べます。',
       tutorialTitle: '遊び方',
-      tutorialBody: '「募兵」で漢字を引き、道沿いに配置。刀槍弓砲は自動攻撃し、武将名を縦か横に並べると武将が完成します。完成武将に同じ漢字を重ねると強化できます！',
+      tutorialBody: '「募兵」で漢字を引き、金枠の配置可能マスへ配置（暗い鎖マスは鍬で開墾できます）。刀槍弓砲は自動攻撃し、武将名を縦か横に並べると武将が完成します。完成武将に同じ漢字を重ねると強化できます！',
       tutorialOk: '出陣する',
       kitTitle: '錦嚢の計（1つ選択）',
       kitPickTitle: '控え枠に加える漢字を選択',
@@ -961,160 +961,6 @@
 }
 
 
-// === src/data/constants.js ===
-// Tunable parameters from Appendix A & design document v1.0const CONSTANTS = {
-  BOARD_COLS: 7,
-  BOARD_ROWS: 10,
-  BENCH_SIZE: 7,
-  FORMATION_SIZE: 8,
-  BASE_MAX_HP: 3,
-  MAX_WAVES: 20,
-  MID_BOSS_WAVE: 10,
-  GRAND_BOSS_WAVE: 20,
-  WAVE_HP_GROWTH: 1.20,
-  WAVE_SPEED_GROWTH: 0.008,
-  MAX_LEVEL: 5,
-  MAX_BONDS: 3,
-  BACKPACK_CAP: 30,
-  FAME_FRAGMENTS_REQ: 30,
-  INITIAL_RECLAIMED_LAND: 8,
-  HOE_WAVE_INTERVAL: 3,
-  HOE_BUY_COST: 25,
-
-  // Food & Economy
-  INITIAL_FOOD_BASE: 50,
-  INITIAL_FOOD_PER_MAP: 35,
-  ENDLESS_INITIAL_FOOD: 50,
-  WAVE_END_FOOD_BASE: 20,
-  WAVE_END_FOOD_PER_WAVE: 10,
-  KILL_FOOD_WAVE_SCALE: 0.25,
-  RECRUIT_BASE_COST: 10,
-  RECRUIT_COST_INC: 2,
-  RECRUIT_MIN_COST: 2,
-  SELL_BASE_PRICE: 5,
-
-  // Timers & Waves
-  PREP_FIRST_WAVE: 10,
-  PREP_NEXT_WAVE: 3,
-  SPAWN_BASE_INTERVAL: 1.15,
-  SPAWN_JITTER_MIN: 0.75,
-  SPAWN_JITTER_MAX: 1.25,
-  WAVE_COUNT_BASE: 5,
-  WAVE_COUNT_PER_WAVE: 1.5,
-  ENDLESS_COUNT_BASE: 8,
-  ENDLESS_COUNT_CAP: 40,
-
-  // Draw rates & Pity
-  EARLY_RECRUIT_COUNT: 5,
-  EARLY_TROOP_RATE: 0.60,
-  LATE_TROOP_RATE: 0.40,
-  MAIN_GLYPH_WEIGHT: 1,
-  JUNIOR_GLYPH_WEIGHT: 2,
-  PITY_HALF_MULT: 3,
-  PITY_THREE_CHAR_LAST_MULT: 6,
-
-  // Combat & Growth
-  ATTACK_PER_LEVEL: 2.1,
-  GENERAL_ATK_PER_LEVEL: 1.65,
-  GENERAL_POWER_BASE_MULT: 4.0,
-  GENERAL_BASE_ATK_SPEED: 0.80,
-  GENERAL_ATK_SPEED_PER_LV: 0.15,
-  BASE_CRIT_CHANCE: 0.05,
-  CRIT_MULT: 2.0,
-  MIN_ATTACK_SPEED_MOD: -0.80,
-  ULT_INITIAL_CD: 7,
-  ULT_MIN_CD: 3,
-  JUNIOR_ULT_SCALE: 0.5,
-  JUNIOR_ULT_CD_MULT: 1.5,
-  HERITAGE_JUNIOR_ATK: 0.30,
-  HERITAGE_MAIN_CD_RED: 2,
-
-  // EXP
-  KILL_EXP: {
-    normal: 1,
-    elite: 5,
-    guard: 5,
-    boss: 20,
-  },
-  EXP_TO_NEXT: [18, 42, 75, 120], // Lv1->2, Lv2->3, Lv3->4, Lv4->5
-
-  // Troops (Section 3.7)
-  TROOPS: {
-    blade: {
-      id: 'blade',
-      glyph: '刀',
-      range: 1.5,
-      atk: 20,
-      interval: 0.6,
-      effect: 'single',
-    },
-    spear: {
-      id: 'spear',
-      glyph: '槍',
-      range: 2.0,
-      atk: 24,
-      interval: 0.9,
-      effect: 'line',
-      lineHalfWidth: 0.45,
-    },
-    bow: {
-      id: 'bow',
-      glyph: '弓',
-      range: 3.5,
-      atk: 26,
-      interval: 1.0,
-      effect: 'projectile',
-      projSpeed: 12,
-    },
-    cannon: {
-      id: 'cannon',
-      glyph: '砲',
-      range: 3.0,
-      atk: 32,
-      interval: 1.6,
-      effect: 'aoe',
-      aoeRadius: 1.0,
-      aoeSplashRatio: 0.70,
-    },
-  },
-
-  // Enemies (Section 3.8)
-  ENEMIES: {
-    zoku: { id: 'zoku', hp: 140, speed: 0.50, food: 2, exp: 1, block: 0, dodge: 0, leakDmg: 1 },
-    shield: { id: 'shield', hp: 220, speed: 0.40, food: 3, exp: 1, block: 7, dodge: 0, leakDmg: 1 },
-    cav: { id: 'cav', hp: 115, speed: 0.98, food: 2, exp: 1, block: 0, dodge: 0, leakDmg: 1 },
-    ninja: { id: 'ninja', hp: 105, speed: 0.70, food: 3, exp: 1, block: 0, dodge: 0.25, leakDmg: 1 },
-    crossbow: { id: 'crossbow', hp: 126, speed: 0.45, food: 3, exp: 2, block: 0, dodge: 0, leakDmg: 1, stunOnPass: 1.0 },
-    elite: { id: 'elite', hp: 1400, speed: 0.40, food: 15, exp: 5, block: 0, dodge: 0, leakDmg: 1, immuneKnockback: true },
-  },
-
-  // Story Mode Scaling (tuned for 20/30-wave restricted-pool playability)
-  STORY_WAVE_HP_GROWTH: 1.10,
-  STORY_CHAPTER_HP_INC: 0.04,
-  STORY_MIDBOSS_MULT: 8,
-  STORY_BOSS_MULT: 24,
-  STORY_FINAL_BOSS_MULT: 32,
-  STORY_PITY_HALF_MULT: 4,
-  STORY_PITY_NO_NAME_STREAK: 8,
-
-  // Difficulty
-  DIFFICULTY: {
-    normal: { id: 'normal', hpMult: 1.0, speedMult: 1.0, fragMult: 1 },
-    hard: { id: 'hard', hpMult: 1.6, speedMult: 1.06, fragMult: 2 },
-    shura: { id: 'shura', hpMult: 2.4, speedMult: 1.12, fragMult: 3 },
-  },
-
-  // Weapons
-  WAVE_IRON_DROP_CHANCE: 0.30,
-  ENHANCE_COSTS: [2, 4, 6, 8, 10],
-  ENHANCE_ATK_PER_LV: 0.05,
-  DISMANTLE_IRON: { iron: 1, fine: 3 },
-  DUPE_FAMED_IRON: 10,
-  MIN_FRAG_DROP: 5,
-  MAX_FRAG_DROP: 8,
-};
-
-
 // === src/data/generals.js ===
 // All 18 Main Generals & 18 Junior Generals (Section 3 & 8.4/8.6)const GENERALS = [
   // ============ THREE KINGDOMS (SG) - MAIN ============
@@ -1449,6 +1295,160 @@ for (const g of ALL_GENERALS) {
   juniorId: main.pairId,
   faction: main.faction,
 }));const GROUP_MAP = Object.fromEntries(GROUPS.map(gr => [gr.id, gr]));const STARTER_UNLOCKED_GROUPS = ['liubei', 'guanyu', 'zhangfei', 'nobunaga', 'shingen', 'kenshin'];
+
+
+// === src/data/constants.js ===
+// Tunable parameters from Appendix A & design document v1.0const CONSTANTS = {
+  BOARD_COLS: 7,
+  BOARD_ROWS: 10,
+  BENCH_SIZE: 7,
+  FORMATION_SIZE: 8,
+  BASE_MAX_HP: 3,
+  MAX_WAVES: 20,
+  MID_BOSS_WAVE: 10,
+  GRAND_BOSS_WAVE: 20,
+  WAVE_HP_GROWTH: 1.20,
+  WAVE_SPEED_GROWTH: 0.008,
+  MAX_LEVEL: 5,
+  MAX_BONDS: 3,
+  BACKPACK_CAP: 30,
+  FAME_FRAGMENTS_REQ: 30,
+  INITIAL_RECLAIMED_LAND: 8,
+  HOE_WAVE_INTERVAL: 3,
+  HOE_BUY_COST: 25,
+
+  // Food & Economy
+  INITIAL_FOOD_BASE: 50,
+  INITIAL_FOOD_PER_MAP: 35,
+  ENDLESS_INITIAL_FOOD: 50,
+  WAVE_END_FOOD_BASE: 20,
+  WAVE_END_FOOD_PER_WAVE: 10,
+  KILL_FOOD_WAVE_SCALE: 0.25,
+  RECRUIT_BASE_COST: 10,
+  RECRUIT_COST_INC: 2,
+  RECRUIT_MIN_COST: 2,
+  SELL_BASE_PRICE: 5,
+
+  // Timers & Waves
+  PREP_FIRST_WAVE: 10,
+  PREP_NEXT_WAVE: 3,
+  SPAWN_BASE_INTERVAL: 1.15,
+  SPAWN_JITTER_MIN: 0.75,
+  SPAWN_JITTER_MAX: 1.25,
+  WAVE_COUNT_BASE: 5,
+  WAVE_COUNT_PER_WAVE: 1.5,
+  ENDLESS_COUNT_BASE: 8,
+  ENDLESS_COUNT_CAP: 40,
+
+  // Draw rates & Pity
+  EARLY_RECRUIT_COUNT: 5,
+  EARLY_TROOP_RATE: 0.60,
+  LATE_TROOP_RATE: 0.40,
+  MAIN_GLYPH_WEIGHT: 1,
+  JUNIOR_GLYPH_WEIGHT: 2,
+  PITY_HALF_MULT: 3,
+  PITY_THREE_CHAR_LAST_MULT: 6,
+
+  // Combat & Growth
+  ATTACK_PER_LEVEL: 2.1,
+  GENERAL_ATK_PER_LEVEL: 1.65,
+  GENERAL_POWER_BASE_MULT: 4.0,
+  GENERAL_BASE_ATK_SPEED: 0.80,
+  GENERAL_ATK_SPEED_PER_LV: 0.15,
+  BASE_CRIT_CHANCE: 0.05,
+  CRIT_MULT: 2.0,
+  MIN_ATTACK_SPEED_MOD: -0.80,
+  ULT_INITIAL_CD: 7,
+  ULT_MIN_CD: 3,
+  JUNIOR_ULT_SCALE: 0.5,
+  JUNIOR_ULT_CD_MULT: 1.5,
+  HERITAGE_JUNIOR_ATK: 0.30,
+  HERITAGE_MAIN_CD_RED: 2,
+
+  // EXP
+  KILL_EXP: {
+    normal: 1,
+    elite: 5,
+    guard: 5,
+    boss: 20,
+  },
+  EXP_TO_NEXT: [18, 42, 75, 120], // Lv1->2, Lv2->3, Lv3->4, Lv4->5
+
+  // Troops (Section 3.7)
+  TROOPS: {
+    blade: {
+      id: 'blade',
+      glyph: '刀',
+      range: 1.5,
+      atk: 20,
+      interval: 0.6,
+      effect: 'single',
+    },
+    spear: {
+      id: 'spear',
+      glyph: '槍',
+      range: 2.0,
+      atk: 24,
+      interval: 0.9,
+      effect: 'line',
+      lineHalfWidth: 0.45,
+    },
+    bow: {
+      id: 'bow',
+      glyph: '弓',
+      range: 3.5,
+      atk: 26,
+      interval: 1.0,
+      effect: 'projectile',
+      projSpeed: 12,
+    },
+    cannon: {
+      id: 'cannon',
+      glyph: '砲',
+      range: 3.0,
+      atk: 32,
+      interval: 1.6,
+      effect: 'aoe',
+      aoeRadius: 1.0,
+      aoeSplashRatio: 0.70,
+    },
+  },
+
+  // Enemies (Section 3.8)
+  ENEMIES: {
+    zoku: { id: 'zoku', hp: 140, speed: 0.50, food: 2, exp: 1, block: 0, dodge: 0, leakDmg: 1 },
+    shield: { id: 'shield', hp: 220, speed: 0.40, food: 3, exp: 1, block: 7, dodge: 0, leakDmg: 1 },
+    cav: { id: 'cav', hp: 115, speed: 0.98, food: 2, exp: 1, block: 0, dodge: 0, leakDmg: 1 },
+    ninja: { id: 'ninja', hp: 105, speed: 0.70, food: 3, exp: 1, block: 0, dodge: 0.25, leakDmg: 1 },
+    crossbow: { id: 'crossbow', hp: 126, speed: 0.45, food: 3, exp: 2, block: 0, dodge: 0, leakDmg: 1, stunOnPass: 1.0 },
+    elite: { id: 'elite', hp: 1400, speed: 0.40, food: 15, exp: 5, block: 0, dodge: 0, leakDmg: 1, immuneKnockback: true },
+  },
+
+  // Story Mode Scaling (tuned for 20/30-wave restricted-pool playability)
+  STORY_WAVE_HP_GROWTH: 1.10,
+  STORY_CHAPTER_HP_INC: 0.04,
+  STORY_MIDBOSS_MULT: 8,
+  STORY_BOSS_MULT: 24,
+  STORY_FINAL_BOSS_MULT: 32,
+  STORY_PITY_HALF_MULT: 4,
+  STORY_PITY_NO_NAME_STREAK: 8,
+
+  // Difficulty
+  DIFFICULTY: {
+    normal: { id: 'normal', hpMult: 1.0, speedMult: 1.0, fragMult: 1 },
+    hard: { id: 'hard', hpMult: 1.6, speedMult: 1.06, fragMult: 2 },
+    shura: { id: 'shura', hpMult: 2.4, speedMult: 1.12, fragMult: 3 },
+  },
+
+  // Weapons
+  WAVE_IRON_DROP_CHANCE: 0.30,
+  ENHANCE_COSTS: [2, 4, 6, 8, 10],
+  ENHANCE_ATK_PER_LV: 0.05,
+  DISMANTLE_IRON: { iron: 1, fine: 3 },
+  DUPE_FAMED_IRON: 10,
+  MIN_FRAG_DROP: 5,
+  MAX_FRAG_DROP: 8,
+};
 
 
 // === src/data/weapons.js ===
@@ -3790,7 +3790,21 @@ function _drawKamon(ctx, kamon, cx, cy, r = 4, color = '#E7C35A') {
 
   // Silhouette mode (for Codex unseen)
   const sil = !!opts.silhouette;
-  const ink = '#1A1714';
+  const ink = '#1E1A16';
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  // Subtle Sumi-e ink-wash aura behind active battlefield generals
+  if (!opts.static && !sil) {
+    const grad = ctx.createRadialGradient(0, -4, 3, 0, -4, 22);
+    grad.addColorStop(0, 'rgba(244, 236, 216, 0.42)');
+    grad.addColorStop(0.65, 'rgba(26, 23, 20, 0.14)');
+    grad.addColorStop(1, 'rgba(26, 23, 20, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, -4, 22, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // Faction medallion halo in portrait/UI card mode (Gold double ring for 将军, muted single ring for 偏将)
   if (opts.static && !sil) {
@@ -4692,10 +4706,25 @@ function _drawWeapon(ctx, w, c2, c3, ink, sil, famed, atkP = 0, atkAng = 0) {
 }
 
 function _drawBossSprite(ctx, bossId, isMidBoss, scale, bodyCol, hitFlash, bossForm = 1, hasShield = false, time = 0) {
-  const ink = '#1A1714';
+  const ink = '#1E1A16';
   const skin = hitFlash ? '#FFFFFF' : (bossId === 'yoshimoto' ? '#F7EFE0' : '#E8C9A0');
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
   ctx.strokeStyle = ink;
   ctx.lineWidth = 2;
+
+  // Sumi-e ink-wash aura behind every Boss / Mid-Boss
+  if (!hitFlash) {
+    const auraR = (isMidBoss ? 19 : 23) * scale;
+    const grad = ctx.createRadialGradient(0, -4 * scale, 2, 0, -4 * scale, auraR);
+    grad.addColorStop(0, isMidBoss ? 'rgba(201, 162, 39, 0.25)' : 'rgba(179, 38, 42, 0.30)');
+    grad.addColorStop(0.65, 'rgba(26, 23, 20, 0.22)');
+    grad.addColorStop(1, 'rgba(26, 23, 20, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, -4 * scale, auraR, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // Demon/form aura for Lu Bu form 4 or water shield glow for Cai Mao
   if (bossId === 'lubu' && bossForm >= 4 && !hitFlash) {
@@ -5787,7 +5816,8 @@ function _openStageModal(slot, mapId, app) {
         <div class="scroll-modal">
           <div class="scroll-rod"></div>
           <div class="scroll-body stage-modal-body">
-            <div class="stage-hero-banner" style="background-image:url('${getMapArtUrl(mapId)}')">
+            <div class="stage-hero-banner">
+              <img class="stage-hero-img" src="${getMapArtUrl(mapId)}" alt="" />
               <button class="modal-close light" id="close-stage-modal">✕</button>
               <div class="stage-hero-scrim">
                 <div class="stage-hero-title">${t(lang, `maps.${mapId}.name`)}</div>
@@ -12819,81 +12849,51 @@ function renderMapAndGrid(ctx, engine, layout, uiState) {
         _drawObstacle(ctx, x, y, cellSize, map, c, r);
       } else if (ch === '.') {
         if (engine.isCellReclaimed(c, r)) {
-          // Reclaimed buildable cell: Bright Xuan paper translucent glaze
-          ctx.fillStyle = bgImg ? 'rgba(247, 239, 224, 0.62)' : 'rgba(247, 239, 224, 0.72)';
+          // Reclaimed buildable cell: translucent warm glaze + crisp golden-ink L-brackets
+          ctx.fillStyle = bgImg ? 'rgba(247, 239, 224, 0.22)' : 'rgba(247, 239, 224, 0.30)';
           ctx.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
 
-          // Grid line border (45% standard, 70% clear)
-          const baseAlpha = clearGrid ? 0.72 : 0.48;
-          ctx.strokeStyle = `rgba(26, 23, 20, ${baseAlpha})`;
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
+          const baseAlpha = clearGrid ? 0.90 : 0.78;
+          ctx.strokeStyle = `rgba(201, 162, 39, ${baseAlpha})`;
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
 
-          // 3px ink dots at 4 corners
-          ctx.fillStyle = `rgba(26, 23, 20, ${Math.min(1, baseAlpha + 0.18)})`;
-          const d = 2.5;
-          ctx.fillRect(x + 1, y + 1, d, d);
-          ctx.fillRect(x + cellSize - 1 - d, y + 1, d, d);
-          ctx.fillRect(x + 1, y + cellSize - 1 - d, d, d);
-          ctx.fillRect(x + cellSize - 1 - d, y + cellSize - 1 - d, d, d);
-        } else {
-          // Untilled authentic farmland plot (grassy olive-earth, furrows, weeds & pebbles)
-          ctx.save();
-          ctx.fillStyle = 'rgba(104, 116, 70, 0.66)';
-          ctx.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
-
-          // Earthen bund / ridge frame
-          ctx.strokeStyle = '#4B5630';
+          // Corner L-brackets in dark ink
+          ctx.strokeStyle = `rgba(26, 23, 20, ${clearGrid ? 0.85 : 0.68})`;
           ctx.lineWidth = 2;
+          const arm = Math.max(5, Math.round(cellSize * 0.16));
+          const x0 = x + 2, y0 = y + 2, x1 = x + cellSize - 2, y1 = y + cellSize - 2;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0 + arm); ctx.lineTo(x0, y0); ctx.lineTo(x0 + arm, y0);
+          ctx.moveTo(x1 - arm, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + arm);
+          ctx.moveTo(x0, y1 - arm); ctx.lineTo(x0, y1); ctx.lineTo(x0 + arm, y1);
+          ctx.moveTo(x1 - arm, y1); ctx.lineTo(x1, y1); ctx.lineTo(x1, y1 - arm);
+          ctx.stroke();
+        } else {
+          // Untilled locked wasteland: desaturated dark ink-earth wash + hatch + lock watermark
+          ctx.save();
+          ctx.fillStyle = 'rgba(44, 40, 35, 0.56)';
+          ctx.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
+
+          ctx.strokeStyle = 'rgba(26, 23, 20, 0.45)';
+          ctx.lineWidth = 1.2;
           ctx.strokeRect(x + 1.5, y + 1.5, cellSize - 3, cellSize - 3);
-          ctx.strokeStyle = 'rgba(190, 200, 146, 0.40)';
+
+          // Subtle diagonal hatch lines
+          ctx.strokeStyle = 'rgba(239, 228, 204, 0.10)';
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(x + 3, y + cellSize - 3);
-          ctx.lineTo(x + 3, y + 3);
-          ctx.lineTo(x + cellSize - 3, y + 3);
+          ctx.moveTo(x + 4, y + cellSize - 4); ctx.lineTo(x + cellSize - 4, y + 4);
+          ctx.moveTo(x + 4, y + cellSize * 0.5); ctx.lineTo(x + cellSize * 0.5, y + 4);
+          ctx.moveTo(x + cellSize * 0.5, y + cellSize - 4); ctx.lineTo(x + cellSize - 4, y + cellSize * 0.5);
           ctx.stroke();
 
-          // Horizontal soil furrows (垄沟)
-          for (let f = 1; f <= 3; f++) {
-            const fy = y + (cellSize * f) / 4;
-            ctx.strokeStyle = 'rgba(84, 68, 42, 0.48)';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(x + 5, fy);
-            ctx.lineTo(x + cellSize - 5, fy);
-            ctx.stroke();
-            ctx.strokeStyle = 'rgba(176, 168, 120, 0.35)';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(x + 5, fy + 1.8);
-            ctx.lineTo(x + cellSize - 5, fy + 1.8);
-            ctx.stroke();
-          }
-
-          // Wild rice stalks & weed tufts waiting to be cleared
-          ctx.strokeStyle = '#4C6B34';
-          ctx.lineWidth = 1.5;
-          const gx1 = x + cellSize * 0.28, gy1 = y + cellSize * 0.76;
-          ctx.beginPath();
-          ctx.moveTo(gx1, gy1); ctx.lineTo(gx1 - 3, gy1 - 8);
-          ctx.moveTo(gx1 + 2, gy1); ctx.lineTo(gx1 + 3, gy1 - 10);
-          ctx.moveTo(gx1 + 4, gy1); ctx.lineTo(gx1 + 8, gy1 - 7);
-          ctx.stroke();
-
-          ctx.strokeStyle = '#6E8542';
-          const gx2 = x + cellSize * 0.72, gy2 = y + cellSize * 0.34;
-          ctx.beginPath();
-          ctx.moveTo(gx2, gy2); ctx.lineTo(gx2 - 2, gy2 - 6);
-          ctx.moveTo(gx2 + 2, gy2); ctx.lineTo(gx2 + 3, gy2 - 7);
-          ctx.stroke();
-
-          // Small field pebbles
-          ctx.fillStyle = '#9E8F78';
-          ctx.beginPath();
-          ctx.ellipse(x + cellSize * 0.70, y + cellSize * 0.74, 3.2, 2, 0.2, 0, Math.PI * 2);
-          ctx.ellipse(x + cellSize * 0.30, y + cellSize * 0.30, 2.2, 1.5, -0.3, 0, Math.PI * 2);
-          ctx.fill();
+          // Centered lock watermark
+          ctx.fillStyle = 'rgba(239, 228, 204, 0.45)';
+          ctx.font = `${Math.max(11, Math.round(cellSize * 0.28))}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🔒', x + cellSize * 0.5, y + cellSize * 0.5);
           ctx.restore();
 
           // Hoe target highlight
@@ -15507,6 +15507,11 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
         const idx = parseInt(cv.dataset.benchCv, 10);
         const tile = engine.bench[idx];
         if (tile) {
+          if (document.fonts && !document.fonts.check('bold 24px "Yuji Syuku"', tile.char)) {
+            document.fonts.load('bold 24px "Yuji Syuku"', tile.char).then(() => {
+              if (!destroyed) lastHudSig = '';
+            }).catch(() => {});
+          }
           const bCtx = cv.getContext('2d');
           drawSingleTile(bCtx, tile, 0, 0, 46, {
             pad: 2,
@@ -16545,8 +16550,15 @@ window.addEventListener('DOMContentLoaded', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  const fontReady = (document.fonts && document.fonts.ready)
-    ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))])
+  const allGlyphs = Array.from(new Set(['刀', '槍', '弓', '砲', ...ALL_GENERALS.flatMap(g => g.glyphs)])).join('');
+  const fontReady = document.fonts
+    ? Promise.race([
+        Promise.all([
+          document.fonts.ready,
+          document.fonts.load('bold 24px "Yuji Syuku"', allGlyphs).catch(() => {}),
+        ]),
+        new Promise(r => setTimeout(r, 1500)),
+      ])
     : Promise.resolve();
   fontReady.finally(() => {
     app.navigate('menu');

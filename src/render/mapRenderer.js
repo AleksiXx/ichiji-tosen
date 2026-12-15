@@ -130,81 +130,51 @@ export function renderMapAndGrid(ctx, engine, layout, uiState) {
         _drawObstacle(ctx, x, y, cellSize, map, c, r);
       } else if (ch === '.') {
         if (engine.isCellReclaimed(c, r)) {
-          // Reclaimed buildable cell: Bright Xuan paper translucent glaze
-          ctx.fillStyle = bgImg ? 'rgba(247, 239, 224, 0.62)' : 'rgba(247, 239, 224, 0.72)';
+          // Reclaimed buildable cell: translucent warm glaze + crisp golden-ink L-brackets
+          ctx.fillStyle = bgImg ? 'rgba(247, 239, 224, 0.22)' : 'rgba(247, 239, 224, 0.30)';
           ctx.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
 
-          // Grid line border (45% standard, 70% clear)
-          const baseAlpha = clearGrid ? 0.72 : 0.48;
-          ctx.strokeStyle = `rgba(26, 23, 20, ${baseAlpha})`;
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
+          const baseAlpha = clearGrid ? 0.90 : 0.78;
+          ctx.strokeStyle = `rgba(201, 162, 39, ${baseAlpha})`;
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
 
-          // 3px ink dots at 4 corners
-          ctx.fillStyle = `rgba(26, 23, 20, ${Math.min(1, baseAlpha + 0.18)})`;
-          const d = 2.5;
-          ctx.fillRect(x + 1, y + 1, d, d);
-          ctx.fillRect(x + cellSize - 1 - d, y + 1, d, d);
-          ctx.fillRect(x + 1, y + cellSize - 1 - d, d, d);
-          ctx.fillRect(x + cellSize - 1 - d, y + cellSize - 1 - d, d, d);
-        } else {
-          // Untilled authentic farmland plot (grassy olive-earth, furrows, weeds & pebbles)
-          ctx.save();
-          ctx.fillStyle = 'rgba(104, 116, 70, 0.66)';
-          ctx.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
-
-          // Earthen bund / ridge frame
-          ctx.strokeStyle = '#4B5630';
+          // Corner L-brackets in dark ink
+          ctx.strokeStyle = `rgba(26, 23, 20, ${clearGrid ? 0.85 : 0.68})`;
           ctx.lineWidth = 2;
+          const arm = Math.max(5, Math.round(cellSize * 0.16));
+          const x0 = x + 2, y0 = y + 2, x1 = x + cellSize - 2, y1 = y + cellSize - 2;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0 + arm); ctx.lineTo(x0, y0); ctx.lineTo(x0 + arm, y0);
+          ctx.moveTo(x1 - arm, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + arm);
+          ctx.moveTo(x0, y1 - arm); ctx.lineTo(x0, y1); ctx.lineTo(x0 + arm, y1);
+          ctx.moveTo(x1 - arm, y1); ctx.lineTo(x1, y1); ctx.lineTo(x1, y1 - arm);
+          ctx.stroke();
+        } else {
+          // Untilled locked wasteland: desaturated dark ink-earth wash + hatch + lock watermark
+          ctx.save();
+          ctx.fillStyle = 'rgba(44, 40, 35, 0.56)';
+          ctx.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
+
+          ctx.strokeStyle = 'rgba(26, 23, 20, 0.45)';
+          ctx.lineWidth = 1.2;
           ctx.strokeRect(x + 1.5, y + 1.5, cellSize - 3, cellSize - 3);
-          ctx.strokeStyle = 'rgba(190, 200, 146, 0.40)';
+
+          // Subtle diagonal hatch lines
+          ctx.strokeStyle = 'rgba(239, 228, 204, 0.10)';
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(x + 3, y + cellSize - 3);
-          ctx.lineTo(x + 3, y + 3);
-          ctx.lineTo(x + cellSize - 3, y + 3);
+          ctx.moveTo(x + 4, y + cellSize - 4); ctx.lineTo(x + cellSize - 4, y + 4);
+          ctx.moveTo(x + 4, y + cellSize * 0.5); ctx.lineTo(x + cellSize * 0.5, y + 4);
+          ctx.moveTo(x + cellSize * 0.5, y + cellSize - 4); ctx.lineTo(x + cellSize - 4, y + cellSize * 0.5);
           ctx.stroke();
 
-          // Horizontal soil furrows (垄沟)
-          for (let f = 1; f <= 3; f++) {
-            const fy = y + (cellSize * f) / 4;
-            ctx.strokeStyle = 'rgba(84, 68, 42, 0.48)';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(x + 5, fy);
-            ctx.lineTo(x + cellSize - 5, fy);
-            ctx.stroke();
-            ctx.strokeStyle = 'rgba(176, 168, 120, 0.35)';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(x + 5, fy + 1.8);
-            ctx.lineTo(x + cellSize - 5, fy + 1.8);
-            ctx.stroke();
-          }
-
-          // Wild rice stalks & weed tufts waiting to be cleared
-          ctx.strokeStyle = '#4C6B34';
-          ctx.lineWidth = 1.5;
-          const gx1 = x + cellSize * 0.28, gy1 = y + cellSize * 0.76;
-          ctx.beginPath();
-          ctx.moveTo(gx1, gy1); ctx.lineTo(gx1 - 3, gy1 - 8);
-          ctx.moveTo(gx1 + 2, gy1); ctx.lineTo(gx1 + 3, gy1 - 10);
-          ctx.moveTo(gx1 + 4, gy1); ctx.lineTo(gx1 + 8, gy1 - 7);
-          ctx.stroke();
-
-          ctx.strokeStyle = '#6E8542';
-          const gx2 = x + cellSize * 0.72, gy2 = y + cellSize * 0.34;
-          ctx.beginPath();
-          ctx.moveTo(gx2, gy2); ctx.lineTo(gx2 - 2, gy2 - 6);
-          ctx.moveTo(gx2 + 2, gy2); ctx.lineTo(gx2 + 3, gy2 - 7);
-          ctx.stroke();
-
-          // Small field pebbles
-          ctx.fillStyle = '#9E8F78';
-          ctx.beginPath();
-          ctx.ellipse(x + cellSize * 0.70, y + cellSize * 0.74, 3.2, 2, 0.2, 0, Math.PI * 2);
-          ctx.ellipse(x + cellSize * 0.30, y + cellSize * 0.30, 2.2, 1.5, -0.3, 0, Math.PI * 2);
-          ctx.fill();
+          // Centered lock watermark
+          ctx.fillStyle = 'rgba(239, 228, 204, 0.45)';
+          ctx.font = `${Math.max(11, Math.round(cellSize * 0.28))}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🔒', x + cellSize * 0.5, y + cellSize * 0.5);
           ctx.restore();
 
           // Hoe target highlight

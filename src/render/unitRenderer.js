@@ -148,7 +148,21 @@ export function drawGeneralChibi(ctx, generalId, cx, cy, s = 1, opts = {}) {
 
   // Silhouette mode (for Codex unseen)
   const sil = !!opts.silhouette;
-  const ink = '#1A1714';
+  const ink = '#1E1A16';
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  // Subtle Sumi-e ink-wash aura behind active battlefield generals
+  if (!opts.static && !sil) {
+    const grad = ctx.createRadialGradient(0, -4, 3, 0, -4, 22);
+    grad.addColorStop(0, 'rgba(244, 236, 216, 0.42)');
+    grad.addColorStop(0.65, 'rgba(26, 23, 20, 0.14)');
+    grad.addColorStop(1, 'rgba(26, 23, 20, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, -4, 22, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // Faction medallion halo in portrait/UI card mode (Gold double ring for 将军, muted single ring for 偏将)
   if (opts.static && !sil) {
@@ -1052,10 +1066,25 @@ export function renderUnitsAndEnemies(ctx, engine, layout) {
 }
 
 function _drawBossSprite(ctx, bossId, isMidBoss, scale, bodyCol, hitFlash, bossForm = 1, hasShield = false, time = 0) {
-  const ink = '#1A1714';
+  const ink = '#1E1A16';
   const skin = hitFlash ? '#FFFFFF' : (bossId === 'yoshimoto' ? '#F7EFE0' : '#E8C9A0');
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
   ctx.strokeStyle = ink;
   ctx.lineWidth = 2;
+
+  // Sumi-e ink-wash aura behind every Boss / Mid-Boss
+  if (!hitFlash) {
+    const auraR = (isMidBoss ? 19 : 23) * scale;
+    const grad = ctx.createRadialGradient(0, -4 * scale, 2, 0, -4 * scale, auraR);
+    grad.addColorStop(0, isMidBoss ? 'rgba(201, 162, 39, 0.25)' : 'rgba(179, 38, 42, 0.30)');
+    grad.addColorStop(0.65, 'rgba(26, 23, 20, 0.22)');
+    grad.addColorStop(1, 'rgba(26, 23, 20, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, -4 * scale, auraR, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // Demon/form aura for Lu Bu form 4 or water shield glow for Cai Mao
   if (bossId === 'lubu' && bossForm >= 4 && !hitFlash) {

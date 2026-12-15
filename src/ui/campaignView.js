@@ -306,7 +306,8 @@ function _openStageModal(slot, mapId, app) {
         <div class="scroll-modal">
           <div class="scroll-rod"></div>
           <div class="scroll-body stage-modal-body">
-            <div class="stage-hero-banner" style="background-image:url('${getMapArtUrl(mapId)}')">
+            <div class="stage-hero-banner">
+              <img class="stage-hero-img" src="${getMapArtUrl(mapId)}" alt="" />
               <button class="modal-close light" id="close-stage-modal">✕</button>
               <div class="stage-hero-scrim">
                 <div class="stage-hero-title">${t(lang, `maps.${mapId}.name`)}</div>

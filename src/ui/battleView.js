@@ -443,6 +443,11 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
         const idx = parseInt(cv.dataset.benchCv, 10);
         const tile = engine.bench[idx];
         if (tile) {
+          if (document.fonts && !document.fonts.check('bold 24px "Yuji Syuku"', tile.char)) {
+            document.fonts.load('bold 24px "Yuji Syuku"', tile.char).then(() => {
+              if (!destroyed) lastHudSig = '';
+            }).catch(() => {});
+          }
           const bCtx = cv.getContext('2d');
           drawSingleTile(bCtx, tile, 0, 0, 46, {
             pad: 2,
