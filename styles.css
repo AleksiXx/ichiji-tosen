@@ -2909,3 +2909,12 @@ ruby rt { font-size: 9.5px; color: var(--ink-light); font-weight: normal; letter
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
   cursor: pointer;
 }
+.hud-auto-merge-btn {
+  min-width: 30px;
+  font-weight: 700;
+}
+.hud-auto-merge-btn.active {
+  background: #B3262A;
+  color: #F7EFE0;
+  border-color: #E7C35A;
+}

@@ -1,9 +1,9 @@
-const CACHE_NAME = 'ichiji-tosen-v9';
+const CACHE_NAME = 'ichiji-tosen-v10';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=20261215e',
-  './dist/app.js?v=20261215e',
+  './styles.css?v=20261215f',
+  './dist/app.js?v=20261215f',
   './manifest.webmanifest',
   './assets/ui_menu_bg.jpg',
   './assets/ui_worldmap.jpg',

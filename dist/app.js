@@ -57,6 +57,10 @@
       freeCost: '免费',
       autoRecruit: '自动募兵',
       autoRecruitOn: '自动:开',
+      autoMerge: '自动合成',
+      autoMergeShort: '合',
+      autoMergeOn: '小兵自动合成：开启',
+      autoMergeOff: '小兵自动合成：关闭',
       startWave: '出阵',
       sellHint: '出售 +{val}糧',
       sellBtn: '卖出 (+{val})',
@@ -548,6 +552,10 @@
       freeCost: '無料',
       autoRecruit: '自動募兵',
       autoRecruitOn: '自動中',
+      autoMerge: '自動合成',
+      autoMergeShort: '合',
+      autoMergeOn: '兵士自動合成：ON',
+      autoMergeOff: '兵士自動合成：OFF',
       startWave: '開戦',
       sellHint: '売却 +{val}糧',
       sellBtn: '売却 (+{val})',
@@ -10568,6 +10576,31 @@ function sampleRoute(routeData, progressDist) {
     return price;
   }
 
+  // Auto-merge matching troop tiles in the recruit bench (chain merges Lv1->Lv2->Lv3...)
+  autoMergeBenchTroops() {
+    let merged = 0;
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (let i = 0; i < this.bench.length && !changed; i++) {
+        const t1 = this.bench[i];
+        if (!t1 || t1.kind !== 'troop' || t1.level >= CONSTANTS.MAX_LEVEL) continue;
+        for (let j = i + 1; j < this.bench.length; j++) {
+          const t2 = this.bench[j];
+          if (t2 && t2.kind === 'troop' && t2.char === t1.char && t2.level === t1.level) {
+            const res = this.moveTile({ type: 'bench', index: j }, { type: 'bench', index: i });
+            if (res.ok) {
+              merged++;
+              changed = true;
+              break;
+            }
+          }
+        }
+      }
+    }
+    return { merged };
+  }
+
   // Wave-end Prep outlet: spend food during prep to reroll a bench tile or swap a troop type
   prepRerollBenchTile(benchIdx) {
     if (this.phase !== 'prep') return { ok: false, reason: 'phase' };
@@ -16636,6 +16669,7 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
   let autoSaveTimer = 0;
   let autoRecruit = false;
   let autoRecruitTimer = 0;
+  let autoMerge = false;
 
   const uiState = {
     dragState: null, // { source, tile, clientX, clientY, isTouch, startX, startY, active }
@@ -16659,6 +16693,7 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
           <div class="wave-label" id="hud-wave"></div>
         </div>
         <div class="top-right">
+          <button class="hud-icon-btn hud-auto-merge-btn" id="btn-auto-merge" title="${t(lang, 'battle.autoMerge')}">${t(lang, 'battle.autoMergeShort')}</button>
           <button class="hud-icon-btn" id="btn-speed">×1</button>
           <button class="hud-icon-btn" id="btn-pause">${icon('pause')}</button>
         </div>
@@ -17433,10 +17468,20 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
 
   // ---------- Action Buttons ----------
 
+  const runAutoMerge = () => {
+    if (!autoMerge || uiState.dragState?.active || engine.phase === 'ended' || engine.phase === 'kit') return;
+    const res = engine.autoMergeBenchTroops();
+    if (res.merged > 0 && uiState.selectedBenchIdx !== null && !engine.bench[uiState.selectedBenchIdx]) {
+      uiState.selectedBenchIdx = null;
+    }
+  };
+
   container.querySelector('#btn-recruit').addEventListener('click', () => {
     const res = engine.recruit();
     if (!res.ok) {
       app.toast(res.reason === 'bench_full' ? t(lang, 'battle.benchFull') : t(lang, 'battle.noFood'));
+    } else {
+      runAutoMerge();
     }
     syncHud();
   });
@@ -17505,6 +17550,16 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
         app.toast(t(lang, 'battle.hoeAllReclaimed'));
       }
     }
+    syncHud();
+  });
+
+  const autoMergeBtn = container.querySelector('#btn-auto-merge');
+  autoMergeBtn?.addEventListener('click', () => {
+    autoMerge = !autoMerge;
+    autoMergeBtn.classList.toggle('active', autoMerge);
+    audio.playSfx('click');
+    app.toast(t(lang, autoMerge ? 'battle.autoMergeOn' : 'battle.autoMergeOff'));
+    if (autoMerge) runAutoMerge();
     syncHud();
   });
 
@@ -17957,7 +18012,8 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
           if (autoRecruitTimer >= 0.45) {
             autoRecruitTimer = 0;
             if (!engine.isBenchFull() && engine.food >= engine.getRecruitCost()) {
-              engine.recruit();
+              const r = engine.recruit();
+              if (r.ok) runAutoMerge();
             }
           }
         }

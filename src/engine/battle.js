@@ -850,6 +850,31 @@ export class BattleEngine {
     return price;
   }
 
+  // Auto-merge matching troop tiles in the recruit bench (chain merges Lv1->Lv2->Lv3...)
+  autoMergeBenchTroops() {
+    let merged = 0;
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (let i = 0; i < this.bench.length && !changed; i++) {
+        const t1 = this.bench[i];
+        if (!t1 || t1.kind !== 'troop' || t1.level >= CONSTANTS.MAX_LEVEL) continue;
+        for (let j = i + 1; j < this.bench.length; j++) {
+          const t2 = this.bench[j];
+          if (t2 && t2.kind === 'troop' && t2.char === t1.char && t2.level === t1.level) {
+            const res = this.moveTile({ type: 'bench', index: j }, { type: 'bench', index: i });
+            if (res.ok) {
+              merged++;
+              changed = true;
+              break;
+            }
+          }
+        }
+      }
+    }
+    return { merged };
+  }
+
   // Wave-end Prep outlet: spend food during prep to reroll a bench tile or swap a troop type
   prepRerollBenchTile(benchIdx) {
     if (this.phase !== 'prep') return { ok: false, reason: 'phase' };

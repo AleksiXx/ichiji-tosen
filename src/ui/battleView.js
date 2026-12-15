@@ -100,6 +100,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
   let autoSaveTimer = 0;
   let autoRecruit = false;
   let autoRecruitTimer = 0;
+  let autoMerge = false;
 
   const uiState = {
     dragState: null, // { source, tile, clientX, clientY, isTouch, startX, startY, active }
@@ -123,6 +124,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
           <div class="wave-label" id="hud-wave"></div>
         </div>
         <div class="top-right">
+          <button class="hud-icon-btn hud-auto-merge-btn" id="btn-auto-merge" title="${t(lang, 'battle.autoMerge')}">${t(lang, 'battle.autoMergeShort')}</button>
           <button class="hud-icon-btn" id="btn-speed">×1</button>
           <button class="hud-icon-btn" id="btn-pause">${icon('pause')}</button>
         </div>
@@ -897,10 +899,20 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
 
   // ---------- Action Buttons ----------
 
+  const runAutoMerge = () => {
+    if (!autoMerge || uiState.dragState?.active || engine.phase === 'ended' || engine.phase === 'kit') return;
+    const res = engine.autoMergeBenchTroops();
+    if (res.merged > 0 && uiState.selectedBenchIdx !== null && !engine.bench[uiState.selectedBenchIdx]) {
+      uiState.selectedBenchIdx = null;
+    }
+  };
+
   container.querySelector('#btn-recruit').addEventListener('click', () => {
     const res = engine.recruit();
     if (!res.ok) {
       app.toast(res.reason === 'bench_full' ? t(lang, 'battle.benchFull') : t(lang, 'battle.noFood'));
+    } else {
+      runAutoMerge();
     }
     syncHud();
   });
@@ -969,6 +981,16 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
         app.toast(t(lang, 'battle.hoeAllReclaimed'));
       }
     }
+    syncHud();
+  });
+
+  const autoMergeBtn = container.querySelector('#btn-auto-merge');
+  autoMergeBtn?.addEventListener('click', () => {
+    autoMerge = !autoMerge;
+    autoMergeBtn.classList.toggle('active', autoMerge);
+    audio.playSfx('click');
+    app.toast(t(lang, autoMerge ? 'battle.autoMergeOn' : 'battle.autoMergeOff'));
+    if (autoMerge) runAutoMerge();
     syncHud();
   });
 
@@ -1421,7 +1443,8 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
           if (autoRecruitTimer >= 0.45) {
             autoRecruitTimer = 0;
             if (!engine.isBenchFull() && engine.food >= engine.getRecruitCost()) {
-              engine.recruit();
+              const r = engine.recruit();
+              if (r.ok) runAutoMerge();
             }
           }
         }

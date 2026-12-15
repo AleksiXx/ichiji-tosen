@@ -116,4 +116,24 @@ console.log('=== 3. Prep Outlet & Kit Reroll ===');
   console.log('  ✓ Prep reroll, troop swap, and kit reroll passed!');
 }
 
+console.log('=== 4. Bench Auto-Merge (Troops Only, Chain Merge) ===');
+{
+  const save = createDefaultSave();
+  const engine = new BattleEngine({ mapId: '01_kokin', mode: 'campaign', metaSave: save, seed: 9 });
+  engine.bench[0] = engine._makeTile('刀', 'troop', 'blade', 1, true);
+  engine.bench[1] = engine._makeTile('劉', 'name', null, 1, false);
+  engine.bench[2] = engine._makeTile('刀', 'troop', 'blade', 1, true);
+  engine.bench[3] = engine._makeTile('刀', 'troop', 'blade', 2, true);
+  engine.bench[4] = engine._makeTile('劉', 'name', null, 1, false);
+  const res = engine.autoMergeBenchTroops();
+  assert.equal(res.merged, 2, 'Should chain merge 刀1+刀1->刀2 and 刀2+刀2->刀3');
+  assert.equal(engine.bench[0]?.char, '刀');
+  assert.equal(engine.bench[0]?.level, 3);
+  assert.equal(engine.bench[2], null);
+  assert.equal(engine.bench[3], null);
+  assert.equal(engine.bench[1]?.char, '劉', 'General name tiles must not auto-merge');
+  assert.equal(engine.bench[4]?.char, '劉', 'General name tiles must not auto-merge');
+  console.log('  ✓ Bench auto-merge chain & general exclusion passed!');
+}
+
 console.log('ALL BALANCE & UNIQUENESS VERIFICATIONS PASSED!');
