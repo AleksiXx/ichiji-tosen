@@ -621,6 +621,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
         uiState.selectedBenchIdx = null;
         if (moveRes.ok) {
           audio.playSfx('place');
+          runAutoMerge();
         }
         syncHud();
         return;
@@ -698,6 +699,8 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
       const moveRes = engine.moveTile(ds.source, { type: 'board', col: cell.col, row: cell.row });
       if (!moveRes.ok && moveRes.reason === 'untilled') {
         app.toast(t(lang, 'battle.landLocked'));
+      } else if (moveRes.ok) {
+        runAutoMerge();
       }
       syncHud();
       return;
@@ -706,7 +709,8 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
     // Check Bench drop
     const bIdx = getBenchIdxFromClient(e.clientX, e.clientY);
     if (bIdx >= 0) {
-      engine.moveTile(ds.source, { type: 'bench', index: bIdx });
+      const mRes = engine.moveTile(ds.source, { type: 'bench', index: bIdx });
+      if (mRes.ok) runAutoMerge();
       syncHud();
     }
   };
@@ -901,7 +905,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
 
   const runAutoMerge = () => {
     if (!autoMerge || uiState.dragState?.active || engine.phase === 'ended' || engine.phase === 'kit') return;
-    const res = engine.autoMergeBenchTroops();
+    const res = engine.autoMergeAllTroops();
     if (res.merged > 0 && uiState.selectedBenchIdx !== null && !engine.bench[uiState.selectedBenchIdx]) {
       uiState.selectedBenchIdx = null;
     }
@@ -934,6 +938,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
       return;
     }
     audio.playSfx('recruit');
+    runAutoMerge();
     syncHud();
   });
 

@@ -59,8 +59,8 @@
       autoRecruitOn: '自动:开',
       autoMerge: '自动合成',
       autoMergeShort: '合',
-      autoMergeOn: '小兵自动合成：开启',
-      autoMergeOff: '小兵自动合成：关闭',
+      autoMergeOn: '全场自动合成：开启',
+      autoMergeOff: '全场自动合成：关闭',
       startWave: '出阵',
       sellHint: '出售 +{val}糧',
       sellBtn: '卖出 (+{val})',
@@ -554,8 +554,8 @@
       autoRecruitOn: '自動中',
       autoMerge: '自動合成',
       autoMergeShort: '合',
-      autoMergeOn: '兵士自動合成：ON',
-      autoMergeOff: '兵士自動合成：OFF',
+      autoMergeOn: '全体自動合成：ON',
+      autoMergeOff: '全体自動合成：OFF',
       startWave: '開戦',
       sellHint: '売却 +{val}糧',
       sellBtn: '売却 (+{val})',
@@ -10576,12 +10576,49 @@ function sampleRoute(routeData, progressDist) {
     return price;
   }
 
-  // Auto-merge matching troop tiles in the recruit bench (chain merges Lv1->Lv2->Lv3...)
-  autoMergeBenchTroops() {
+  // Auto-merge matching troop tiles across the entire field (board + bench, chain merges Lv1->Lv2->Lv3...)
+  autoMergeAllTroops() {
     let merged = 0;
     let changed = true;
     while (changed) {
       changed = false;
+
+      // 1. Board + Board
+      const boardTroops = [];
+      for (let r = 0; r < CONSTANTS.BOARD_ROWS; r++) {
+        for (let c = 0; c < CONSTANTS.BOARD_COLS; c++) {
+          const t = this.board[r]?.[c];
+          if (t && t.kind === 'troop' && t.level < CONSTANTS.MAX_LEVEL && !this.getFormedAt(c, r)) {
+            boardTroops.push({ c, r, t });
+          }
+        }
+      }
+      for (let i = 0; i < boardTroops.length && !changed; i++) {
+        for (let j = i + 1; j < boardTroops.length; j++) {
+          const a = boardTroops[i];
+          const b = boardTroops[j];
+          if (a.t.char === b.t.char && a.t.level === b.t.level) {
+            const res = this.moveTile({ type: 'board', col: b.c, row: b.r }, { type: 'board', col: a.c, row: a.r });
+            if (res.ok) { merged++; changed = true; break; }
+          }
+        }
+      }
+      if (changed) continue;
+
+      // 2. Bench -> Board
+      for (let bi = 0; bi < this.bench.length && !changed; bi++) {
+        const bt = this.bench[bi];
+        if (!bt || bt.kind !== 'troop' || bt.level >= CONSTANTS.MAX_LEVEL) continue;
+        for (const a of boardTroops) {
+          if (a.t.char === bt.char && a.t.level === bt.level) {
+            const res = this.moveTile({ type: 'bench', index: bi }, { type: 'board', col: a.c, row: a.r });
+            if (res.ok) { merged++; changed = true; break; }
+          }
+        }
+      }
+      if (changed) continue;
+
+      // 3. Bench + Bench
       for (let i = 0; i < this.bench.length && !changed; i++) {
         const t1 = this.bench[i];
         if (!t1 || t1.kind !== 'troop' || t1.level >= CONSTANTS.MAX_LEVEL) continue;
@@ -10589,16 +10626,16 @@ function sampleRoute(routeData, progressDist) {
           const t2 = this.bench[j];
           if (t2 && t2.kind === 'troop' && t2.char === t1.char && t2.level === t1.level) {
             const res = this.moveTile({ type: 'bench', index: j }, { type: 'bench', index: i });
-            if (res.ok) {
-              merged++;
-              changed = true;
-              break;
-            }
+            if (res.ok) { merged++; changed = true; break; }
           }
         }
       }
     }
     return { merged };
+  }
+
+  autoMergeBenchTroops() {
+    return this.autoMergeAllTroops();
   }
 
   // Wave-end Prep outlet: spend food during prep to reroll a bench tile or swap a troop type
@@ -17190,6 +17227,7 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
         uiState.selectedBenchIdx = null;
         if (moveRes.ok) {
           audio.playSfx('place');
+          runAutoMerge();
         }
         syncHud();
         return;
@@ -17267,6 +17305,8 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
       const moveRes = engine.moveTile(ds.source, { type: 'board', col: cell.col, row: cell.row });
       if (!moveRes.ok && moveRes.reason === 'untilled') {
         app.toast(t(lang, 'battle.landLocked'));
+      } else if (moveRes.ok) {
+        runAutoMerge();
       }
       syncHud();
       return;
@@ -17275,7 +17315,8 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
     // Check Bench drop
     const bIdx = getBenchIdxFromClient(e.clientX, e.clientY);
     if (bIdx >= 0) {
-      engine.moveTile(ds.source, { type: 'bench', index: bIdx });
+      const mRes = engine.moveTile(ds.source, { type: 'bench', index: bIdx });
+      if (mRes.ok) runAutoMerge();
       syncHud();
     }
   };
@@ -17470,7 +17511,7 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
 
   const runAutoMerge = () => {
     if (!autoMerge || uiState.dragState?.active || engine.phase === 'ended' || engine.phase === 'kit') return;
-    const res = engine.autoMergeBenchTroops();
+    const res = engine.autoMergeAllTroops();
     if (res.merged > 0 && uiState.selectedBenchIdx !== null && !engine.bench[uiState.selectedBenchIdx]) {
       uiState.selectedBenchIdx = null;
     }
@@ -17503,6 +17544,7 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
       return;
     }
     audio.playSfx('recruit');
+    runAutoMerge();
     syncHud();
   });
 

@@ -850,12 +850,49 @@ export class BattleEngine {
     return price;
   }
 
-  // Auto-merge matching troop tiles in the recruit bench (chain merges Lv1->Lv2->Lv3...)
-  autoMergeBenchTroops() {
+  // Auto-merge matching troop tiles across the entire field (board + bench, chain merges Lv1->Lv2->Lv3...)
+  autoMergeAllTroops() {
     let merged = 0;
     let changed = true;
     while (changed) {
       changed = false;
+
+      // 1. Board + Board
+      const boardTroops = [];
+      for (let r = 0; r < CONSTANTS.BOARD_ROWS; r++) {
+        for (let c = 0; c < CONSTANTS.BOARD_COLS; c++) {
+          const t = this.board[r]?.[c];
+          if (t && t.kind === 'troop' && t.level < CONSTANTS.MAX_LEVEL && !this.getFormedAt(c, r)) {
+            boardTroops.push({ c, r, t });
+          }
+        }
+      }
+      for (let i = 0; i < boardTroops.length && !changed; i++) {
+        for (let j = i + 1; j < boardTroops.length; j++) {
+          const a = boardTroops[i];
+          const b = boardTroops[j];
+          if (a.t.char === b.t.char && a.t.level === b.t.level) {
+            const res = this.moveTile({ type: 'board', col: b.c, row: b.r }, { type: 'board', col: a.c, row: a.r });
+            if (res.ok) { merged++; changed = true; break; }
+          }
+        }
+      }
+      if (changed) continue;
+
+      // 2. Bench -> Board
+      for (let bi = 0; bi < this.bench.length && !changed; bi++) {
+        const bt = this.bench[bi];
+        if (!bt || bt.kind !== 'troop' || bt.level >= CONSTANTS.MAX_LEVEL) continue;
+        for (const a of boardTroops) {
+          if (a.t.char === bt.char && a.t.level === bt.level) {
+            const res = this.moveTile({ type: 'bench', index: bi }, { type: 'board', col: a.c, row: a.r });
+            if (res.ok) { merged++; changed = true; break; }
+          }
+        }
+      }
+      if (changed) continue;
+
+      // 3. Bench + Bench
       for (let i = 0; i < this.bench.length && !changed; i++) {
         const t1 = this.bench[i];
         if (!t1 || t1.kind !== 'troop' || t1.level >= CONSTANTS.MAX_LEVEL) continue;
@@ -863,16 +900,16 @@ export class BattleEngine {
           const t2 = this.bench[j];
           if (t2 && t2.kind === 'troop' && t2.char === t1.char && t2.level === t1.level) {
             const res = this.moveTile({ type: 'bench', index: j }, { type: 'bench', index: i });
-            if (res.ok) {
-              merged++;
-              changed = true;
-              break;
-            }
+            if (res.ok) { merged++; changed = true; break; }
           }
         }
       }
     }
     return { merged };
+  }
+
+  autoMergeBenchTroops() {
+    return this.autoMergeAllTroops();
   }
 
   // Wave-end Prep outlet: spend food during prep to reroll a bench tile or swap a troop type
