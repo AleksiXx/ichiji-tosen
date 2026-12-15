@@ -424,9 +424,11 @@ export function renderArmoryView(container, app, params = {}) {
 
     container.innerHTML = `
       <div class="armory-view">
-        <div class="armory-header">
-          <button class="btn-back" id="btn-back">←</button>
-          <h2>${t(lang, 'armory.title')}</h2>
+        <div class="page-header">
+          <div class="header-title-row">
+            <h2>${t(lang, 'armory.title')}</h2>
+            <span class="header-kanji-sub">神兵閣</span>
+          </div>
         </div>
         <div class="tabs-row armory-tabs">
           <button class="tab-btn ${activeTab === 'weapons' ? 'active' : ''}" data-tab="weapons">${t(lang, 'armory.tabWeapons')}</button>
@@ -438,11 +440,6 @@ export function renderArmoryView(container, app, params = {}) {
     `;
 
     hydrateCanvasPortraits(container);
-
-    container.querySelector('#btn-back').addEventListener('click', () => {
-      audio.playSfx('click');
-      app.navigate('menu');
-    });
 
     container.querySelectorAll('[data-tab]').forEach(el => {
       el.addEventListener('click', () => {

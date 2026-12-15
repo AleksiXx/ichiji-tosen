@@ -116,6 +116,15 @@ button, a, select, input, [role="button"] {
   min-height: 0;
   overflow-y: auto;
   position: relative;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+#app-main::-webkit-scrollbar,
+.armory-grid::-webkit-scrollbar,
+.frag-grid::-webkit-scrollbar,
+.skins-grid::-webkit-scrollbar,
+.story-vol-bar::-webkit-scrollbar {
+  display: none;
 }
 
 #app-nav {
@@ -944,25 +953,23 @@ ruby rt { font-size: 9.5px; color: var(--ink-light); font-weight: normal; letter
 
 /* Armory — Sumi-e Imperial Armory */
 .armory-view {
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding-bottom: 16px;
+  gap: 8px;
+  padding: 10px 12px 6px;
+  overflow: hidden;
+  box-sizing: border-box;
 }
-.armory-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.armory-header h2 {
-  margin: 0;
-  font-family: var(--font-kanji);
-  font-size: 20px;
-  letter-spacing: 2px;
-  color: var(--ink-deep);
+.armory-view .page-header,
+.armory-tabs,
+.armory-toolbar,
+.frag-banner,
+.armory-showcase {
+  flex-shrink: 0;
 }
 .armory-tabs {
-  margin-bottom: 2px;
+  margin-bottom: 0;
 }
 .armory-toolbar {
   display: flex;
@@ -1268,12 +1275,16 @@ ruby rt { font-size: 9.5px; color: var(--ink-light); font-weight: normal; letter
 }
 
 .armory-grid {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
   gap: 7px;
-  max-height: 330px;
   overflow-y: auto;
-  padding: 2px;
+  align-content: start;
+  padding: 2px 2px 8px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 .armory-grid-empty {
   grid-column: 1 / -1;
@@ -1374,9 +1385,16 @@ ruby rt { font-size: 9.5px; color: var(--ink-light); font-weight: normal; letter
   color: var(--ink-deep);
 }
 .frag-grid {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  overflow-y: auto;
+  align-content: start;
+  padding: 2px 2px 8px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 @media (max-width: 480px) {
   .frag-grid { grid-template-columns: 1fr; }
@@ -1491,9 +1509,22 @@ ruby rt { font-size: 9.5px; color: var(--ink-light); font-weight: normal; letter
 
 /* Skins v2 */
 .skins-grid {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  overflow-y: auto;
+  align-content: start;
+  padding: 2px 2px 8px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+@media (max-height: 700px) {
+  .armory-view { gap: 6px; padding: 8px 10px 4px; }
+  .armory-showcase { padding: 8px 10px; gap: 7px; }
+  .showcase-emblem { width: 56px; height: 56px; }
+  .showcase-emblem .weapon-svg { width: 44px; height: 44px; }
 }
 .skin-card-v2 {
   border: 1.5px solid var(--ink);
@@ -2342,6 +2373,8 @@ ruby rt { font-size: 9.5px; color: var(--ink-light); font-weight: normal; letter
   gap: 6px;
   overflow-x: auto;
   padding: 2px 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 .vol-pill {
   flex: 1;
