@@ -373,7 +373,13 @@ class AudioManager {
 
     if (this.currentTrackUrl !== url) {
       this.currentTrackUrl = url;
+      this.audioEl.pause();
+      this.audioEl.currentTime = 0;
       this.audioEl.src = url;
+      this.audioEl.load();
+      if (typeof window !== 'undefined') {
+        window.__ICHIJI_BGM__ = { theme, url };
+      }
       this.audioEl.oncanplaythrough = () => {
         this.trackAvailability[url] = true;
         this._stopFallbackTimer();

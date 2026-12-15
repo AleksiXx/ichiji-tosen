@@ -1,9 +1,9 @@
-const CACHE_NAME = 'ichiji-tosen-v5';
+const CACHE_NAME = 'ichiji-tosen-v6';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './dist/app.js',
+  './styles.css?v=20261215b',
+  './dist/app.js?v=20261215b',
   './manifest.webmanifest',
   './assets/ui_menu_bg.jpg',
   './assets/ui_worldmap.jpg',
@@ -36,12 +36,13 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (event.request.headers.has('range') || /\.(mp3|wav|ogg|m4a)$/i.test(url.pathname)) return;
 
   const isCodeOrDoc = /\.(html|js|css|webmanifest)$/i.test(url.pathname) || url.pathname.endsWith('/');
   if (isCodeOrDoc) {
-    // Network-first for code/HTML so updates arrive immediately while keeping offline fallback
+    // Network-first (no-cache) for code/HTML so updates arrive immediately while keeping offline fallback
     event.respondWith(
-      fetch(event.request).then((resp) => {
+      fetch(event.request, { cache: 'no-cache' }).then((resp) => {
         if (resp && resp.status === 200) {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));

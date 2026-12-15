@@ -3740,7 +3740,13 @@ class AudioManager {
 
     if (this.currentTrackUrl !== url) {
       this.currentTrackUrl = url;
+      this.audioEl.pause();
+      this.audioEl.currentTime = 0;
       this.audioEl.src = url;
+      this.audioEl.load();
+      if (typeof window !== 'undefined') {
+        window.__ICHIJI_BGM__ = { theme, url };
+      }
       this.audioEl.oncanplaythrough = () => {
         this.trackAvailability[url] = true;
         this._stopFallbackTimer();
@@ -17410,7 +17416,7 @@ function mountBattleView(container, app, { engineSnapshot = null, battleConfig =
     });
     slot.querySelector('#pm-restart').addEventListener('click', () => {
       slot.innerHTML = '';
-      app.startBattle({ mapId: engine.mapId, mode: engine.mode, difficulty: engine.difficulty, trainingWave: engine.trainingWave });
+      app.startBattle({ mapId: engine.mapId, mode: engine.mode, chapterId: engine.chapterId, difficulty: engine.difficulty, trainingWave: engine.trainingWave });
     });
   };
 

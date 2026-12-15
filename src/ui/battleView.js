@@ -1022,7 +1022,7 @@ export function mountBattleView(container, app, { engineSnapshot = null, battleC
     });
     slot.querySelector('#pm-restart').addEventListener('click', () => {
       slot.innerHTML = '';
-      app.startBattle({ mapId: engine.mapId, mode: engine.mode, difficulty: engine.difficulty, trainingWave: engine.trainingWave });
+      app.startBattle({ mapId: engine.mapId, mode: engine.mode, chapterId: engine.chapterId, difficulty: engine.difficulty, trainingWave: engine.trainingWave });
     });
   };
 
