@@ -3476,6 +3476,60 @@ class AudioManager {
     this.bgmVolScale = 0.42;
     this.autoplayBlocked = false;
     this.onAutoplayChange = null;
+    this._fadeTimer = null;
+    this._fadingOutEl = null;
+  }
+
+  _cancelFade() {
+    if (this._fadeTimer) {
+      clearInterval(this._fadeTimer);
+      this._fadeTimer = null;
+    }
+    if (this._fadingOutEl) {
+      try {
+        this._fadingOutEl.pause();
+        this._fadingOutEl.src = '';
+      } catch (_) {}
+      this._fadingOutEl = null;
+    }
+  }
+
+  _startCrossfade(oldEl, newEl, durationMs = 900) {
+    if (this._fadeTimer) {
+      clearInterval(this._fadeTimer);
+      this._fadeTimer = null;
+    }
+    if (this._fadingOutEl && this._fadingOutEl !== oldEl) {
+      try {
+        this._fadingOutEl.pause();
+        this._fadingOutEl.src = '';
+      } catch (_) {}
+    }
+    this._fadingOutEl = oldEl || null;
+    const startOldVol = oldEl ? oldEl.volume : 0;
+    if (newEl) newEl.volume = 0;
+    const startAt = Date.now();
+    this._fadeTimer = setInterval(() => {
+      const t = Math.min(1, (Date.now() - startAt) / Math.max(1, durationMs));
+      const e = t * (2 - t); // ease-out quad
+      if (oldEl) {
+        oldEl.volume = Math.max(0, startOldVol * (1 - e));
+      }
+      if (newEl && this.audioEl === newEl) {
+        newEl.volume = this.bgmEnabled ? Math.min(this.bgmVolScale, this.bgmVolScale * e) : 0;
+      }
+      if (t >= 1) {
+        clearInterval(this._fadeTimer);
+        this._fadeTimer = null;
+        if (oldEl) {
+          try {
+            oldEl.pause();
+            oldEl.src = '';
+          } catch (_) {}
+        }
+        this._fadingOutEl = null;
+      }
+    }, 30);
   }
 
   _ensureCtx() {
@@ -3506,11 +3560,13 @@ class AudioManager {
   unlock() {
     this._ensureCtx();
     if (this.audioEl && this.bgmEnabled && this.audioEl.paused && this.currentTrackUrl && this.trackAvailability[this.currentTrackUrl] !== false) {
-      this.audioEl.volume = this.bgmVolScale;
-      this.audioEl.play().then(() => {
+      const el = this.audioEl;
+      el.volume = 0;
+      el.play().then(() => {
         this.autoplayBlocked = false;
         this._stopFallbackTimer();
         this.onAutoplayChange?.(false);
+        this._startCrossfade(null, el, 600);
       }).catch(() => {});
     }
   }
@@ -3525,11 +3581,15 @@ class AudioManager {
       this.sfxGain.gain.setTargetAtTime(this.sfxEnabled ? 0.65 : 0, this.ctx.currentTime, 0.08);
     }
     if (this.audioEl) {
-      this.audioEl.volume = this.bgmEnabled ? this.bgmVolScale : 0;
-      if (this.bgmEnabled && this.trackAvailability[this.currentTrackUrl] === true) {
-        this.audioEl.play().catch(() => {});
-      } else if (!this.bgmEnabled) {
+      if (!this.bgmEnabled) {
+        this._cancelFade();
+        this.audioEl.volume = 0;
         this.audioEl.pause();
+      } else {
+        this.audioEl.volume = this.bgmVolScale;
+        if (this.trackAvailability[this.currentTrackUrl] === true) {
+          this.audioEl.play().catch(() => {});
+        }
       }
     }
   }
@@ -3719,8 +3779,10 @@ class AudioManager {
 
     if (!theme) {
       if (this.audioEl) {
-        this.audioEl.pause();
+        const oldEl = !this.audioEl.paused ? this.audioEl : null;
+        this.audioEl = null;
         this.currentTrackUrl = null;
+        if (oldEl) this._startCrossfade(oldEl, null, 500);
       }
       return;
     }
@@ -3729,33 +3791,42 @@ class AudioManager {
     if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
 
     if (this.trackAvailability[url] === false) {
+      this._cancelFade();
       this._startFallbackSynth(theme);
       return;
     }
 
-    if (!this.audioEl) {
-      this.audioEl = new Audio();
-      this.audioEl.loop = true;
-    }
-
-    if (this.currentTrackUrl !== url) {
+    if (this.currentTrackUrl !== url || !this.audioEl) {
+      const prevEl = (this.audioEl && !this.audioEl.paused) ? this.audioEl : null;
+      if (this.audioEl && this.audioEl.paused) {
+        try { this.audioEl.src = ''; } catch (_) {}
+      }
+      const nextEl = new Audio();
+      nextEl.loop = true;
+      nextEl.volume = 0;
+      nextEl.src = url;
+      this.audioEl = nextEl;
       this.currentTrackUrl = url;
-      this.audioEl.pause();
-      this.audioEl.currentTime = 0;
-      this.audioEl.src = url;
-      this.audioEl.load();
       if (typeof window !== 'undefined') {
         window.__ICHIJI_BGM__ = { theme, url };
       }
-      this.audioEl.oncanplaythrough = () => {
+
+      const fadeMs = theme.endsWith('_boss') ? 650 : 950;
+      let fadeStarted = false;
+      const beginFade = () => {
+        if (fadeStarted || this.audioEl !== nextEl) return;
+        fadeStarted = true;
         this.trackAvailability[url] = true;
+        this.autoplayBlocked = false;
         this._stopFallbackTimer();
-        if (this.bgmEnabled && this.currentTrackUrl === url && this.audioEl.paused) {
-          this.audioEl.volume = this.bgmVolScale;
-          this.audioEl.play().then(() => {
-            this.autoplayBlocked = false;
-            this.onAutoplayChange?.(false);
-          }).catch(err => {
+        this.onAutoplayChange?.(false);
+        this._startCrossfade(prevEl, nextEl, fadeMs);
+      };
+
+      nextEl.oncanplaythrough = () => {
+        this.trackAvailability[url] = true;
+        if (this.bgmEnabled && this.audioEl === nextEl && nextEl.paused) {
+          nextEl.play().then(beginFade).catch(err => {
             if (err?.name === 'NotAllowedError') {
               this.autoplayBlocked = true;
               this.onAutoplayChange?.(true);
@@ -3763,20 +3834,40 @@ class AudioManager {
           });
         }
       };
-      this.audioEl.onerror = () => {
+      nextEl.onerror = () => {
         this.trackAvailability[url] = false;
         this.autoplayBlocked = false;
         this.onAutoplayChange?.(false);
+        if (prevEl) this._startCrossfade(prevEl, null, 400);
         if (this.currentTheme) this._startFallbackSynth(this.currentTheme);
       };
+
+      if (this.bgmEnabled) {
+        nextEl.play().then(beginFade).catch(err => {
+          if (err?.name === 'NotAllowedError') {
+            if (prevEl) {
+              try { prevEl.pause(); } catch (_) {}
+            }
+            this.autoplayBlocked = true;
+            this.onAutoplayChange?.(true);
+          } else if (this.trackAvailability[url] === false && !this.bgmTimer) {
+            this._startFallbackSynth(theme);
+          }
+        });
+      } else if (prevEl) {
+        try { prevEl.pause(); prevEl.src = ''; } catch (_) {}
+      }
+      return;
     }
 
-    this.audioEl.volume = this.bgmEnabled ? this.bgmVolScale : 0;
-    if (this.bgmEnabled) {
-      this.audioEl.play().then(() => {
+    if (this.bgmEnabled && this.audioEl.paused) {
+      const el = this.audioEl;
+      el.volume = 0;
+      el.play().then(() => {
         this.autoplayBlocked = false;
         this._stopFallbackTimer();
         this.onAutoplayChange?.(false);
+        this._startCrossfade(null, el, 600);
       }).catch(err => {
         if (err?.name === 'NotAllowedError') {
           this.autoplayBlocked = true;
